@@ -4,7 +4,7 @@
  'use strict';
  const $=id=>document.getElementById(id);
  const money=n=>'€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
- const allShifts=()=>Array.isArray(window.shifts)?window.shifts:[];
+ const allShifts=()=>{try{return Array.isArray(shifts)?shifts:[]}catch(e){return[]}};
  const monthNow=()=>new Date().toISOString().slice(0,7);
  const selected=()=> $('filterMonthHome')?.value||monthNow();
  const rate=t=>typeof window.getRate==='function'?Number(window.getRate(t))||0:0;
@@ -114,7 +114,7 @@
    if(manual)alert('Promemoria inviato per '+due.length+' turno/i di domani.');
   }else if(manual){
    const msg=due.length?'Hai '+due.length+' turno/i pianificato/i per domani.':'Nessun turno pianificato per domani.';
-   alert(msg+(stale.length?'\n\nAttenzione: '+stale.length+' turno/i passato/i non ancora registrato/i.':'')+ (Notification.permission!=='granted'?'\n\nPer ricevere notifiche, abilita il permesso nella sezione Altro.':''));
+   alert(msg+(stale.length?'\n\nAttenzione: '+stale.length+' turno/i passato/i non ancora registrato/i.':'')+ ((!('Notification'in window)||Notification.permission!=='granted')?'\n\nPer ricevere notifiche, abilita il permesso nella sezione Altro.':''));
   }
  }
  function mascot(message,type){
