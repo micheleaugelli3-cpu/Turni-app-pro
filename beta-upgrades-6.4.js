@@ -68,42 +68,6 @@
     try{Object.keys(arr[0].data).forEach(k=>localStorage.setItem(k,arr[0].data[k]));location.reload();}catch(e){alert('Ripristino non riuscito: memoria disponibile insufficiente.');}
   }
 
-  function addCalendarTools(){
-    const grid=$('calendarGrid'),view=$('view-calendar');if(!grid||!view||$('ta-beta-calendar'))return;
-    const c=card('ta-beta-calendar','🗓️ Calendario intelligente',
-      '<div class="ta-beta-row"><button id="ta-copy-week" class="ta-beta-btn">Copia la settimana precedente</button></div><p class="ta-beta-muted">Usa la data selezionata nel modulo turno come inizio della settimana da compilare. Evita i duplicati già presenti.</p><hr style="margin:10px 0;border-color:#e2e8f0"><p style="font-weight:650;margin-bottom:5px">Modello di turni ricorrenti</p><div class="ta-beta-row" id="ta-weekdays">'+['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((d,i)=>'<label><input type="checkbox" value="'+i+'" '+(i<5?'checked':'')+'> '+d+'</label>').join('')+'</div><div class="ta-beta-row" style="margin-top:8px"><select id="ta-repeat-type" class="ta-beta-input"><option>Giorno</option><option>Notte</option><option>Pioggia</option></select><input id="ta-repeat-hours" type="number" min=".5" max="24" step=".5" value="8" class="ta-beta-input" style="width:76px"><input id="ta-repeat-place" placeholder="Cantiere (facoltativo)" class="ta-beta-input" style="flex:1"></div><button id="ta-apply-repeat" class="ta-beta-btn" style="margin-top:8px">Applica modello ai prossimi 30 giorni</button><div id="ta-calendar-result" class="ta-beta-result">Seleziona i giorni e applica il modello quando vuoi.</div><hr style="margin:10px 0;border-color:#e2e8f0"><label>Giorni lavorativi da controllare <select id="ta-workdays" class="ta-beta-input"><option value="1,2,3,4,5">Lunedì–Venerdì</option><option value="1,2,3,4,5,6">Lunedì–Sabato</option><option value="0,1,2,3,4,5,6">Tutti i giorni</option></select></label><button id="ta-check-missing" class="ta-beta-btn">Controlla giorni senza turni</button><div id="ta-missing-result" class="ta-beta-result">Il controllo considera solo le date passate o odierne del mese selezionato.</div>');
-    grid.closest('section').insertAdjacentElement('afterend',c);
-    $('ta-copy-week').onclick=copyPreviousWeek;
-    $('ta-apply-repeat').onclick=applyRecurring;
-    $('ta-check-missing').onclick=checkMissing;
-  }
-  function addShiftSafe(date,type,hours,place,note){
-    const exists=getShifts().some(s=>s.date===date&&s.type===type&&Number(s.hours)===hours&&(s.cantiere||'')===place);
-    if(exists)return false;
-    getShifts().push({id:Date.now()+Math.floor(Math.random()*100000),date,type,hours,cantiere:place,notes:note||'Modello ricorrente'});
-    return true;
-  }
-  function commitShifts(){if(typeof window.saveAndRender==='function')window.saveAndRender();else{localStorage.setItem('shifts',JSON.stringify(getShifts()));if(typeof window.renderApp==='function')window.renderApp();}}
-  function copyPreviousWeek(){
-    const start=$('shiftDate')?.value||today(),anchor=parseDate(start),sourceStart=new Date(anchor);sourceStart.setDate(anchor.getDate()-7);
-    let count=0;for(let i=0;i<7;i++){const src=new Date(sourceStart);src.setDate(sourceStart.getDate()+i);const dst=new Date(anchor);dst.setDate(anchor.getDate()+i);const key=dateKey(src);getShifts().filter(s=>s.date===key).forEach(s=>{if(addShiftSafe(dateKey(dst),s.type,Number(s.hours),s.cantiere||'',s.notes||'Copiato dalla settimana precedente'))count++;});}
-    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni copiati nella settimana che inizia il '+start+'. I duplicati sono stati saltati.';mascotSay(count+' turni copiati! Controlla il calendario per confermarli.','goal');
-  }
-  function applyRecurring(){
-    const days=[...document.querySelectorAll('#ta-weekdays input:checked')].map(x=>Number(x.value));
-    if(!days.length){alert('Seleziona almeno un giorno.');return;}
-    const hours=Number($('ta-repeat-hours').value),type=$('ta-repeat-type').value,place=$('ta-repeat-place').value.trim();
-    if(!(hours>0&&hours<=24)){alert('Inserisci ore valide.');return;}
-    const base=parseDate(today());let count=0;
-    for(let i=0;i<30;i++){const d=new Date(base);d.setDate(base.getDate()+i);const weekday=(d.getDay()+6)%7;if(days.includes(weekday)&&addShiftSafe(dateKey(d),type,hours,place,'Modello ricorrente'))count++;}
-    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni aggiunti nei prossimi 30 giorni. I turni già presenti non sono stati duplicati.';mascotSay('Ho preparato il tuo calendario ricorrente. Dai un’occhiata ai giorni inseriti!','goal');
-  }
-  function checkMissing(){
-    const month=getMonth(),workdays=($('ta-workdays').value||'1,2,3,4,5').split(',').map(Number),[y,m]=month.split('-').map(Number),limit=month===today().slice(0,7)?parseDate(today()).getDate():new Date(y,m,0).getDate(),missing=[];
-    for(let day=1;day<=limit;day++){const d=new Date(y,m-1,day),wd=(d.getDay()+6)%7;if(workdays.includes(wd)&&!getShifts().some(s=>s.date===dateKey(d)))missing.push(dateKey(d));}
-    $('ta-missing-result').textContent=missing.length?'Possibili giorni da controllare: '+missing.map(x=>parseDate(x).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})).join(', ')+'. Potrebbero essere riposi o ferie: verifica prima di aggiungere turni.':'Nessun giorno lavorativo senza turno nel periodo controllato.';mascotSay(missing.length?'Ho trovato alcune date da controllare. Magari sono riposi!':'Perfetto, non vedo giorni lavorativi mancanti.','warning');
-  }
-
   function addSalaryTools(){
     const target=$('payComparison');if(!target||$('ta-beta-salary'))return;
     const c=card('ta-beta-salary','📈 Previsione stipendio e controllo cedolino',
@@ -140,7 +104,7 @@
   }
 
   function init(){
-    addSettings();addCalendarTools();addSalaryTools();addHomeShortcuts();applyTheme();
+    addSettings();addSalaryTools();addHomeShortcuts();applyTheme();
     const original=window.saveAndRender;
     if(typeof original==='function'&&!original.__taBetaWrapped){const wrapped=function(){saveSnapshot();const result=original.apply(this,arguments);updateForecast();return result;};wrapped.__taBetaWrapped=true;window.saveAndRender=wrapped;}
     if(typeof window.readPayslip==='function'&&!window.readPayslip.__taBetaWrapped){const originalRead=window.readPayslip;const wrappedRead=function(){const r=originalRead.apply(this,arguments);setTimeout(()=>{const s=$('payslipStatus');if(s)s.textContent+=' · Beta 6.4: controlla i campi riconosciuti con il pulsante “Controlla importi e ore”.';},800);return r;};wrappedRead.__taBetaWrapped=true;window.readPayslip=wrappedRead;}
