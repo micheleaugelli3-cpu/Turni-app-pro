@@ -19,18 +19,18 @@
 
     <style>
 #turni-assistant{position:fixed;right:12px;bottom:82px;z-index:60;display:flex;align-items:flex-end;gap:7px;max-width:min(270px,calc(100vw - 24px));font-family:system-ui,sans-serif}
-#turni-assistant .ta-avatar{width:88px;height:128px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;flex:none;animation:ta-float 3s ease-in-out infinite;overflow:visible}
-#turni-assistant .ta-fullbody{width:88px;height:128px;overflow:visible;filter:drop-shadow(0 4px 3px #0f172a30)}
-#turni-assistant .ta-avatar{aspect-ratio:1/1.45;} #turni-assistant .ta-fullbody{display:block;width:100%;height:100%;overflow:visible;}
-#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-walk-leg .52s ease-in-out infinite alternate}
-#turni-assistant .ta-leg.ta-back{animation-delay:-.52s}
-#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-walk-arm .52s ease-in-out infinite alternate}
-#turni-assistant .ta-arm.ta-back{animation-delay:-.52s}
-#turni-assistant:not(.ta-roaming) .ta-leg,#turni-assistant:not(.ta-roaming) .ta-arm{animation-play-state:paused}
-@keyframes ta-walk-leg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-@keyframes ta-walk-arm{from{transform:rotate(12deg)}to{transform:rotate(-12deg)}}
+#turni-assistant .ta-avatar{width:108px;height:154px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;flex:none;animation:ta-float 2.4s ease-in-out infinite;overflow:visible}
+#turni-assistant .ta-fullbody{width:108px;height:154px;overflow:visible;filter:drop-shadow(0 5px 5px #0f172a38)}
+#turni-assistant .ta-avatar{aspect-ratio:1/1.43;} #turni-assistant .ta-fullbody{display:block;width:100%;height:100%;overflow:visible;}
+#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-walk-leg .72s ease-in-out infinite alternate}
+#turni-assistant .ta-leg.ta-back{animation-delay:-.72s}
+#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-walk-arm .72s ease-in-out infinite alternate}
+#turni-assistant .ta-arm.ta-back{animation-delay:-.72s}
+#turni-assistant.ta-no-animations .ta-avatar,#turni-assistant.ta-no-animations .ta-leg,#turni-assistant.ta-no-animations .ta-arm{animation:none!important}
+@keyframes ta-walk-leg{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+@keyframes ta-walk-arm{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
 #turni-assistant.ta-roaming .ta-avatar{animation:ta-float 1.2s ease-in-out infinite}
-@media(max-width:380px){#turni-assistant .ta-avatar{width:76px;height:112px}#turni-assistant .ta-fullbody{width:76px;height:112px}}
+@media(max-width:380px){#turni-assistant .ta-avatar{width:96px;height:138px}#turni-assistant .ta-fullbody{width:96px;height:138px}}
 
 #turni-assistant .ta-bubble{background:#fff;border:1px solid #e2e8f0;border-radius:14px 14px 4px 14px;padding:8px 10px;box-shadow:0 4px 16px #0f172a20;font-size:11px;line-height:1.35;max-width:175px}
 #turni-assistant .ta-mini{position:absolute;right:0;top:-25px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 8px;font-size:10px}
@@ -1166,7 +1166,7 @@
         el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 96 138" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taSuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".22" stop-color="'+suit+'"/><stop offset="1" stop-color="#263449" stop-opacity=".48"/></linearGradient><radialGradient id="taHead" cx="30%" cy="22%" r="80%"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".28" stop-color="'+face+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient><radialGradient id="taSkin" cx="30%" cy="25%"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="'+fur+'"/><stop offset="1" stop-color="'+fur+'"/></radialGradient><linearGradient id="taGloss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+tail+'<ellipse cx="48" cy="132" rx="28" ry="4.5" fill="#0f172a" opacity=".16"/>'+legs+arms+'<path d="M29 67 Q48 57 67 67 L68 106 Q48 114 28 106Z" fill="url(#taSuit)" stroke="#354052" stroke-width="2.5"/><path d="M34 72 Q48 65 62 72" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>'+belly+chest+accessory+earsSvg+head+headwear+eyes+muzzle+'<path d="M32 25 Q39 12 54 15" stroke="url(#taGloss)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="39" cy="63" rx="8" ry="3" fill="#fff" opacity=".22"/></svg>';
         el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
       }
-      function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;root.classList.toggle('ta-hidden',!visible);root.classList.toggle('ta-roaming',visible&&movement&&animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'':'none';}
+      function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;root.classList.toggle('ta-hidden',!visible);root.classList.toggle('ta-roaming',visible&&movement&&animations);root.classList.toggle('ta-no-animations',!animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'':'none';}
       function react(type){const root=document.getElementById('turni-assistant');if(!root)return;const a=messages[type]||['Sono qui se ti serve una mano!'];document.getElementById('ta-message').textContent=a[Math.floor(Math.random()*a.length)];root.classList.remove('ta-celebrate','ta-night','ta-rain','ta-warning');if(animations){const c=type==='goal'?'ta-celebrate':type==='night'?'ta-night':type==='rain'?'ta-rain':type==='warning'?'ta-warning':'';if(c){void root.offsetWidth;root.classList.add(c);}}}
       function toggle(){visible=!visible;localStorage.setItem('ta-visible',visible?'1':'0');apply();}
       function choose(v){selected=Math.max(0,Math.min(19,Number(v)||0));localStorage.setItem('ta-character',String(selected));apply();react('hello');}
