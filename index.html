@@ -4,7 +4,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TurniApp Pro 6.2</title>
+    <title>TurniApp Pro 6.3</title>
     
     <!-- Configurazione PWA -->
     <meta name="theme-color" content="#4f46e5">
@@ -46,7 +46,7 @@
         <div id="view-home" class="space-y-4">
             <!-- Header Home -->
             <header class="pt-2 pb-2 text-center">
-                <span class="inline-block bg-indigo-50 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full mb-1">TurniApp Pro v6.2.3</span>
+                <span class="inline-block bg-indigo-50 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full mb-1">TurniApp Pro v6.3</span>
                 <h1 class="text-2xl font-bold text-slate-800">Bentornato! 👋</h1>
                 <p class="text-xs text-slate-500">Panoramica rapida della tua attività lavorativa</p>
             </header>
@@ -255,7 +255,7 @@
             <!-- Header Sezione -->
             <header class="pt-2 pb-1 text-center">
                 <h1 class="text-xl font-bold text-slate-800">Impostazioni & App</h1>
-                <p class="text-xs text-slate-500">TurniApp Pro 6.2 · Tariffe, pianificazione, documenti e backup</p>
+                <p class="text-xs text-slate-500">TurniApp Pro 6.3 · Tariffe, pianificazione, documenti e backup</p>
             </header>
 
             <section class="bg-white p-4 rounded-xl border space-y-3">
@@ -509,7 +509,7 @@
             document.getElementById('shiftNotes').value = '';
             document.getElementById('shiftCantiere').value = '';
             saveAndRender();
-            if (window.TurniAssistant) TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved');
+            if (window.TurniAssistant) { TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved'); const g=Number(localStorage.getItem('monthlyGoal')||0), m=date.slice(0,7), total=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0); if(g>0&&total>=g)TurniAssistant.react('goal'); }
         }
 
         function deleteShift(id) {
