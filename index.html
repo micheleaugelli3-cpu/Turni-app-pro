@@ -21,7 +21,7 @@
 #turni-assistant{position:fixed;right:12px;bottom:82px;z-index:60;display:flex;align-items:flex-end;gap:7px;max-width:min(270px,calc(100vw - 24px));font-family:system-ui,sans-serif}
 #turni-assistant .ta-avatar{width:88px;height:128px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;flex:none;animation:ta-float 3s ease-in-out infinite;overflow:visible}
 #turni-assistant .ta-fullbody{width:88px;height:128px;overflow:visible;filter:drop-shadow(0 4px 3px #0f172a30)}
-#turni-assistant .ta-avatar{background-size:500% 400%;background-repeat:no-repeat;background-position:0 0;aspect-ratio:1/1.07;}
+#turni-assistant .ta-avatar{aspect-ratio:1/1.45;} #turni-assistant .ta-fullbody{display:block;width:100%;height:100%;overflow:visible;}
 #turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-walk-leg .52s ease-in-out infinite alternate}
 #turni-assistant .ta-leg.ta-back{animation-delay:-.52s}
 #turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-walk-arm .52s ease-in-out infinite alternate}
@@ -1127,17 +1127,39 @@
       let selected=Math.max(0,Math.min(19,Number(get('character','0'))||0)),visible=get('visible','1')!=='0',animations=get('animations','1')!=='0',movement=get('movement','1')!=='0';
       function renderCharacter(){
         const el=document.getElementById('ta-avatar');if(!el)return;
-        const ch=characters[selected]||characters[0],name=ch[1];
-        const col=selected%5,row=Math.floor(selected/5);
-        el.innerHTML='';
-        el.setAttribute('role','img');
-        el.setAttribute('aria-label',name);
-        el.title=name;
-        el.style.backgroundImage="url('./characters.webp')";
-        el.style.backgroundRepeat='no-repeat';
-        el.style.backgroundSize='500% 400%';
-        el.style.backgroundPosition=(col*25)+'% '+(row*(100/3))+'%';
-        el.style.backgroundColor='transparent';
+        const ch=characters[selected]||characters[0],name=ch[1],kind=ch[3],color=ch[2];
+        const animal=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'].includes(name);
+        const robot=name==='Robot',dino=name==='Dinosauro',alien=name==='Alieno';
+        const dark=['Panda','Pinguino','Gufo'].includes(name)?'#334155':'#263449';
+        const fur=animal?(name==='Panda'?'#f8fafc':name==='Pinguino'?'#e2e8f0':name==='Ranocchio'?'#84cc16':name==='Volpe'?'#fb923c':name==='Leone'?'#eab308':name==='Dinosauro'?'#4ade80':name==='Gattino'?'#cbd5e1':name==='Cagnolino'?'#c58a55':name==='Orsetto'?'#b77943':'#a8a29e'):'#f2c7a5';
+        const hair=['Capocantiere','Tecnico','Tecnica','Pompiere','Esploratore'].includes(name)?'#4b3529':name==='Mago'?'#312e81':'#374151';
+        const ears=name==='Volpe'||name==='Gattino'||name==='Cagnolino'||name==='Orsetto'||name==='Panda'||name==='Leone'||name==='Ranocchio';
+        const eye=robot||alien?'#67e8f9':'#243247';
+        const headShape=dino?' <path d="M31 39 Q20 26 26 16 Q39 4 57 16 L67 28 L59 47 L38 49Z" fill="'+fur+'" stroke="#263449" stroke-width="2"/>':
+          ' <circle cx="47" cy="31" r="20" fill="'+fur+'" stroke="#263449" stroke-width="2"/>';
+        const earShape=ears?'<path d="M31 20 L26 5 L41 14 M58 16 L70 4 L66 24" fill="'+fur+'" stroke="#263449" stroke-width="2" stroke-linejoin="round"/>':'';
+        const muzzle=animal?'<ellipse cx="47" cy="38" rx="10" ry="7" fill="#fff1df"/><path d="M44 35 Q47 32 50 35" stroke="#263449" stroke-width="2" fill="none"/>':'';
+        const visor=robot?'<rect x="30" y="21" width="34" height="19" rx="8" fill="#1e293b" stroke="#93c5fd" stroke-width="2"/><circle cx="40" cy="30" r="3" fill="#67e8f9"/><circle cx="54" cy="30" r="3" fill="#67e8f9"/>':
+          alien?'<ellipse cx="47" cy="30" rx="15" ry="18" fill="#312e81"/><ellipse cx="40" cy="29" rx="4" ry="6" fill="#a7f3d0"/><ellipse cx="54" cy="29" rx="4" ry="6" fill="#a7f3d0"/>':
+          '<circle cx="40" cy="30" r="2.5" fill="'+eye+'"/><circle cx="54" cy="30" r="2.5" fill="'+eye+'"/><path d="M41 40 Q47 45 53 40" fill="none" stroke="#9a4d45" stroke-width="2" stroke-linecap="round"/>';
+        const headwear=name==='Capocantiere'?'<path d="M25 21 Q28 5 47 7 Q65 7 68 21 L70 25 L23 25Z" fill="#facc15" stroke="#263449" stroke-width="2"/><path d="M20 25 H74" stroke="#263449" stroke-width="4" stroke-linecap="round"/>':
+          name==='Astronauta'?'<path d="M24 28 Q22 2 47 3 Q72 3 70 28" fill="#e2e8f0" stroke="#64748b" stroke-width="5"/><path d="M29 22 Q47 10 64 22" fill="none" stroke="#93c5fd" stroke-width="5"/>':
+          name==='Mago'?'<path d="M25 18 L47 0 L69 18Z" fill="#6d28d9" stroke="#263449" stroke-width="2"/><path d="M24 19 H70" stroke="#facc15" stroke-width="4"/>':
+          name==='Pompiere'?'<path d="M26 20 Q30 5 47 6 Q64 5 68 20 L68 25 H26Z" fill="#dc2626" stroke="#263449" stroke-width="2"/>':
+          name==='Esploratore'?'<path d="M27 21 Q31 7 47 8 Q63 7 67 21 L70 24 H24Z" fill="#a16207" stroke="#263449" stroke-width="2"/>':
+          name==='Supereroe'?'<path d="M29 17 Q47 6 65 17 L71 32 Q47 24 23 32Z" fill="#dc2626" stroke="#263449" stroke-width="2"/>':
+          (name==='Tecnico'||name==='Tecnica')?'<path d="M28 17 Q47 5 66 17" stroke="'+color+'" stroke-width="7" fill="none"/>':
+          (name==='Leone')?'<circle cx="47" cy="31" r="25" fill="none" stroke="#d97706" stroke-width="8"/>':'';
+        const outfit=robot?'#64748b':name==='Capocantiere'?'#f59e0b':name==='Pompiere'?'#dc2626':name==='Astronauta'?'#e2e8f0':name==='Mago'?'#6d28d9':name==='Supereroe'?'#2563eb':animal?fur:color;
+        const belly=animal?'<ellipse cx="47" cy="79" rx="12" ry="16" fill="#fff1df" opacity=".95"/>':'';
+        const tail=['Cagnolino','Gattino','Volpe','Leone','Dinosauro','Orsetto'].includes(name)?'<path d="M61 76 Q82 70 76 89 Q71 96 65 87" fill="none" stroke="'+fur+'" stroke-width="8" stroke-linecap="round"/>':'';
+        const accessory=name==='Tecnico'?'<path d="M54 57 L68 66 L62 73 L49 64Z" fill="#94a3b8" stroke="#263449" stroke-width="2"/>':
+          name==='Tecnica'?'<path d="M54 57 L68 66 L62 73 L49 64Z" fill="#5eead4" stroke="#263449" stroke-width="2"/>':
+          name==='Astronauta'?'<rect x="55" y="65" width="13" height="18" rx="3" fill="#38bdf8" stroke="#263449" stroke-width="2"/>':
+          name==='Supereroe'?'<path d="M31 53 L47 62 L63 53 L70 91 L24 91Z" fill="#ef4444" opacity=".9"/>':
+          name==='Gufo'?'<path d="M31 68 L47 57 L63 68 L58 89 L36 89Z" fill="#a16207"/>':'';
+        el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 94 132" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taShine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="taSuit" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+outfit+'"/><stop offset="1" stop-color="#1e293b" stop-opacity=".25"/></linearGradient></defs>'+tail+'<ellipse cx="47" cy="124" rx="25" ry="5" fill="#0f172a" opacity=".13"/><g class="ta-arm ta-back"><path d="M31 62 Q18 67 18 88" stroke="'+outfit+'" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="18" cy="90" r="6" fill="'+fur+'"/></g><g class="ta-arm"><path d="M63 62 Q77 67 76 87" stroke="'+outfit+'" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="76" cy="89" r="6" fill="'+fur+'"/></g><g class="ta-leg ta-back"><path d="M39 94 L35 116" stroke="'+dark+'" stroke-width="11" stroke-linecap="round"/><ellipse cx="32" cy="119" rx="10" ry="5" fill="#263449"/></g><g class="ta-leg"><path d="M54 94 L59 116" stroke="'+dark+'" stroke-width="11" stroke-linecap="round"/><ellipse cx="62" cy="119" rx="10" ry="5" fill="#263449"/></g><path d="M29 56 Q47 48 65 56 L66 96 Q47 105 28 96Z" fill="url(#taSuit)" stroke="#263449" stroke-width="2"/>'+belly+accessory+'<path d="M35 59 Q47 53 59 59" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>'+earShape+headShape+headwear+visor+muzzle+'<path d="M32 17 Q47 4 62 17" fill="none" stroke="url(#taShine)" stroke-width="5" stroke-linecap="round"/></svg>';
+        el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
       }
       function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;root.classList.toggle('ta-hidden',!visible);root.classList.toggle('ta-roaming',visible&&movement&&animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'':'none';}
       function react(type){const root=document.getElementById('turni-assistant');if(!root)return;const a=messages[type]||['Sono qui se ti serve una mano!'];document.getElementById('ta-message').textContent=a[Math.floor(Math.random()*a.length)];root.classList.remove('ta-celebrate','ta-night','ta-rain','ta-warning');if(animations){const c=type==='goal'?'ta-celebrate':type==='night'?'ta-night':type==='rain'?'ta-rain':type==='warning'?'ta-warning':'';if(c){void root.offsetWidth;root.classList.add(c);}}}
