@@ -35,9 +35,9 @@
 #turni-assistant.ta-roaming:hover{animation-play-state:paused}
 @keyframes ta-roam{
   0%,100%{transform:translate(0,0)}
-  22%{transform:translate(calc(-1 * max(0px,100vw - 294px)),0)}
-  25%,47%{transform:translate(calc(-1 * max(0px,100vw - 294px)),calc(-1 * max(0px,100dvh - 220px)))}
-  50%,72%{transform:translate(0,calc(-1 * max(0px,100dvh - 220px)))}
+  22%{transform:translate(calc(294px - 100vw),0)}
+  25%,47%{transform:translate(calc(294px - 100vw),calc(220px - 100dvh))}
+  50%,72%{transform:translate(0,calc(220px - 100dvh))}
   75%,97%{transform:translate(0,0)}
 }
 @media(prefers-reduced-motion:reduce){#turni-assistant.ta-roaming{animation:none!important;transform:none!important}}
