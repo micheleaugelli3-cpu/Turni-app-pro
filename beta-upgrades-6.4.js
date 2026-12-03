@@ -9,7 +9,8 @@
   const getShifts = () => { try { return Array.isArray(shifts) ? shifts : []; } catch(e) { return []; } };
   const fmtMoney = n => '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
   const getMonth = () => $('filterMonthHome')?.value || today().slice(0,7);
-  const getRateSafe = type => typeof window.getRate==='function' ? Number(window.getRateSafe(type)) : 0;
+  const getRateSafe = type => typeof window.getRate==='function' ? Number(window.getRate(type)) : 0;
+  function mascotSay(message,type){if(window.TurniAssistant){window.TurniAssistant.react(type||'hello');const bubble=$('ta-message');if(bubble)bubble.textContent=message;}}
 
   const style = document.createElement('style');
   style.textContent = `
