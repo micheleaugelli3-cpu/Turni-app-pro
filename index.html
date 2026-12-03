@@ -1116,11 +1116,10 @@
     // Assistente virtuale 6.3: 20 personaggi a corpo intero, reazioni e animazioni locali.
     (function(){
       const characters=[
-        ['🤖','Robot','#2563eb','robot','⚡'],['👷','Capocantiere','#d97706','human','⛑️'],['👨‍🔧','Tecnico','#1d4ed8','human','🔧'],['👩‍🔧','Tecnica','#0f766e','human','🛠️'],
-        ['🐶','Cagnolino','#b77943','animal','🦴'],['🐱','Gattino','#94a3b8','animal','🔔'],['🦊','Volpe','#ea580c','animal','🍂'],['🦁','Leone','#ca8a04','animal','👑'],
-        ['🐼','Panda','#334155','animal','🎋'],['🦖','Dinosauro','#16a34a','dino','🦕'],['🧑‍🚀','Astronauta','#64748b','human','🚀'],['🦸','Supereroe','#dc2626','hero','⭐'],
-        ['🧙','Mago','#7c3aed','human','✨'],['🧑‍🚒','Pompiere','#ea580c','human','🚒'],['🧭','Esploratore','#92400e','human','🧭'],['🐸','Ranocchio','#65a30d','animal','🍀'],
-        ['🐧','Pinguino','#0e7490','animal','❄️'],['🐻','Orsetto','#a16207','animal','🍯'],['🦉','Gufo','#78350f','animal','📚'],['👾','Alieno','#7c3aed','alien','💫']
+        ['👷','Capocantiere','#f59e0b','human','⛑️'],['🦉','Gufo','#a16207','animal','📚'],['🦊','Volpe','#f97316','animal','🍂'],['🤖','Robot','#3b82f6','robot','⚡'],['🐱','Gattino','#94a3b8','animal','🔔'],
+        ['🦊','Panda Rosso','#c2410c','animal','🍁'],['🐻','Orsetto','#b77943','animal','🍯'],['🐧','Pinguino','#0e7490','animal','❄️'],['🐶','Cagnolino','#b77943','animal','🦴'],['🐸','Ranocchio','#65a30d','animal','🍀'],
+        ['🦖','Dinosauro','#16a34a','dino','🦕'],['🦝','Procione','#64748b','animal','🌙'],['🐰','Coniglietto','#d6a5bd','animal','🥕'],['☁️','Nuvoletta','#93c5fd','cloud','✨'],['🐤','Pulcino','#eab308','animal','🌻'],
+        ['🐨','Koala','#9ca3af','animal','🌿'],['🐢','Tartaruga','#16a085','animal','🐚'],['👾','Alieno','#7c3aed','alien','💫'],['🦁','Leone','#ca8a04','animal','👑'],['🦁','Leone Cantiere','#d97706','animal','⛑️']
       ];
       const messages={saved:['Turno registrato! Ottimo lavoro. 💪','Segnato! Un altro turno sotto controllo. ✅'],night:['Turno notturno registrato. Buon lavoro! 🌙','La notte non ci spaventa! 🌙'],rain:['Turno con pioggia registrato. Grande impegno! 🌧️','Anche sotto la pioggia, turno segnato! 🌧️'],goal:['Obiettivo mensile raggiunto! Grandissimo! 🎉','Hai raggiunto il tuo traguardo! 🏆'],reading:['Sto leggendo la busta paga… 🧐','Un momento, controllo il cedolino. 📄'],'read-done':['Lettura completata! Controlla i valori riconosciuti. 📋'],hello:['Piacere! Da oggi sarò il tuo assistente. 👋']};
       const get=(k,d)=>{try{return localStorage.getItem('ta-'+k)??d}catch(e){return d}};
