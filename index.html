@@ -1112,7 +1112,7 @@
 
 
     <script>
-    // Assistente virtuale 6.3: autonomo, locale e senza risorse esterne.
+    // Assistente virtuale 6.3: 20 personaggi a corpo intero, reazioni e animazioni locali.
     (function(){
       const characters=[
         ['🤖','Robot','#2563eb','robot','⚡'],['👷','Capocantiere','#d97706','human','⛑️'],['👨‍🔧','Tecnico','#1d4ed8','human','🔧'],['👩‍🔧','Tecnica','#0f766e','human','🛠️'],
@@ -1121,7 +1121,10 @@
         ['🧙','Mago','#7c3aed','human','✨'],['🧑‍🚒','Pompiere','#ea580c','human','🚒'],['🧭','Esploratore','#92400e','human','🧭'],['🐸','Ranocchio','#65a30d','animal','🍀'],
         ['🐧','Pinguino','#0e7490','animal','❄️'],['🐻','Orsetto','#a16207','animal','🍯'],['🦉','Gufo','#78350f','animal','📚'],['👾','Alieno','#7c3aed','alien','💫']
       ];
-      const messages={saved:['Turno registrato! Ottimo lavoro. 💪','Segnato! Un altro turno sotto controllo. ✅'],night:['Turno notturno registrato. Buon lavoro! 🌙','La notte non ci spaventa! 🌙'],rain:['Turno con pioggia registrato. Grande impegno! 🌧️','Anche sotto la pioggia, turno segnato! 🌧️'],goal:['Obiettivo mensile raggiunto! Grandissimo! 🎉','Hai raggiunto il tuo traguardo! 🏆'],reading:['Sto leggendo la busta paga… 🧐','Un momento, controllo il cedolino. 📄'],'read-done':['Lettura completata! Controlla i valori riconosciuti. 📋'],hello:['Piacere! Da oggi sarò il tuo assifunction renderCharacter(){
+      const messages={saved:['Turno registrato! Ottimo lavoro. 💪','Segnato! Un altro turno sotto controllo. ✅'],night:['Turno notturno registrato. Buon lavoro! 🌙','La notte non ci spaventa! 🌙'],rain:['Turno con pioggia registrato. Grande impegno! 🌧️','Anche sotto la pioggia, turno segnato! 🌧️'],goal:['Obiettivo mensile raggiunto! Grandissimo! 🎉','Hai raggiunto il tuo traguardo! 🏆'],reading:['Sto leggendo la busta paga… 🧐','Un momento, controllo il cedolino. 📄'],'read-done':['Lettura completata! Controlla i valori riconosciuti. 📋'],hello:['Piacere! Da oggi sarò il tuo assistente. 👋']};
+      const get=(k,d)=>{try{return localStorage.getItem('ta-'+k)??d}catch(e){return d}};
+      let selected=Math.max(0,Math.min(19,Number(get('character','0'))||0)),visible=get('visible','1')!=='0',animations=get('animations','1')!=='0',movement=get('movement','1')!=='0';
+      function renderCharacter(){
         const el=document.getElementById('ta-avatar');if(!el)return;
         const ch=characters[selected]||characters[0],emoji=ch[0],name=ch[1],color=ch[2],kind=ch[3],accessory=ch[4];
         const animal=kind==='animal'||kind==='dino'||kind==='alien';
@@ -1140,7 +1143,6 @@
         const extra=kind==='hero'?'<path d="M35 64 L8 113 L31 105 L50 127 L69 105 L92 113 L65 64Z" fill="#ef4444" opacity=".9"/>':
           kind==='dino'?'<path d="M26 83 Q6 72 9 55 Q25 66 31 76" fill="'+color+'" stroke="#fff" stroke-width="2"/>':
           kind==='alien'?'<path d="M37 15 L28 3 M63 15 L72 3" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="3" r="4" fill="#a3e635"/><circle cx="72" cy="3" r="4" fill="#a3e635"/>':
-          kind==='human'?'<text x="50" y="13" text-anchor="middle" font-size="17">'+accessory+'</text>':
           '<text x="50" y="14" text-anchor="middle" font-size="16">'+accessory+'</text>';
         el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 100 150" role="img" aria-label="'+name+' a corpo intero"><defs><linearGradient id="taShine" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#0f172a" stop-opacity=".12"/></linearGradient></defs><ellipse cx="50" cy="143" rx="27" ry="5" fill="#0f172a" opacity=".15"/>'+extra+legs+torso+arms+head+'<path d="M32 59 Q50 53 68 59" stroke="url(#taShine)" stroke-width="5" fill="none"/><text x="50" y="97" text-anchor="middle" font-size="15">'+(kind==='robot'?'':accessory)+'</text></svg>';
       }
