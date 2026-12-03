@@ -6,10 +6,10 @@
   const today = () => new Date().toISOString().slice(0,10);
   const parseDate = s => new Date(s+'T12:00:00');
   const dateKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const shifts = () => Array.isArray(window.shifts) ? window.shifts : [];
-  const money = n => '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const getShifts = () => { try { return Array.isArray(shifts) ? shifts : []; } catch(e) { return []; } };
+  const fmtMoney = n => '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
   const getMonth = () => $('filterMonthHome')?.value || today().slice(0,7);
-  const getRate = type => typeof window.getRate==='function' ? Number(window.getRate(type)) : 0;
+  const getRateSafe = type => typeof window.getRate==='function' ? Number(window.getRateSafe(type)) : 0;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -77,15 +77,15 @@
     $('ta-check-missing').onclick=checkMissing;
   }
   function addShiftSafe(date,type,hours,place,note){
-    const exists=shifts().some(s=>s.date===date&&s.type===type&&Number(s.hours)===hours&&(s.cantiere||'')===place);
+    const exists=getShifts().some(s=>s.date===date&&s.type===type&&Number(s.hours)===hours&&(s.cantiere||'')===place);
     if(exists)return false;
-    shifts().push({id:Date.now()+Math.floor(Math.random()*100000),date,type,hours,cantiere:place,notes:note||'Modello ricorrente'});
+    getShifts().push({id:Date.now()+Math.floor(Math.random()*100000),date,type,hours,cantiere:place,notes:note||'Modello ricorrente'});
     return true;
   }
-  function commitShifts(){if(typeof window.saveAndRender==='function')window.saveAndRender();else{localStorage.setItem('shifts',JSON.stringify(shifts()));if(typeof window.renderApp==='function')window.renderApp();}}
+  function commitShifts(){if(typeof window.saveAndRender==='function')window.saveAndRender();else{localStorage.setItem('shifts',JSON.stringify(getShifts()));if(typeof window.renderApp==='function')window.renderApp();}}
   function copyPreviousWeek(){
     const start=$('shiftDate')?.value||today(),anchor=parseDate(start),sourceStart=new Date(anchor);sourceStart.setDate(anchor.getDate()-7);
-    let count=0;for(let i=0;i<7;i++){const src=new Date(sourceStart);src.setDate(sourceStart.getDate()+i);const dst=new Date(anchor);dst.setDate(anchor.getDate()+i);const key=dateKey(src);shifts().filter(s=>s.date===key).forEach(s=>{if(addShiftSafe(dateKey(dst),s.type,Number(s.hours),s.cantiere||'',s.notes||'Copiato dalla settimana precedente'))count++;});}
+    let count=0;for(let i=0;i<7;i++){const src=new Date(sourceStart);src.setDate(sourceStart.getDate()+i);const dst=new Date(anchor);dst.setDate(anchor.getDate()+i);const key=dateKey(src);getShifts().filter(s=>s.date===key).forEach(s=>{if(addShiftSafe(dateKey(dst),s.type,Number(s.hours),s.cantiere||'',s.notes||'Copiato dalla settimana precedente'))count++;});}
     if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni copiati nella settimana che inizia il '+start+'. I duplicati sono stati saltati.';
   }
   function applyRecurring(){
@@ -99,7 +99,7 @@
   }
   function checkMissing(){
     const month=getMonth(),workdays=($('ta-workdays').value||'1,2,3,4,5').split(',').map(Number),[y,m]=month.split('-').map(Number),limit=month===today().slice(0,7)?parseDate(today()).getDate():new Date(y,m,0).getDate(),missing=[];
-    for(let day=1;day<=limit;day++){const d=new Date(y,m-1,day),wd=(d.getDay()+6)%7;if(workdays.includes(wd)&&!shifts().some(s=>s.date===dateKey(d)))missing.push(dateKey(d));}
+    for(let day=1;day<=limit;day++){const d=new Date(y,m-1,day),wd=(d.getDay()+6)%7;if(workdays.includes(wd)&&!getShifts().some(s=>s.date===dateKey(d)))missing.push(dateKey(d));}
     $('ta-missing-result').textContent=missing.length?'Possibili giorni da controllare: '+missing.map(x=>parseDate(x).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})).join(', ')+'. Potrebbero essere riposi o ferie: verifica prima di aggiungere turni.':'Nessun giorno lavorativo senza turno nel periodo controllato.';
   }
 
@@ -113,17 +113,17 @@
   }
   function updateForecast(){
     const el=$('ta-salary-forecast');if(!el)return;
-    const month=getMonth(),list=shifts().filter(s=>s.date&&s.date.startsWith(month)),earned=list.reduce((a,s)=>a+Number(s.hours||0)*getRate(s.type),0),hours=list.reduce((a,s)=>a+Number(s.hours||0),0);
+    const month=getMonth(),list=getShifts().filter(s=>s.date&&s.date.startsWith(month)),earned=list.reduce((a,s)=>a+Number(s.hours||0)*getRateSafe(s.type),0),hours=list.reduce((a,s)=>a+Number(s.hours||0),0);
     const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),elapsed=Math.min(days,month===today().slice(0,7)?parseDate(today()).getDate():days);
     const forecast=elapsed?earned/elapsed*days:0;
-    el.innerHTML='<b>Registrato:</b> '+money(earned)+' · '+hours.toLocaleString('it-IT')+' ore<br><b>Proiezione a fine mese:</b> '+money(forecast)+'<br><span style="color:#64748b">Calcolo lineare sui giorni trascorsi; può variare in base ai turni futuri e alle tariffe.</span>';
+    el.innerHTML='<b>Registrato:</b> '+fmtMoney(earned)+' · '+hours.toLocaleString('it-IT')+' ore<br><b>Proiezione a fine mese:</b> '+fmtMoney(forecast)+'<br><span style="color:#64748b">Calcolo lineare sui giorni trascorsi; può variare in base ai turni futuri e alle tariffe.</span>';
   }
   function checkPayslip(){
     const val=id=>$(id)&&$(id).value!==''?Number($(id).value):null;
     const gross=val('psGross'),deduct=val('psDeduct'),net=val('psNet'),ordinary=val('psOrdinary'),night=val('psNight'),premium=val('psPremium'),notes=[];
-    if(gross!=null&&deduct!=null&&net!=null){const delta=gross-deduct-net;notes.push('Competenze − trattenute − netto: '+money(delta)+(Math.abs(delta)<=0.03?' (coerente)':' (differenza da verificare)'));}
+    if(gross!=null&&deduct!=null&&net!=null){const delta=gross-deduct-net;notes.push('Competenze − trattenute − netto: '+fmtMoney(delta)+(Math.abs(delta)<=0.03?' (coerente)':' (differenza da verificare)'));}
     if(ordinary!=null&&night!=null)notes.push('Ore indicate: '+(ordinary+night).toLocaleString('it-IT')+' h (ordinarie + notturne).');
-    if(premium!=null)notes.push('Maggiorazioni lette: '+money(premium)+'.');
+    if(premium!=null)notes.push('Maggiorazioni lette: '+fmtMoney(premium)+'.');
     if(!notes.length)notes.push('Compila almeno netto, competenze e trattenute oppure le ore per eseguire il controllo.');
     $('ta-slip-check-result').textContent=notes.join(' ');
   }
