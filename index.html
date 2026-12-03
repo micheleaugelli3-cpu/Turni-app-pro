@@ -1126,14 +1126,14 @@
       const get=(k,d)=>{try{return localStorage.getItem('ta-'+k)??d}catch(e){return d}};
       let selected=Math.max(0,Math.min(19,Number(get('character','0'))||0)),visible=get('visible','1')!=='0',animations=get('animations','1')!=='0',movement=get('movement','1')!=='0';
       // Sprite 3D: 20 personaggi in una griglia 5 colonne x 4 righe.
-      // L'immagine mascotte-3d.webp viene caricata dalla stessa cartella dell'app.
+      // L'immagine mascotte-3d.png viene caricata dalla stessa cartella dell'app.
       function renderCharacter(){
         const el=document.getElementById('ta-avatar');if(!el)return;
         const ch=characters[selected]||characters[0],name=ch[1];
         const spriteIndex=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19][selected]??0;
         const col=spriteIndex%5,row=Math.floor(spriteIndex/5);
         el.innerHTML='';
-        el.style.backgroundImage="url('./mascotte-3d.webp')";
+        el.style.backgroundImage="url('./mascotte-3d.png')";
         el.style.backgroundRepeat='no-repeat';
         el.style.backgroundSize='500% 400%';
         el.style.backgroundPosition=(col*25)+'% '+(row*(100/3))+'%';
