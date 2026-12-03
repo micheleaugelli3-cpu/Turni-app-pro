@@ -49,7 +49,7 @@
     $('ta-accent').value=localStorage.getItem('ta-accent')||'#4f46e5';
     applyTheme();
     $('ta-theme-save').onclick=()=>{localStorage.setItem('ta-theme',$('ta-theme').value);localStorage.setItem('ta-accent',$('ta-accent').value);applyTheme();};
-    $('ta-backup-now').onclick=()=>{saveSnapshot();$('ta-backup-status').textContent='Backup locale creato: '+new Date().toLocaleString('it-IT');};
+    $('ta-backup-now').onclick=()=>{saveSnapshot();$('ta-backup-status').textContent='Backup locale creato: '+new Date().toLocaleString('it-IT');mascotSay('Backup creato! I tuoi turni sono al sicuro su questo dispositivo.','goal');};
     $('ta-backup-restore').onclick=restoreSnapshot;
   }
   function applyTheme(){
@@ -63,7 +63,7 @@
   function restoreSnapshot(){
     let arr=[];try{arr=JSON.parse(localStorage.getItem('ta-beta-snapshots')||'[]');}catch(e){}
     if(!arr.length){alert('Non è ancora presente un backup locale.');return;}
-    if(!confirm('Ripristinare la copia del '+new Date(arr[0].created).toLocaleString('it-IT')+'? I dati attuali verranno sostituiti.'))return;
+    if(!confirm('Ripristinare la copia del '+new Date(arr[0].created).toLocaleString('it-IT')+'? I dati attuali verranno sostituiti.'))return;mascotSay('Sto ripristinando i tuoi dati. Un attimo!','warning');
     try{Object.keys(arr[0].data).forEach(k=>localStorage.setItem(k,arr[0].data[k]));location.reload();}catch(e){alert('Ripristino non riuscito: memoria disponibile insufficiente.');}
   }
 
@@ -86,7 +86,7 @@
   function copyPreviousWeek(){
     const start=$('shiftDate')?.value||today(),anchor=parseDate(start),sourceStart=new Date(anchor);sourceStart.setDate(anchor.getDate()-7);
     let count=0;for(let i=0;i<7;i++){const src=new Date(sourceStart);src.setDate(sourceStart.getDate()+i);const dst=new Date(anchor);dst.setDate(anchor.getDate()+i);const key=dateKey(src);getShifts().filter(s=>s.date===key).forEach(s=>{if(addShiftSafe(dateKey(dst),s.type,Number(s.hours),s.cantiere||'',s.notes||'Copiato dalla settimana precedente'))count++;});}
-    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni copiati nella settimana che inizia il '+start+'. I duplicati sono stati saltati.';
+    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni copiati nella settimana che inizia il '+start+'. I duplicati sono stati saltati.';mascotSay(count+' turni copiati! Controlla il calendario per confermarli.','goal');
   }
   function applyRecurring(){
     const days=[...document.querySelectorAll('#ta-weekdays input:checked')].map(x=>Number(x.value));
@@ -95,12 +95,12 @@
     if(!(hours>0&&hours<=24)){alert('Inserisci ore valide.');return;}
     const base=parseDate(today());let count=0;
     for(let i=0;i<30;i++){const d=new Date(base);d.setDate(base.getDate()+i);const weekday=(d.getDay()+6)%7;if(days.includes(weekday)&&addShiftSafe(dateKey(d),type,hours,place,'Modello ricorrente'))count++;}
-    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni aggiunti nei prossimi 30 giorni. I turni già presenti non sono stati duplicati.';
+    if(count)commitShifts();$('ta-calendar-result').textContent=count+' turni aggiunti nei prossimi 30 giorni. I turni già presenti non sono stati duplicati.';mascotSay('Ho preparato il tuo calendario ricorrente. Dai un’occhiata ai giorni inseriti!','goal');
   }
   function checkMissing(){
     const month=getMonth(),workdays=($('ta-workdays').value||'1,2,3,4,5').split(',').map(Number),[y,m]=month.split('-').map(Number),limit=month===today().slice(0,7)?parseDate(today()).getDate():new Date(y,m,0).getDate(),missing=[];
     for(let day=1;day<=limit;day++){const d=new Date(y,m-1,day),wd=(d.getDay()+6)%7;if(workdays.includes(wd)&&!getShifts().some(s=>s.date===dateKey(d)))missing.push(dateKey(d));}
-    $('ta-missing-result').textContent=missing.length?'Possibili giorni da controllare: '+missing.map(x=>parseDate(x).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})).join(', ')+'. Potrebbero essere riposi o ferie: verifica prima di aggiungere turni.':'Nessun giorno lavorativo senza turno nel periodo controllato.';
+    $('ta-missing-result').textContent=missing.length?'Possibili giorni da controllare: '+missing.map(x=>parseDate(x).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})).join(', ')+'. Potrebbero essere riposi o ferie: verifica prima di aggiungere turni.':'Nessun giorno lavorativo senza turno nel periodo controllato.';mascotSay(missing.length?'Ho trovato alcune date da controllare. Magari sono riposi!':'Perfetto, non vedo giorni lavorativi mancanti.','warning');
   }
 
   function addSalaryTools(){
