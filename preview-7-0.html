@@ -98,6 +98,55 @@ body.ta-dark nav.fixed.bottom-0{background:#172238ed!important}
 @media(min-width:520px){body>.max-w-md{margin:0 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+
+<style id="turniapp-v7-redesign">
+:root{--v7-ink:#17243a;--v7-muted:#718096;--v7-line:#e4eaf0;--v7-teal:#16b8a6;--v7-deep:#102b3b;--v7-panel:#fff;--v7-shadow:0 12px 30px rgba(18,43,59,.09)}
+html{background:#edf3f4}
+body{background:linear-gradient(180deg,#e7f2f1 0,#f4f7f8 260px,#f4f7f8 100%)!important;color:var(--v7-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+body>.max-w-md{max-width:520px!important;padding:12px 14px 116px!important}
+.ta-v7-banner{background:#102b3b!important;box-shadow:none!important;padding:7px 12px!important;font-size:10px!important;letter-spacing:.3px}
+.ta-v7-banner span{color:#65e0cf!important}.ta-v7-banner strong{background:#16b8a6!important;color:#082e35!important;border:0!important}.ta-v7-banner small{color:#a9c5cb!important}
+#view-home>header{position:relative;text-align:left!important;padding:20px 18px 22px!important;margin:0 -2px 2px!important;border-radius:22px!important;background:linear-gradient(125deg,#102b3b 0%,#174b58 62%,#167f7a 100%)!important;overflow:hidden;box-shadow:0 14px 28px rgba(16,43,59,.18)}
+#view-home>header:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:-54px;top:-78px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+#view-home>header span{position:relative;z-index:1;background:#ffffff18!important;color:#9af0e4!important;border:1px solid #ffffff28!important;font-size:9px!important;letter-spacing:1px!important}
+#view-home>header h1{position:relative;z-index:1;color:#fff!important;font-size:28px!important;line-height:1.15!important;letter-spacing:-1px!important;margin-top:8px!important}
+#view-home>header p{position:relative;z-index:1;color:#c0d8dc!important;font-size:12px!important;margin-top:6px}
+#view-home>.bg-white,#view-home>div.bg-white{border:1px solid #e4ecec!important;border-radius:17px!important;box-shadow:var(--v7-shadow)!important}
+#view-home>.bg-gradient-to-br.from-indigo-900{position:relative;overflow:hidden;border:0!important;border-radius:22px!important;background:linear-gradient(130deg,#142f42 0%,#174b58 58%,#117b76 100%)!important;box-shadow:0 16px 30px rgba(16,66,74,.2)!important;padding:21px!important}
+#view-home>.bg-gradient-to-br.from-indigo-900:after{content:"€";position:absolute;right:18px;top:20px;font-size:104px;line-height:1;font-weight:900;color:#ffffff0b;pointer-events:none}
+#view-home>.bg-gradient-to-br.from-indigo-900 h2{color:#b6d9d9!important;font-size:12px!important;letter-spacing:.4px;text-transform:uppercase}
+#view-home>.bg-gradient-to-br.from-indigo-900 #homeTotalEarnings{font-size:38px!important;letter-spacing:-1.6px!important;color:#fff!important}
+#view-home>.bg-gradient-to-br.from-indigo-900 .border-t{border-color:#ffffff26!important}
+#view-home>.bg-gradient-to-br.from-indigo-900 .text-indigo-300{color:#9bc9cc!important}
+#view-home>.bg-gradient-to-br.from-indigo-900 .text-indigo-200{color:#d5f8f2!important}
+#view-home h3{color:#243d4a!important;font-size:12px!important;letter-spacing:.7px!important}
+#view-home .grid.grid-cols-3>div{border:0!important;border-radius:14px!important;padding:13px 7px!important}
+#view-home .grid.grid-cols-3>div:first-child{background:#fff5e8!important}
+#view-home .grid.grid-cols-3>div:nth-child(2){background:#edf0ff!important}
+#view-home .grid.grid-cols-3>div:nth-child(3){background:#e8f8f7!important}
+#view-home #aiChatBox{border:1px solid #e5eeee!important;background:#f5f9f9!important;border-radius:14px!important}
+#view-home #aiChatBox>div{border-radius:12px!important}
+input,select,textarea{border-radius:12px!important;border-color:#dce5e8!important;min-height:42px}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:scale(.97)}
+button.bg-indigo-600{background:linear-gradient(135deg,#16b8a6,#087f79)!important;box-shadow:0 5px 13px #078c822b!important}
+#view-calendar header,#view-stats header,#view-settings header{padding:18px 8px 12px!important;text-align:left!important}
+#view-calendar header h1,#view-stats header h1,#view-settings header h1{font-size:25px!important;font-weight:800!important;letter-spacing:-.8px!important;color:#142f42!important}
+#view-calendar header p,#view-stats header p,#view-settings header p{color:#718096!important}
+#view-calendar section,#view-stats section,#view-settings section{border:1px solid #e3ebee!important;border-radius:19px!important;box-shadow:var(--v7-shadow)!important}
+#calendarGrid>button,#calendarGrid>div{border-radius:12px!important;min-height:45px!important}
+#shiftsList>div{border-radius:14px!important;border-color:#e5ecee!important}
+nav.fixed.bottom-0{max-width:520px!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important;background:#faffffed!important;backdrop-filter:blur(20px);border:1px solid #e1ebeb!important;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #153d4512!important}
+nav.fixed.bottom-0 button{min-width:60px;padding:5px 9px;border-radius:13px!important}
+nav.fixed.bottom-0 button span:first-child{font-size:21px;line-height:1.2}
+nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
+#turni-assistant .ta-bubble{border:1px solid #dce9e8!important;border-radius:16px 16px 5px 16px!important;box-shadow:0 9px 24px #102b3b20!important}
+#turni-assistant .ta-mini{background:#102b3b!important;color:#fff!important}
+#ta-show{background:linear-gradient(135deg,#16b8a6,#087f79)!important}
+@media(min-width:520px){body>.max-w-md{margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
 <div class="ta-v7-banner"><span>TURNIAPP PRO</span><strong>7.0 · DEMO INTERATTIVA</strong><small>Anteprima separata · i dati della versione ufficiale non vengono toccati</small></div>
