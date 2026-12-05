@@ -1558,7 +1558,7 @@
         env.useBrowserCache = true;
         env.backends.onnx.wasm.numThreads = 1;
         status('Tino IA locale: scarico il modello (solo la prima volta)…');
-        const generator = await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:(p)=>{if(p.status==='progress'&&p.total) status('Scaricamento IA: '+Math.round(p.progress||0)+'%');}});
+        const generator = await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4f16',device:'wasm',progress_callback:(p)=>{if(p.status==='progress'&&p.total) status('Scaricamento IA: '+Math.round(p.progress||0)+'%');}});
         status('Tino è pronto! L’IA gira su questo dispositivo.');
         return async (system,user) => {
           status('Tino sta ragionando sul dispositivo…');
