@@ -53,6 +53,33 @@
   75%,97%{transform:translate(0,0)}
 }
 @media(prefers-reduced-motion:reduce){#turni-assistant.ta-roaming{animation:none!important;transform:none!important}}
+
+/* TINO 3D-STYLE UPGRADE: volume, breathing, gaze, blink and speaking */
+#turni-assistant .ta-fullbody{overflow:visible;filter:drop-shadow(0 7px 5px #0f172a35) drop-shadow(0 0 2px #ffffff80)}
+#turni-assistant .ta-body{transform-box:fill-box;transform-origin:50% 85%;animation:ta-breathe 3.2s ease-in-out infinite}
+#turni-assistant .ta-head{transform-box:fill-box;transform-origin:50% 80%;animation:ta-head-idle 5.5s ease-in-out infinite}
+#turni-assistant .ta-face-motion{transform-box:fill-box;transform-origin:50% 55%;animation:ta-face-look 7s ease-in-out infinite}
+#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-arm-idle 3.4s ease-in-out infinite}
+#turni-assistant .ta-arm.ta-back{animation-delay:-1.7s}
+#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-leg-idle 3.4s ease-in-out infinite}
+#turni-assistant .ta-leg.ta-back{animation-delay:-1.7s}
+#turni-assistant .ta-blink{transform-box:fill-box;transform-origin:center;animation:ta-blink 5.2s infinite;pointer-events:none}
+#turni-assistant .ta-talking-mouth{opacity:0;transform-box:fill-box;transform-origin:center;}
+#turni-assistant.ta-speaking .ta-talking-mouth{opacity:1;animation:ta-mouth-talk .19s ease-in-out infinite alternate}
+#turni-assistant.ta-speaking .ta-face-motion{animation:ta-speaking-nod .8s ease-in-out infinite alternate}
+#turni-assistant.ta-listening .ta-head{animation:ta-listen-tilt 1.8s ease-in-out infinite alternate}
+#turni-assistant.ta-celebrate .ta-body{animation:ta-happy-bounce .42s ease-in-out 3}
+#turni-assistant.ta-no-animations .ta-body,#turni-assistant.ta-no-animations .ta-head,#turni-assistant.ta-no-animations .ta-face-motion,#turni-assistant.ta-no-animations .ta-blink,#turni-assistant.ta-no-animations .ta-arm,#turni-assistant.ta-no-animations .ta-leg{animation:none!important}
+@keyframes ta-breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1px) scale(1.018,1.025)}}
+@keyframes ta-head-idle{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(1.8deg) translateY(-1px)}70%{transform:rotate(-1.3deg)}}
+@keyframes ta-face-look{0%,35%,100%{transform:translateX(0)}42%,54%{transform:translateX(1.8px)}62%,76%{transform:translateX(-1.4px)}}
+@keyframes ta-arm-idle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes ta-leg-idle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}
+@keyframes ta-blink{0%,43%,47%,100%{opacity:0;transform:scaleY(0)}45%{opacity:.9;transform:scaleY(1)}}
+@keyframes ta-mouth-talk{from{transform:scaleY(.55)}to{transform:scaleY(1.45)}}
+@keyframes ta-speaking-nod{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(1px) rotate(1deg)}}
+@keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
 </style>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1177,13 +1204,14 @@
           :name==='Tecnica'?'<path d="M57 74 L71 83 L64 91 L52 82Z" fill="#5eead4" stroke="#354052" stroke-width="2"/>'
           :name==='Astronauta'?'<rect x="61" y="77" width="12" height="19" rx="3" fill="#39bce9" stroke="#536779" stroke-width="2"/>'
           :name==='Robot'?'<circle cx="48" cy="86" r="5" fill="#a5f3fc" stroke="#35516a" stroke-width="2"/>':'';
-        el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 96 138" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taSuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".22" stop-color="'+suit+'"/><stop offset="1" stop-color="#263449" stop-opacity=".48"/></linearGradient><radialGradient id="taHead" cx="30%" cy="22%" r="80%"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".28" stop-color="'+face+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient><radialGradient id="taSkin" cx="30%" cy="25%"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="'+fur+'"/><stop offset="1" stop-color="'+fur+'"/></radialGradient><linearGradient id="taGloss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+tail+'<ellipse cx="48" cy="132" rx="28" ry="4.5" fill="#0f172a" opacity=".16"/>'+legs+arms+'<path d="M29 67 Q48 57 67 67 L68 106 Q48 114 28 106Z" fill="url(#taSuit)" stroke="#354052" stroke-width="2.5"/><path d="M34 72 Q48 65 62 72" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>'+belly+chest+accessory+earsSvg+head+headwear+eyes+muzzle+'<path d="M32 25 Q39 12 54 15" stroke="url(#taGloss)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="39" cy="63" rx="8" ry="3" fill="#fff" opacity=".22"/></svg>';
+        el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 96 138" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taSuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".22" stop-color="'+suit+'"/><stop offset="1" stop-color="#263449" stop-opacity=".48"/></linearGradient><radialGradient id="taHead" cx="30%" cy="22%" r="80%"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".28" stop-color="'+face+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient><radialGradient id="taSkin" cx="30%" cy="25%"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="'+fur+'"/><stop offset="1" stop-color="'+fur+'"/></radialGradient><linearGradient id="taGloss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs'>'+tail+'<ellipse cx="48" cy="132" rx="28" ry="4.5" fill="#0f172a" opacity=".16"/><g class="ta-body">'+legs+arms+'<path d="M29 67 Q48 57 67 67 L68 106 Q48 114 28 106Z" fill="url(#taSuit)" stroke="#354052" stroke-width="2.5"/><path d="M34 72 Q48 65 62 72" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>'+belly+chest+accessory+'</g><g class="ta-head">'+earsSvg+head+headwear+'<g class="ta-face-motion">'+eyes+'</g>'+muzzle+'<g class="ta-blink"><ellipse cx="39" cy="39" rx="5.2" ry="4.8" fill="'+face+'"/><ellipse cx="57" cy="39" rx="5.2" ry="4.8" fill="'+face+'"/></g><ellipse class="ta-talking-mouth" cx="48" cy="53" rx="4.2" ry="2.6" fill="#7f3543"/><path d="M32 25 Q39 12 54 15" stroke="url(#taGloss)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="39" cy="63" rx="8" ry="3" fill="#fff" opacity=".22"/></svg>';
         el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
       }
       // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
       function tinoSpeak(text){
+        const assistant=document.getElementById('turni-assistant'); if(assistant){assistant.classList.add('ta-speaking');assistant.classList.remove('ta-listening');}
         const box=document.getElementById('ta-message'); if(box) box.textContent=text;
-        if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='it-IT'; u.rate=1; speechSynthesis.speak(u); }
+        if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='it-IT'; u.rate=1; u.onend=()=>{const a=document.getElementById('turni-assistant');if(a)a.classList.remove('ta-speaking');}; speechSynthesis.speak(u); } else if(assistant){assistant.classList.remove('ta-speaking');}
       }
       let pendingVoiceAction = null;
       function localISODate(offsetDays=0){
@@ -1295,8 +1323,9 @@
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
         if(!SR){tinoSpeak('Il riconoscimento vocale non è disponibile in questo browser. Puoi comunque scrivermi dalla chat.');return;}
         const r=new SR(); r.lang='it-IT'; r.interimResults=false; r.maxAlternatives=1;
-        tinoSpeak('Ti ascolto! Dimmi pure.');
+        const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.add('ta-listening');tinoSpeak('Ti ascolto! Dimmi pure.');
         r.onresult=async e=>{
+          const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');
           const heard=e.results[0][0].transcript,q=heard.toLowerCase().trim();
           if(pendingVoiceAction){
             if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){voiceConfirm();return;}
@@ -1318,7 +1347,7 @@
           const answer=await tinoAskAI(heard);
           tinoSpeak(answer);
         };
-        r.onerror=()=>tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');
+        r.onerror=()=>{const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');};
         r.start();
       }
       window.TinoVoice={listen:tinoListen,speak:tinoSpeak};
