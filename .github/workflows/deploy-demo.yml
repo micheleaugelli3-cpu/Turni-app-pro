@@ -1,4 +1,4 @@
-name: Deploy TurniApp 6.4 Tino demo to GitHub Pages
+name: Deploy TurniApp 6.4 with isolated Tino demo
 
 on:
   push:
@@ -22,18 +22,32 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout demo branch
+      - name: Checkout official main version
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-source
+
+      - name: Checkout Tino demo branch
+        uses: actions/checkout@v4
+        with:
+          ref: demo/turniapp-6.4-tino
+          path: demo-source
+
+      - name: Assemble site with demo in its own folder
+        run: |
+          mkdir -p site/tino-demo
+          rsync -a --exclude='.git' main-source/ site/
+          rsync -a --exclude='.git' demo-source/ site/tino-demo/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
+
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
-
-# Retry deployment after enabling GitHub Pages with Actions.
-
-# Trigger deployment with the Tino visibility fix.
