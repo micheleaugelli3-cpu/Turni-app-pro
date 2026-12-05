@@ -1456,8 +1456,8 @@
       }
       async function tinoAskAI(heard){
         try{
-          if(!window.TinoLocalAIReady) return 'Il modulo IA locale non è ancora pronto. Ricarica la demo e riprova.';
-          const result=await window.TinoLocalAIReady;
+          if(!window.TinoLocalAIStart) return 'Il modulo IA locale non è disponibile. Ricarica la demo e riprova.';
+          const result=await window.TinoLocalAIStart();
           const recent=shifts.slice(-100).map(s=>({date:s.date,hours:Number(s.hours||0),type:s.type,cantiere:s.cantiere||''}));
           const today=localISODate();
           const system='Sei Tino, assistente di TurniApp Pro. Rispondi in italiano. Devi restituire SOLO un oggetto JSON valido, senza markdown, con uno di questi formati: {"type":"answer","text":"risposta"}; {"type":"add","date":"YYYY-MM-DD","hours":8,"shiftType":"Giorno|Notte|Pioggia","cantiere":"nome"}; {"type":"delete","date":"YYYY-MM-DD"}; {"type":"move","fromDate":"YYYY-MM-DD","toDate":"YYYY-MM-DD"}. Oggi è '+today+'. Dati turni recenti: '+JSON.stringify(recent)+'. Per operazioni ambigue usa answer e chiedi chiarimenti. Non inventare dati. Per aggiungere un turno usa solo i dati detti dall’utente; se mancano ore usa 8, se manca tipo usa Giorno. Non dichiarare mai che hai salvato: l’app chiederà conferma.';
@@ -1550,7 +1550,10 @@
     </script>
 
     <script type="module">
-      window.TinoLocalAIReady = (async () => {
+      window.TinoLocalAIReady = null;
+      window.TinoLocalAIStart = () => {
+        if (window.TinoLocalAIReady) return window.TinoLocalAIReady;
+        window.TinoLocalAIReady = (async () => {
         const status = (message) => { const el=document.getElementById('ta-message'); if(el) el.textContent=message; };
         status('Tino IA locale: preparo il motore…');
         const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
@@ -1568,7 +1571,9 @@
           status('Tino è pronto!');
           return String(generated||'').trim();
         };
-      })().catch(error=>{console.error('Tino local model load failed',error);const el=document.getElementById('ta-message');if(el)el.textContent='IA locale non disponibile su questo dispositivo: '+(error.message||'errore di caricamento');throw error;});
+        })().catch(error=>{window.TinoLocalAIReady=null;console.error('Tino local model load failed',error);const el=document.getElementById('ta-message');if(el)el.textContent='IA locale non disponibile su questo dispositivo: '+(error.message||'errore di caricamento');throw error;});
+        return window.TinoLocalAIReady;
+      };
     </script>
 
 </body>
