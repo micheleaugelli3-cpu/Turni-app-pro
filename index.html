@@ -81,6 +81,12 @@
 @keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 @keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
 </style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+/* Tino: vero avatar 3D WebGL */
+#turni-assistant .ta-avatar{width:126px;height:166px;display:grid;place-items:center;overflow:visible;flex:none;animation:ta-float 2.8s ease-in-out infinite}
+#turni-assistant .ta-avatar canvas{display:block;width:100%!important;height:100%!important;max-width:none;pointer-events:none}
+@media(max-width:380px){#turni-assistant .ta-avatar{width:112px;height:150px}}
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1164,49 +1170,114 @@
         ['🧙','Mago','#7c3aed','human','✨'],['🧑‍🚒','Pompiere','#ea580c','human','🚒'],['🧭','Esploratore','#92400e','human','🧭'],['🐸','Ranocchio','#65a30d','animal','🍀'],
         ['🐧','Pinguino','#0e7490','animal','❄️'],['🐻','Orsetto','#a16207','animal','🍯'],['🦉','Gufo','#78350f','animal','📚'],['👾','Alieno','#7c3aed','alien','💫']
       ];
+      // Avatar 3D WebGL: modello robotico articolato, con animazioni in tempo reale.
       function renderCharacter(){
         const el=document.getElementById('ta-avatar');if(!el)return;
-        const ch=characters[selected]||characters[0],name=ch[1],color=ch[2];
-        const animals=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'];
-        const animal=animals.includes(name),robot=name==='Robot',alien=name==='Alieno',dino=name==='Dinosauro';
-        const fur=animal?(name==='Panda'?'#f8fafc':name==='Pinguino'?'#dbeafe':name==='Ranocchio'?'#8bd13f':name==='Volpe'?'#fb923c':name==='Leone'?'#f5bd32':name==='Dinosauro'?'#67c96b':name==='Gattino'?'#cbd5e1':name==='Cagnolino'?'#c58a55':name==='Orsetto'?'#b77943':'#a8a29e'):'#f2c7a5';
-        const suit=robot?'#71869b':name==='Capocantiere'?'#f5a623':name==='Pompiere'?'#e34242':name==='Astronauta'?'#e7edf5':name==='Mago'?'#7852c9':name==='Supereroe'?'#3278dc':animal?fur:color;
-        const dark=['Panda','Pinguino','Gufo'].includes(name)?'#334155':'#354052';
-        const ears=['Cagnolino','Gattino','Volpe','Orsetto','Panda','Leone','Ranocchio'].includes(name);
-        const earFill=name==='Panda'?'#202938':name==='Leone'?'#e9a51c':name==='Volpe'?'#f97316':fur;
-        const face=robot||alien?'#23334b':fur;
-        const eye=robot||alien?'#9cf4ff':'#263449';
-        const tail=['Cagnolino','Gattino','Volpe','Leone','Dinosauro','Orsetto'].includes(name)
-          ?'<path d="M62 88 Q83 83 79 101 Q75 110 67 103" fill="none" stroke="'+fur+'" stroke-width="10" stroke-linecap="round"/><path d="M76 98 Q80 100 77 105" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>':'';
-        const earsSvg=ears?'<path d="M29 37 Q19 10 35 17 L44 31 M57 31 Q67 10 77 20 L67 40" fill="'+earFill+'" stroke="#354052" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 28 L35 34 M70 29 L65 35" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>':'';
-        const head=name==='Dinosauro'
-          ?'<path d="M28 49 Q18 26 35 16 Q55 5 69 25 L78 39 L70 58 L40 61Z" fill="url(#taHead)" stroke="#354052" stroke-width="2.5"/><path d="M34 17 L39 7 L45 17 L51 5 L57 18" fill="'+fur+'" stroke="#354052" stroke-width="2"/>'
-          :'<ellipse cx="48" cy="39" rx="'+(name==='Pinguino'?22:23)+'" ry="'+(name==='Pinguino'?25:24)+'" fill="url(#taHead)" stroke="#354052" stroke-width="2.5"/>';
-        const muzzle=animal?'<ellipse cx="48" cy="48" rx="12" ry="8" fill="#fff1df" stroke="#d7bba4" stroke-width="1"/><path d="M45 45 Q48 42 51 45" stroke="#6b4b45" stroke-width="2" fill="none"/>':'';
-        const eyes=robot?'<rect x="30" y="29" width="36" height="19" rx="9" fill="#1e293b" stroke="#a5d9ef" stroke-width="2"/><ellipse cx="40" cy="38" rx="3.5" ry="4" fill="#8df3ff"/><ellipse cx="56" cy="38" rx="3.5" ry="4" fill="#8df3ff"/>'
-          :alien?'<ellipse cx="48" cy="39" rx="18" ry="22" fill="#26356c"/><ellipse cx="40" cy="38" rx="5" ry="8" fill="#b9ffdf"/><ellipse cx="56" cy="38" rx="5" ry="8" fill="#b9ffdf"/>'
-          :'<ellipse cx="39" cy="39" rx="3" ry="4" fill="'+eye+'"/><ellipse cx="57" cy="39" rx="3" ry="4" fill="'+eye+'"/><circle cx="40" cy="38" r="1" fill="#fff"/><circle cx="58" cy="38" r="1" fill="#fff"/><path d="M42 53 Q48 58 54 53" fill="none" stroke="#a65355" stroke-width="2.4" stroke-linecap="round"/>';
-        const headwear=name==='Capocantiere'?'<path d="M24 28 Q27 10 48 10 Q68 10 72 28Z" fill="#ffd33d" stroke="#8c651d" stroke-width="2.5"/><path d="M20 29 H76" stroke="#e9a91f" stroke-width="6" stroke-linecap="round"/><path d="M34 18 Q48 12 62 18" stroke="#fff5b4" stroke-width="3" fill="none"/>'
-          :name==='Astronauta'?'<path d="M22 42 Q17 4 48 5 Q79 4 74 42" fill="#dbe8f3" stroke="#8b9aaa" stroke-width="5"/><path d="M28 34 Q48 15 68 34" fill="none" stroke="#8bd8f3" stroke-width="6"/><path d="M30 26 Q48 13 65 26" stroke="#fff" stroke-width="3" fill="none"/>'
-          :name==='Mago'?'<path d="M24 29 L48 0 L72 29Z" fill="#6842bb" stroke="#35275d" stroke-width="2.5"/><path d="M21 30 H75" stroke="#f4cf58" stroke-width="5" stroke-linecap="round"/><path d="M48 9 L51 16 L58 17 L52 22 L54 29 L48 25 L42 29 L44 22 L38 17 L45 16Z" fill="#ffe58a"/>'
-          :name==='Pompiere'?'<path d="M25 29 Q29 9 48 10 Q67 9 71 29Z" fill="#e54848" stroke="#8e2929" stroke-width="2.5"/><path d="M26 27 H70" stroke="#ffc65b" stroke-width="4"/>'
-          :name==='Esploratore'?'<path d="M25 29 Q29 11 48 12 Q67 11 71 29Z" fill="#b77b35" stroke="#70451f" stroke-width="2.5"/><path d="M20 30 H76" stroke="#8d5b29" stroke-width="5" stroke-linecap="round"/>'
-          :name==='Supereroe'?'<path d="M30 24 Q48 8 66 24 L72 39 Q48 31 24 39Z" fill="#df3f48" stroke="#87313d" stroke-width="2"/>'
-          :(name==='Tecnico'||name==='Tecnica')?'<path d="M27 27 Q48 8 69 27" stroke="'+color+'" stroke-width="8" fill="none" stroke-linecap="round"/>'
-          :name==='Leone'?'<circle cx="48" cy="39" r="28" fill="none" stroke="#d88a19" stroke-width="9"/>':'';
-        const arms='<g class="ta-arm ta-back"><path d="M33 72 Q18 78 19 99" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="19" cy="101" rx="7" ry="8" fill="url(#taSkin)" stroke="#354052" stroke-width="1.5"/></g><g class="ta-arm"><path d="M63 72 Q78 78 77 99" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="77" cy="101" rx="7" ry="8" fill="url(#taSkin)" stroke="#354052" stroke-width="1.5"/></g>';
-        const legs='<g class="ta-leg ta-back"><path d="M40 104 L36 125" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="32" cy="127" rx="11" ry="6" fill="#354052"/><path d="M25 125 Q32 121 39 125" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></g><g class="ta-leg"><path d="M56 104 L60 125" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="64" cy="127" rx="11" ry="6" fill="#354052"/><path d="M57 125 Q64 121 71 125" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></g>';
-        const belly=animal?'<ellipse cx="48" cy="88" rx="13" ry="17" fill="#fff0d9" opacity=".92"/>':'';
-        const chest=name==='Capocantiere'?'<path d="M38 71 L48 79 L58 71 L61 103 L35 103Z" fill="#ffe08a" opacity=".8"/>'
-          :name==='Astronauta'?'<rect x="40" y="79" width="16" height="15" rx="3" fill="#55b9e8" stroke="#536779" stroke-width="1.5"/><circle cx="48" cy="86" r="3" fill="#e5fbff"/>'
-          :name==='Supereroe'?'<path d="M33 70 L48 79 L63 70 L70 106 L26 106Z" fill="#e54848" opacity=".95"/>'
-          :name==='Gufo'?'<path d="M34 77 L48 67 L62 77 L58 101 L38 101Z" fill="#c18a42"/>':'';
-        const accessory=name==='Tecnico'?'<path d="M57 74 L71 83 L64 91 L52 82Z" fill="#94a3b8" stroke="#354052" stroke-width="2"/>'
-          :name==='Tecnica'?'<path d="M57 74 L71 83 L64 91 L52 82Z" fill="#5eead4" stroke="#354052" stroke-width="2"/>'
-          :name==='Astronauta'?'<rect x="61" y="77" width="12" height="19" rx="3" fill="#39bce9" stroke="#536779" stroke-width="2"/>'
-          :name==='Robot'?'<circle cx="48" cy="86" r="5" fill="#a5f3fc" stroke="#35516a" stroke-width="2"/>':'';
-        el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 96 138" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taSuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".22" stop-color="'+suit+'"/><stop offset="1" stop-color="#263449" stop-opacity=".48"/></linearGradient><radialGradient id="taHead" cx="30%" cy="22%" r="80%"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".28" stop-color="'+face+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient><radialGradient id="taSkin" cx="30%" cy="25%"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="'+fur+'"/><stop offset="1" stop-color="'+fur+'"/></radialGradient><linearGradient id="taGloss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+tail+'<ellipse cx="48" cy="132" rx="28" ry="4.5" fill="#0f172a" opacity=".16"/><g class="ta-body">'+legs+arms+'<path d="M29 67 Q48 57 67 67 L68 106 Q48 114 28 106Z" fill="url(#taSuit)" stroke="#354052" stroke-width="2.5"/><path d="M34 72 Q48 65 62 72" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>'+belly+chest+accessory+'</g><g class="ta-head">'+earsSvg+head+headwear+'<g class="ta-face-motion">'+eyes+'</g>'+muzzle+'<g class="ta-blink"><ellipse cx="39" cy="39" rx="5.2" ry="4.8" fill="'+face+'"/><ellipse cx="57" cy="39" rx="5.2" ry="4.8" fill="'+face+'"/></g><ellipse class="ta-talking-mouth" cx="48" cy="53" rx="4.2" ry="2.6" fill="#7f3543"/><path d="M32 25 Q39 12 54 15" stroke="url(#taGloss)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="39" cy="63" rx="8" ry="3" fill="#fff" opacity=".22"/></svg>';
-        el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
+        const ch=characters[selected]||characters[0],name=ch[1];
+        el.setAttribute('role','img');el.setAttribute('aria-label','Tino, assistente 3D');el.title='Tino - assistente 3D';
+        el.style.background='transparent';
+        if(!window.THREE){el.textContent='🤖';return;}
+        if(window.__tino3D){
+          window.__tino3D.setAccent(ch[2]);
+          return;
+        }
+        const T=window.THREE;
+        const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+        renderer.setSize(180,230,false);
+        renderer.outputColorSpace=T.SRGBColorSpace;
+        renderer.toneMapping=T.ACESFilmicToneMapping;
+        renderer.toneMappingExposure=1.15;
+        renderer.domElement.setAttribute('aria-hidden','true');
+        el.innerHTML='';el.appendChild(renderer.domElement);
+        const scene=new T.Scene();
+        const camera=new T.PerspectiveCamera(34,180/230,.1,40);
+        camera.position.set(0,1.48,7.2);camera.lookAt(0,1.35,0);
+        scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2.1));
+        const key=new T.DirectionalLight(0xffffff,3.0);key.position.set(-3,5,5);scene.add(key);
+        const rim=new T.DirectionalLight(0x76caff,2.0);rim.position.set(3,2,-3);scene.add(rim);
+        const root=new T.Group();scene.add(root);
+        const mat=(color,metalness=0,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness});
+        const shell=mat('#dce8f4',.32,.27),dark=mat('#24364b',.35,.25),joint=mat('#536b83',.55,.3);
+        const accent=mat(ch[2],.22,.3),glow= new T.MeshStandardMaterial({color:'#65e8ff',emissive:'#159fc4',emissiveIntensity:1.6,roughness:.2});
+        const white=mat('#ffffff',.05,.2),black=mat('#10243a',.12,.18),cheek= new T.MeshStandardMaterial({color:'#ff9d9d',transparent:true,opacity:.65});
+        const sphere=(parent,material,pos,scale,geo)=>{const m=new T.Mesh(geo||new T.SphereGeometry(1,32,24),material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;};
+        const capsule=(parent,material,r,len,pos)=>{const g=new T.CapsuleGeometry(r,len,6,12);const m=new T.Mesh(g,material);m.position.set(...pos);parent.add(m);return m;};
+        // Piedi e gambe, ciascuno con un proprio perno di rotazione.
+        const legs=[];
+        for(const side of [-1,1]){
+          const pivot=new T.Group();pivot.position.set(side*.27,.66,0);root.add(pivot);legs.push(pivot);
+          capsule(pivot,joint,.16,.48,[0,-.32,0]);
+          sphere(pivot,shell,[0,-.66,.08],[.23,.14,.34]);
+          sphere(pivot,accent,[0,-.64,.29],[.12,.035,.025]);
+        }
+        // Corpo arrotondato e pannello frontale.
+        const torso=new T.Group();torso.position.set(0,1.22,0);root.add(torso);
+        sphere(torso,shell,[0,0,0],[.62,.72,.43]);
+        sphere(torso,accent,[0,.02,.405],[.34,.27,.055]);
+        sphere(torso,glow,[0,.04,.47],[.13,.13,.035]);
+        for(let n=0;n<3;n++) sphere(torso,glow,[-.17+n*.17,-.28,.39],[.035,.035,.025]);
+        // Braccia articolate.
+        const arms=[];
+        for(const side of [-1,1]){
+          const pivot=new T.Group();pivot.position.set(side*.57,.48,0);torso.add(pivot);arms.push(pivot);
+          capsule(pivot,shell,.16,.47,[side*.07,-.32,0]);
+          sphere(pivot,joint,[side*.07,-.59,.01],[.17,.17,.17]);
+          sphere(pivot,shell,[side*.07,-.78,.04],[.18,.19,.17]);
+          for(let f=0;f<3;f++) sphere(pivot,shell,[side*.07+(f-1)*.09,-.91,.08],[.055,.10,.07]);
+        }
+        // Collo e testa indipendente.
+        sphere(root,joint,[0,1.93,0],[.22,.22,.22]);
+        const head=new T.Group();head.position.set(0,2.38,0);root.add(head);
+        sphere(head,shell,[0,0,0],[.69,.61,.53]);
+        // Visiera frontale con occhi lucidi.
+        sphere(head,dark,[0,-.02,.445],[.53,.36,.13]);
+        const eyes=[];
+        for(const side of [-1,1]){
+          const eyeGroup=new T.Group();eyeGroup.position.set(side*.19,.015,.555);head.add(eyeGroup);eyes.push(eyeGroup);
+          sphere(eyeGroup,white,[0,0,0],[.105,.13,.045]);
+          sphere(eyeGroup,glow,[.018,-.005,.037],[.062,.085,.025]);
+          sphere(eyeGroup,black,[.026,-.012,.055],[.032,.05,.016]);
+          sphere(eyeGroup,white,[.005,.04,.071],[.022,.022,.012]);
+        }
+        sphere(head,cheek,[-.43,-.17,.44],[.10,.055,.025]);
+        sphere(head,cheek,[.43,-.17,.44],[.10,.055,.025]);
+        const mouth=sphere(head,glow,[0,-.225,.565],[.105,.025,.025]);
+        // Antenna e piccoli dettagli laterali.
+        capsule(head,joint,.035,.20,[0,.68,0]);
+        sphere(head,glow,[0,.82,0],[.105,.105,.105]);
+        for(const side of [-1,1]){
+          sphere(head,accent,[side*.66,-.02,0],[.10,.16,.14]);
+          sphere(head,glow,[side*.68,-.02,.12],[.035,.055,.025]);
+        }
+        // Ombra morbida sotto i piedi.
+        const shadow=new T.Mesh(new T.CircleGeometry(.82,48),new T.MeshBasicMaterial({color:'#14263c',transparent:true,opacity:.13}));
+        shadow.rotation.x=-Math.PI/2;shadow.position.y=-.02;shadow.scale.set(1,.36,1);root.add(shadow);
+        let lastBlink=0,blinkUntil=0,startTime=performance.now();
+        function setAccent(color){accent.color.set(color);}
+        function animate(now){
+          if(!document.body.contains(el)){renderer.dispose();return;}
+          const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
+          const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
+          root.position.y=.045+Math.sin(t*2.15)*.045;
+          root.rotation.y=Math.sin(t*.72)*.10;
+          torso.rotation.z=Math.sin(t*1.1)*.025;
+          head.rotation.z=(listening?.13:Math.sin(t*.9)*.035);
+          head.rotation.y=Math.sin(t*1.15)*.045;
+          arms[0].rotation.z=.08+Math.sin(t*1.8)*.07;
+          arms[1].rotation.z=-.08-Math.sin(t*1.8+1.2)*.07;
+          if(speaking){arms[1].rotation.z=-.28+Math.sin(t*5)*.09;mouth.scale.y=.035+.11*(.5+.5*Math.sin(t*17));}
+          else {mouth.scale.y=listening?.035:.025;}
+          legs[0].rotation.x=Math.sin(t*1.8)*.035;
+          legs[1].rotation.x=-Math.sin(t*1.8)*.035;
+          if(t-lastBlink>3.1+Math.abs(Math.sin(t*.31))*2){lastBlink=t;blinkUntil=t+.14;}
+          const blink=t<blinkUntil;
+          eyes.forEach(e=>{e.scale.y=blink?.12:1;e.position.x+=(Math.sin(t*.65)*.012-e.position.x+ (e.userData.baseX||0))*.025;});
+          renderer.render(scene,camera);
+          requestAnimationFrame(animate);
+        }
+        window.__tino3D={setAccent,renderer,scene,root,head};
+        requestAnimationFrame(animate);
       }
       // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
       function tinoSpeak(text){
