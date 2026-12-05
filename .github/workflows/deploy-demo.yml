@@ -36,6 +36,9 @@ jobs:
           mkdir -p site/tino-demo
           rsync -a --exclude='.git' main-source/ site/
           rsync -a --exclude='.git' demo-source/ site/tino-demo/
+          mkdir -p site/tino-local-demo
+          rsync -a --exclude='.git' --exclude='tino-local-demo' demo-source/ site/tino-local-demo/
+          cp demo-source/tino-local-demo/index.html site/tino-local-demo/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
