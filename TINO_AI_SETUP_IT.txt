@@ -1,0 +1,33 @@
+COLLEGAMENTO IA REALE DI TINO - DEMO
+
+Questa cartella contiene il gateway server-side per OpenAI. La chiave API NON va mai inserita in index.html, in tino-ai-config.js o in GitHub.
+
+REQUISITI
+- Account Cloudflare (piano gratuito sufficiente per iniziare, secondo i limiti correnti del servizio).
+- Chiave API OpenAI con fatturazione API attiva. ChatGPT Plus/Free e l'API sono servizi e fatturazioni separati.
+- Node.js e Wrangler per pubblicare il Worker. Se non vuoi installare nulla sul telefono, possiamo completare la configurazione guidandoti dal browser Cloudflare quando hai l'account.
+
+PUBBLICAZIONE DEL WORKER
+1. Scarica la cartella tino-ai-worker dal ramo demo/turniapp-6.4-tino.
+2. Da un terminale, entra nella cartella tino-ai-worker.
+3. Esegui: npm install -g wrangler
+4. Esegui: wrangler login
+5. Esegui: wrangler secret put OPENAI_API_KEY e incolla la chiave nel terminale Cloudflare, mai in chat o nel codice.
+6. Esegui: wrangler deploy
+7. Copia l'indirizzo https://...workers.dev restituito da Wrangler.
+
+COLLEGAMENTO ALLA DEMO
+Apri tino-ai-config.js e imposta window.TINO_AI_ENDPOINT con l'indirizzo workers.dev ottenuto.
+Il Worker usa l'API Responses di OpenAI e legge la chiave esclusivamente dall'ambiente server.
+Il dominio consentito predefinito è https://micheleaugelli3-cpu.github.io. Se cambi dominio Pages, imposta APP_ORIGIN nel Worker.
+
+LIMITI DELLA PRIMA VERSIONE
+- La conversazione libera e le domande sui turni registrati passano al modello IA.
+- Aggiunta/spostamento/cancellazione continuano a usare i comandi locali con conferma esplicita.
+- Per ora vengono inviati al modello soltanto gli ultimi 120 turni (data, ore, tipo e cantiere); non vengono inviati buste paga o dati economici.
+- La chiave API è custodita nel Worker, mai nel browser.
+- Le richieste API possono comportare costi secondo il modello e l'uso. Imposta limiti di spesa nel progetto OpenAI.
+
+Documentazione ufficiale:
+https://developers.cloudflare.com/workers/
+https://developers.openai.com/api/reference/resources/responses/methods/create
