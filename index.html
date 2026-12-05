@@ -1314,25 +1314,27 @@
             if(!document.body.contains(el)){renderer.dispose();return;}
             const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
             const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
+            const thinking=!!host?.classList.contains('ta-thinking'),understood=!!host?.classList.contains('ta-understood');
             if(parts.root){
-              // Movimento morbido e continuo: il modello resta identico, cambia solo la recitazione.
-              const breath=Math.sin(t*2.05),sway=Math.sin(t*.72);
-              parts.root.position.y=.045+breath*.045;
-              parts.root.rotation.y=sway*.085+(listening?-.035:0);
-              parts.torso.rotation.z=Math.sin(t*1.1)*.022;
-              const listenTilt=listening?-.12:0;
-              const speakNod=speaking?Math.sin(t*5.2)*.025:0;
-              parts.head.rotation.z=listenTilt+Math.sin(t*.82)*.027;
-              parts.head.rotation.x=speakNod+(listening?-.025:0);
-              parts.head.rotation.y=Math.sin(t*1.05)*.038+(speaking?Math.sin(t*2.7)*.018:0);
-              const gesture=speaking?(Math.sin(t*5.4)*.11):0;
-              parts.arms[0].rotation.z=.075+Math.sin(t*1.65)*.055+(listening?-.06:0);
-              parts.arms[1].rotation.z=-.075-Math.sin(t*1.65+1.2)*.055-gesture;
-              parts.arms[0].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4))*.12:0;
-              parts.arms[1].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4+1))*.12:0;
+              // Recitazione più espressiva: il modello e il design restano invariati.
+              const breath=Math.sin(t*1.85),sway=Math.sin(t*.62);
+              parts.root.position.y=.045+breath*.04;
+              parts.root.rotation.y=sway*.07+(listening?-.025:0);
+              parts.torso.rotation.z=Math.sin(t*.95)*.018+(understood?Math.sin(t*8)*.012:0);
+              const listenTilt=listening?-.105:0,thinkTilt=thinking?.13:0;
+              const speakNod=speaking?Math.sin(t*5.2)*.03:0;
+              parts.head.rotation.z=listenTilt+thinkTilt+Math.sin(t*.72)*.022;
+              parts.head.rotation.x=speakNod+(listening?-.035:0)+(thinking?.035:0);
+              parts.head.rotation.y=Math.sin(t*.9)*.032+(speaking?Math.sin(t*2.7)*.02:0)+(thinking?Math.sin(t*1.8)*.025:0);
+              const gesture=speaking?Math.sin(t*5.1)*.13:0,curious=thinking?Math.sin(t*2.8)*.045:0;
+              const celebrate=understood?Math.max(0,Math.sin(t*9))*.12:0;
+              parts.arms[0].rotation.z=.075+Math.sin(t*1.45)*.045+(listening?-.12:0)+curious-celebrate;
+              parts.arms[1].rotation.z=-.075-Math.sin(t*1.45+1.2)*.045-gesture-curious+celebrate;
+              parts.arms[0].rotation.x=speaking?-.09-Math.max(0,Math.sin(t*5.1))*.14:understood?-.12:0;
+              parts.arms[1].rotation.x=speaking?-.09-Math.max(0,Math.sin(t*5.1+1))*.14:understood?-.12:0;
               if(t-lastBlink>3.0+Math.abs(Math.sin(t*.31))*2.2){lastBlink=t;blinkUntil=t+.19;}
               const blink=Math.max(0,1-Math.abs(t-(blinkUntil-.095))/.095);
-              const eyeOpen=listening?1.13:1;
+              const eyeOpen=listening?1.13:thinking?1.07:understood?1.1:1;
               parts.eyes.forEach(e=>{e.scale.y=eyeOpen*(1-.88*blink);});
               // Sguardo con piccoli spostamenti, senza scatti.
               const lookX=Math.sin(t*.53)*.018+Math.sin(t*1.37)*.006;
@@ -1404,7 +1406,12 @@
           .replace(/[,.!?]+$/,'').trim();
         return {kind:'add',shift:{date,type,hours,cantiere,notes:''}};
       }
-      function stageVoiceAction(action,question){pendingVoiceAction=action;tinoSpeak(question+' Di’ sì per confermare oppure no per annullare.');}
+      function stageVoiceAction(action,question){
+        pendingVoiceAction=action;
+        const assistant=document.getElementById('turni-assistant');
+        if(assistant){assistant.classList.remove('ta-thinking');assistant.classList.add('ta-understood');setTimeout(()=>assistant.classList.remove('ta-understood'),850);}
+        tinoSpeak(question+' Di’ sì per confermare oppure no per annullare.');
+      }
       function voiceConfirm(){
         if(!pendingVoiceAction) return;
         const action=pendingVoiceAction; pendingVoiceAction=null;
@@ -1488,8 +1495,12 @@
             if(command.answer){tinoSpeak(command.answer);return;}
             stageVoiceAction(command.action,command.question);return;
           }
+          const assistant=document.getElementById('turni-assistant');
+          if(assistant){assistant.classList.remove('ta-speaking','ta-understood');assistant.classList.add('ta-thinking');}
           tinoSpeak('Un momento, ci penso...');
+          if(assistant){assistant.classList.remove('ta-speaking');assistant.classList.add('ta-thinking');}
           const answer=await tinoAskAI(heard);
+          if(assistant)assistant.classList.remove('ta-thinking');
           tinoSpeak(answer);
         };
         r.onerror=()=>{const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');};
