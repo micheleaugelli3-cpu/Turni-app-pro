@@ -1171,86 +1171,90 @@
         ['🐧','Pinguino','#0e7490','animal','❄️'],['🐻','Orsetto','#a16207','animal','🍯'],['🦉','Gufo','#78350f','animal','📚'],['👾','Alieno','#7c3aed','alien','💫']
       ];
       // Avatar 3D WebGL: modello robotico articolato, con animazioni in tempo reale.
+      // Tino 3D: materiali premium, volto espressivo e rig facciale.
       function renderCharacter(){
         const el=document.getElementById('ta-avatar');if(!el)return;
         const ch=characters[selected]||characters[0],name=ch[1];
         el.setAttribute('role','img');el.setAttribute('aria-label','Tino, assistente 3D');el.title='Tino - assistente 3D';
         el.style.background='transparent';
         if(!window.THREE){el.textContent='🤖';return;}
-        if(window.__tino3D){
-          window.__tino3D.setAccent(ch[2]);
-          return;
-        }
+        if(window.__tino3D){window.__tino3D.setAccent(ch[2]);return;}
         const T=window.THREE;
         const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-        renderer.setSize(180,230,false);
-        renderer.outputColorSpace=T.SRGBColorSpace;
-        renderer.toneMapping=T.ACESFilmicToneMapping;
-        renderer.toneMappingExposure=1.15;
-        renderer.domElement.setAttribute('aria-hidden','true');
-        el.innerHTML='';el.appendChild(renderer.domElement);
-        const scene=new T.Scene();
-        const camera=new T.PerspectiveCamera(34,180/230,.1,40);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(180,230,false);
+        renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+        renderer.domElement.setAttribute('aria-hidden','true');el.innerHTML='';el.appendChild(renderer.domElement);
+        const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,180/230,.1,40);
         camera.position.set(0,1.48,7.2);camera.lookAt(0,1.35,0);
-        scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2.1));
-        const key=new T.DirectionalLight(0xffffff,3.0);key.position.set(-3,5,5);scene.add(key);
-        const rim=new T.DirectionalLight(0x76caff,2.0);rim.position.set(3,2,-3);scene.add(rim);
+        scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2.0));
+        const key=new T.DirectionalLight(0xfff3e5,3.2);key.position.set(-3,5,5);scene.add(key);
+        const fill=new T.DirectionalLight(0x9bdcff,1.35);fill.position.set(3,2,4);scene.add(fill);
+        const rim=new T.DirectionalLight(0x76caff,2.1);rim.position.set(3,2,-3);scene.add(rim);
         const root=new T.Group();scene.add(root);
-        const mat=(color,metalness=0,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness});
-        const shell=mat('#dce8f4',.32,.27),dark=mat('#24364b',.35,.25),joint=mat('#536b83',.55,.3);
-        const accent=mat(ch[2],.22,.3),glow= new T.MeshStandardMaterial({color:'#65e8ff',emissive:'#159fc4',emissiveIntensity:1.6,roughness:.2});
-        const white=mat('#ffffff',.05,.2),black=mat('#10243a',.12,.18),cheek= new T.MeshStandardMaterial({color:'#ff9d9d',transparent:true,opacity:.65});
+        const mat=(color,metalness=0,roughness=.38)=>new T.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:.65,clearcoatRoughness:.22});
+        const shell=mat('#e5eff8',.28,.24),dark=mat('#1b2c43',.42,.2),joint=mat('#526b85',.62,.28);
+        const accent=mat(ch[2],.24,.26),glow=new T.MeshPhysicalMaterial({color:'#78efff',emissive:'#159fc4',emissiveIntensity:1.75,metalness:.18,roughness:.16,clearcoat:1});
+        const white=mat('#ffffff',.03,.14),black=mat('#10243a',.18,.15),cheek=new T.MeshStandardMaterial({color:'#ff9d9d',transparent:true,opacity:.58,roughness:.7});
         const sphere=(parent,material,pos,scale,geo)=>{const m=new T.Mesh(geo||new T.SphereGeometry(1,32,24),material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;};
-        const capsule=(parent,material,r,len,pos)=>{const g=new T.CapsuleGeometry(r,len,6,12);const m=new T.Mesh(g,material);m.position.set(...pos);parent.add(m);return m;};
-        // Piedi e gambe, ciascuno con un proprio perno di rotazione.
+        const capsule=(parent,material,r,len,pos)=>{const m=new T.Mesh(new T.CapsuleGeometry(r,len,6,16),material);m.position.set(...pos);parent.add(m);return m;};
+        const tube=(parent,points,r,material)=>{const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));const m=new T.Mesh(new T.TubeGeometry(curve,24,r,8,false),material);parent.add(m);return m;};
+        // Gambe con giunti visibili e scarpe arrotondate.
         const legs=[];
         for(const side of [-1,1]){
           const pivot=new T.Group();pivot.position.set(side*.27,.66,0);root.add(pivot);legs.push(pivot);
           capsule(pivot,joint,.16,.48,[0,-.32,0]);
           sphere(pivot,shell,[0,-.66,.08],[.23,.14,.34]);
           sphere(pivot,accent,[0,-.64,.29],[.12,.035,.025]);
+          sphere(pivot,glow,[side*.09,-.30,.145],[.035,.035,.025]);
         }
-        // Corpo arrotondato e pannello frontale.
+        // Torso in materiale perlato con pannello toracico e inserti.
         const torso=new T.Group();torso.position.set(0,1.22,0);root.add(torso);
         sphere(torso,shell,[0,0,0],[.62,.72,.43]);
         sphere(torso,accent,[0,.02,.405],[.34,.27,.055]);
-        sphere(torso,glow,[0,.04,.47],[.13,.13,.035]);
-        for(let n=0;n<3;n++) sphere(torso,glow,[-.17+n*.17,-.28,.39],[.035,.035,.025]);
-        // Braccia articolate.
+        sphere(torso,dark,[0,.02,.458],[.235,.185,.025]);
+        sphere(torso,glow,[0,.04,.49],[.105,.105,.025]);
+        for(let n=0;n<3;n++)sphere(torso,glow,[-.17+n*.17,-.28,.39],[.035,.035,.025]);
+        tube(torso,[[-.38,-.42,.29],[-.2,-.48,.37],[0,-.50,.39],[.2,-.48,.37],[.38,-.42,.29]],.012,joint);
+        // Spalle e braccia con placche e mani morbide.
         const arms=[];
         for(const side of [-1,1]){
           const pivot=new T.Group();pivot.position.set(side*.57,.48,0);torso.add(pivot);arms.push(pivot);
+          sphere(pivot,accent,[side*.04,-.08,.015],[.22,.22,.20]);
           capsule(pivot,shell,.16,.47,[side*.07,-.32,0]);
           sphere(pivot,joint,[side*.07,-.59,.01],[.17,.17,.17]);
           sphere(pivot,shell,[side*.07,-.78,.04],[.18,.19,.17]);
-          for(let f=0;f<3;f++) sphere(pivot,shell,[side*.07+(f-1)*.09,-.91,.08],[.055,.10,.07]);
+          for(let f=0;f<3;f++)sphere(pivot,shell,[side*.07+(f-1)*.09,-.91,.08],[.055,.10,.07]);
+          sphere(pivot,glow,[side*.07,-.78,.195],[.045,.045,.025]);
         }
-        // Collo e testa indipendente.
         sphere(root,joint,[0,1.93,0],[.22,.22,.22]);
         const head=new T.Group();head.position.set(0,2.38,0);root.add(head);
         sphere(head,shell,[0,0,0],[.69,.61,.53]);
-        // Visiera frontale con occhi lucidi.
+        // Visiera curva, occhi con iride mobile e sopracciglia indipendenti.
         sphere(head,dark,[0,-.02,.445],[.53,.36,.13]);
-        const eyes=[];
+        const eyes=[],pupils=[],brows=[];
         for(const side of [-1,1]){
-          const eyeGroup=new T.Group();eyeGroup.position.set(side*.19,.015,.555);eyeGroup.userData.baseX=side*.19;head.add(eyeGroup);eyes.push(eyeGroup);
+          const eyeGroup=new T.Group();eyeGroup.position.set(side*.19,.015,.555);head.add(eyeGroup);eyes.push(eyeGroup);
           sphere(eyeGroup,white,[0,0,0],[.105,.13,.045]);
-          sphere(eyeGroup,glow,[.018,-.005,.037],[.062,.085,.025]);
-          sphere(eyeGroup,black,[.026,-.012,.055],[.032,.05,.016]);
-          sphere(eyeGroup,white,[.005,.04,.071],[.022,.022,.012]);
+          const pupil=new T.Group();pupil.position.set(.018,-.005,.037);eyeGroup.add(pupil);pupils.push(pupil);
+          sphere(pupil,glow,[0,0,0],[.062,.085,.025]);
+          sphere(pupil,black,[.008,-.007,.019],[.032,.05,.016]);
+          sphere(pupil,white,[-.012,.035,.032],[.022,.022,.012]);
+          const brow=new T.Group();brow.position.set(side*.19,.19,.56);head.add(brow);brows.push(brow);
+          tube(brow,[[-.105,-.015,0],[-.045,.035,.015],[.025,.035,.015],[.105,-.005,0]],.025,shell);
         }
-        sphere(head,cheek,[-.43,-.17,.44],[.10,.055,.025]);
-        sphere(head,cheek,[.43,-.17,.44],[.10,.055,.025]);
-        const mouth=sphere(head,glow,[0,-.225,.565],[.105,.025,.025]);
-        // Antenna e piccoli dettagli laterali.
-        capsule(head,joint,.035,.20,[0,.68,0]);
-        sphere(head,glow,[0,.82,0],[.105,.105,.105]);
+        sphere(head,cheek,[-.43,-.17,.44],[.10,.055,.025]);sphere(head,cheek,[.43,-.17,.44],[.10,.055,.025]);
+        // Bocca con cavità, labbro e lingua: si apre durante la voce.
+        const mouthGroup=new T.Group();mouthGroup.position.set(0,-.235,.562);head.add(mouthGroup);
+        const mouth=sphere(mouthGroup,dark,[0,0,0],[.125,.055,.025]);
+        sphere(mouthGroup,cheek,[0,-.032,.012],[.064,.018,.012]);
+        const smile=tube(head,[[-.12,-.205,.565],[-.065,-.25,.579],[0,-.263,.584],[.065,-.25,.579],[.12,-.205,.565]],.012,glow);
+        // Antenna con anello luminoso e gusci laterali.
+        capsule(head,joint,.035,.20,[0,.68,0]);sphere(head,glow,[0,.82,0],[.105,.105,.105]);
+        sphere(head,white,[.025,.85,.075],[.028,.028,.018]);
         for(const side of [-1,1]){
           sphere(head,accent,[side*.66,-.02,0],[.10,.16,.14]);
           sphere(head,glow,[side*.68,-.02,.12],[.035,.055,.025]);
         }
-        // Ombra morbida sotto i piedi.
         const shadow=new T.Mesh(new T.CircleGeometry(.82,48),new T.MeshBasicMaterial({color:'#14263c',transparent:true,opacity:.13}));
         shadow.rotation.x=-Math.PI/2;shadow.position.y=-.02;shadow.scale.set(1,.36,1);root.add(shadow);
         let lastBlink=0,blinkUntil=0,startTime=performance.now();
@@ -1259,27 +1263,23 @@
           if(!document.body.contains(el)){renderer.dispose();return;}
           const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
           const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
-          root.position.y=.045+Math.sin(t*2.15)*.045;
-          root.rotation.y=Math.sin(t*.72)*.10;
+          root.position.y=.045+Math.sin(t*2.15)*.045;root.rotation.y=Math.sin(t*.72)*.10;
           torso.rotation.z=Math.sin(t*1.1)*.025;
-          head.rotation.z=(listening?.13:Math.sin(t*.9)*.035);
-          head.rotation.y=Math.sin(t*1.15)*.045;
-          arms[0].rotation.z=.08+Math.sin(t*1.8)*.07;
-          arms[1].rotation.z=-.08-Math.sin(t*1.8+1.2)*.07;
-          if(speaking){arms[1].rotation.z=-.28+Math.sin(t*5)*.09;mouth.scale.y=.035+.11*(.5+.5*Math.sin(t*17));}
-          else {mouth.scale.y=listening?.035:.025;}
-          legs[0].rotation.x=Math.sin(t*1.8)*.035;
-          legs[1].rotation.x=-Math.sin(t*1.8)*.035;
+          head.rotation.z=listening?.13:Math.sin(t*.9)*.035;head.rotation.y=Math.sin(t*1.15)*.045;
+          arms[0].rotation.z=.08+Math.sin(t*1.8)*.07;arms[1].rotation.z=-.08-Math.sin(t*1.8+1.2)*.07;
+          if(speaking){arms[1].rotation.z=-.28+Math.sin(t*5)*.09;mouth.scale.y=.035+.11*(.5+.5*Math.sin(t*17));smile.visible=false;}
+          else{mouth.scale.y=listening?.035:.055;smile.visible=!listening;}
+          brows[0].rotation.z=listening?-.16:Math.sin(t*.8)*.025;brows[1].rotation.z=listening?.16:Math.sin(t*.8)*-.025;
+          pupils.forEach((p,i)=>{p.position.x=.018+Math.sin(t*.65)*.018;p.position.y=-.005+Math.sin(t*.48)*.012;});
+          legs[0].rotation.x=Math.sin(t*1.8)*.035;legs[1].rotation.x=-Math.sin(t*1.8)*.035;
           if(t-lastBlink>3.1+Math.abs(Math.sin(t*.31))*2){lastBlink=t;blinkUntil=t+.14;}
-          const blink=t<blinkUntil;
-          eyes.forEach(e=>{e.scale.y=blink?.12:1;e.position.x+=((e.userData.baseX||0)+Math.sin(t*.65)*.012-e.position.x)*.025;});
-          renderer.render(scene,camera);
-          requestAnimationFrame(animate);
+          const blink=t<blinkUntil;eyes.forEach(e=>{e.scale.y=blink?.12:1;});
+          renderer.render(scene,camera);requestAnimationFrame(animate);
         }
         window.__tino3D={setAccent,renderer,scene,root,head};
         requestAnimationFrame(animate);
       }
-      // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
+            // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
       function tinoSpeak(text){
         const assistant=document.getElementById('turni-assistant'); if(assistant){assistant.classList.add('ta-speaking');assistant.classList.remove('ta-listening');}
         const box=document.getElementById('ta-message'); if(box) box.textContent=text;
