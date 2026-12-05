@@ -1184,47 +1184,98 @@
         const box=document.getElementById('ta-message'); if(box) box.textContent=text;
         if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='it-IT'; u.rate=1; speechSynthesis.speak(u); }
       }
-      let pendingVoiceShift = null;
+      let pendingVoiceAction = null;
       function localISODate(offsetDays=0){
         const d=new Date(); d.setDate(d.getDate()+offsetDays);
         return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       }
+      function dateLabel(iso){return new Date(iso+'T00:00:00').toLocaleDateString('it-IT');}
+      function voiceDate(text){
+        if(/\bieri\b/.test(text)) return localISODate(-1);
+        if(/\b(domani)\b/.test(text)) return localISODate(1);
+        if(/\b(dopodomani)\b/.test(text)) return localISODate(2);
+        if(/\b(oggi)\b/.test(text)) return localISODate();
+        const dm=text.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}))?\b/);
+        if(dm){
+          const y=dm[3]?Number(dm[3]):new Date().getFullYear(),m=Number(dm[2]),d=Number(dm[1]);
+          const check=new Date(y,m-1,d);
+          if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d) return null;
+          return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+        }
+        const days=['domenica','lunedì','lunedi','martedì','martedi','mercoledì','mercoledi','giovedì','giovedi','venerdì','venerdi','sabato'];
+        const found=days.findIndex(x=>text.includes(x));
+        if(found>=0){
+          const map=[0,1,1,2,2,3,3,4,4,5,5,6];
+          const target=map[found],now=new Date(),delta=(target-now.getDay()+7)%7||7;
+          return localISODate(delta);
+        }
+        return localISODate();
+      }
       function parseVoiceShift(q){
         const text=q.toLowerCase();
-        if(!/(aggiungi|registra|segna|inserisci|crea).{0,30}turno|turno.{0,30}(aggiungi|registra|segna|inserisci)/.test(text)) return null;
+        if(!/(aggiungi|registra|segna|inserisci|crea|ho fatto|ho lavorato).{0,55}(turno|ore|ora)|turno.{0,30}(aggiungi|registra|segna|inserisci)/.test(text)) return null;
         const hm=text.match(/(\d+(?:[,.]\d+)?)\s*(?:ore|ora|h)\b/);
         const hours=hm?Number(hm[1].replace(',','.')):8;
-        if(!Number.isFinite(hours)||hours<=0||hours>24) return {error:'Le ore devono essere comprese tra 0,5 e 24.'};
+        if(!Number.isFinite(hours)||hours<0.5||hours>24) return {error:'Le ore devono essere comprese tra 0,5 e 24.'};
         let type='Giorno';
         if(/\b(notturno|notturna|notte)\b/.test(text)) type='Notte';
-        else if(/\b(pioggia|sotto la pioggia)\b/.test(text)) type='Pioggia';
+        else if(/\b(pioggia)\b/.test(text)) type='Pioggia';
         else if(/\b(giorno|diurno|diurna)\b/.test(text)) type='Giorno';
-        let date=localISODate();
-        if(/\b(ieri)\b/.test(text)) date=localISODate(-1);
-        else if(/\b(domani)\b/.test(text)) date=localISODate(1);
-        else {
-          const dm=text.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}))?\b/);
-          if(dm){const y=dm[3]?Number(dm[3]):new Date().getFullYear();date=y+'-'+String(Number(dm[2])).padStart(2,'0')+'-'+String(Number(dm[1])).padStart(2,'0');}
-        }
+        const date=voiceDate(text);
+        if(!date) return {error:'Non ho riconosciuto una data valida. Ripeti giorno e mese.'};
         let cantiere='';
         const cm=text.match(/\bcantiere\s+(.+)$/);
-        if(cm){
-          cantiere=cm[1].replace(/\b\d+(?:[,.]\d+)?\s*(?:ore|ora|h)\b.*$/,'')
-            .replace(/\b(turno|diurno|diurna|notturno|notturna|notte|giorno|pioggia|oggi|ieri|domani)\b/gi,'')
-            .replace(/[,.!?]+$/,'').trim();
-        }
-        return {date,type,hours,cantiere,notes:''};
+        if(cm) cantiere=cm[1].replace(/\b\d+(?:[,.]\d+)?\s*(?:ore|ora|h)\b.*$/,'')
+          .replace(/\b(turno|diurno|diurna|notturno|notturna|notte|giorno|pioggia|oggi|ieri|domani|ho fatto|ho lavorato)\b/gi,'')
+          .replace(/[,.!?]+$/,'').trim();
+        return {kind:'add',shift:{date,type,hours,cantiere,notes:''}};
       }
-      function confirmVoiceShift(){
-        if(!pendingVoiceShift) return;
-        const s=pendingVoiceShift; pendingVoiceShift=null;
-        shifts.push({id:Date.now(),date:s.date,type:s.type,hours:s.hours,cantiere:s.cantiere,notes:s.notes});
-        const month=s.date.slice(0,7);
-        const homeMonth=document.getElementById('filterMonthHome');
-        if(homeMonth && homeMonth.value!==month) syncMonth(month);
-        saveAndRender();
-        if(window.TurniAssistant) TurniAssistant.react(s.type==='Notte'?'night':s.type==='Pioggia'?'rain':'hello');
-        tinoSpeak('Fatto! Ho registrato '+s.hours+' ore di turno '+s.type.toLowerCase()+' per il '+new Date(s.date+'T00:00:00').toLocaleDateString('it-IT')+(s.cantiere?' al cantiere '+s.cantiere:'')+'.');
+      function stageVoiceAction(action,question){pendingVoiceAction=action;tinoSpeak(question+' Di’ sì per confermare oppure no per annullare.');}
+      function voiceConfirm(){
+        if(!pendingVoiceAction) return;
+        const action=pendingVoiceAction; pendingVoiceAction=null;
+        if(action.kind==='add'){
+          const s=action.shift;
+          shifts.push({id:Date.now(),date:s.date,type:s.type,hours:s.hours,cantiere:s.cantiere,notes:s.notes});
+          syncMonth(s.date.slice(0,7)); saveAndRender();
+          if(window.TurniAssistant) TurniAssistant.react(s.type==='Notte'?'night':s.type==='Pioggia'?'rain':'hello');
+          tinoSpeak('Fatto! Ho registrato '+s.hours+' ore di turno '+s.type.toLowerCase()+' per il '+dateLabel(s.date)+(s.cantiere?' al cantiere '+s.cantiere:'')+'.');
+        } else if(action.kind==='delete'){
+          shifts=shifts.filter(s=>s.id!==action.shift.id);
+          saveAndRender(); tinoSpeak('Fatto, ho eliminato il turno del '+dateLabel(action.shift.date)+'.');
+        } else if(action.kind==='move'){
+          const s=shifts.find(x=>x.id===action.shift.id);
+          if(!s){tinoSpeak('Non trovo più quel turno. Non ho modificato nulla.');return;}
+          s.date=action.to; syncMonth(action.to.slice(0,7)); saveAndRender();
+          tinoSpeak('Fatto! Ho spostato il turno al '+dateLabel(action.to)+'.');
+        }
+      }
+      function findVoiceShift(date){
+        return shifts.filter(s=>s.date===date);
+      }
+      function parseVoiceCommand(q){
+        const text=q.toLowerCase().trim();
+        if(/\b(quante|quanto).{0,35}(ore|turni).{0,35}(settimana|questa settimana)\b|\bore.{0,25}questa settimana\b/.test(text)){
+          const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);start.setHours(0,0,0,0);
+          const end=new Date(start);end.setDate(start.getDate()+7);
+          const total=shifts.filter(s=>{const d=new Date(s.date+'T00:00:00');return d>=start&&d<end;}).reduce((a,s)=>a+Number(s.hours||0),0);
+          return {answer:'Questa settimana hai registrato '+total+' ore e '+shifts.filter(s=>{const d=new Date(s.date+'T00:00:00');return d>=start&&d<end;}).length+' turni.'};
+        }
+        if(/\b(cancella|elimina|rimuovi)\b/.test(text)){
+          const date=voiceDate(text),matches=findVoiceShift(date);
+          if(matches.length===0) return {answer:'Non trovo turni registrati per '+dateLabel(date)+'.'};
+          if(matches.length>1) return {answer:'Per '+dateLabel(date)+' ci sono '+matches.length+' turni. Per sicurezza seleziona il turno dal calendario.'};
+          return {action:{kind:'delete',shift:matches[0]},question:'Vuoi eliminare il turno del '+dateLabel(date)+' ('+matches[0].hours+' ore, '+matches[0].type+')?'};
+        }
+        if(/\b(sposta|rimanda|trasferisci)\b/.test(text)){
+          const source=/\bieri\b/.test(text)?localISODate(-1):/\boggi\b/.test(text)?localISODate():localISODate(1);
+          const matches=findVoiceShift(source),to=voiceDate(text.replace(/\b(domani|oggi|ieri)\b/g,''));
+          if(matches.length===0) return {answer:'Non trovo un turno da spostare per '+dateLabel(source)+'.'};
+          if(matches.length>1) return {answer:'Ci sono più turni in quella data. Per sicurezza scegli quello dal calendario.'};
+          if(to===source) return {answer:'Dimmi anche a quale giorno vuoi spostarlo, per esempio a venerdì.'};
+          return {action:{kind:'move',shift:matches[0],to},question:'Vuoi spostare il turno del '+dateLabel(source)+' al '+dateLabel(to)+'?'};
+        }
+        return null;
       }
       function tinoListen(){
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1232,25 +1283,28 @@
         const r=new SR(); r.lang='it-IT'; r.interimResults=false; r.maxAlternatives=1;
         tinoSpeak('Ti ascolto! Dimmi pure.');
         r.onresult=e=>{
-          const heard=e.results[0][0].transcript;
-          const q=heard.toLowerCase().trim();
-          if(pendingVoiceShift){
-            if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){confirmVoiceShift();return;}
-            if(/\b(no|annulla|cancella|lascia stare)\b/.test(q)){pendingVoiceShift=null;tinoSpeak('Va bene, non ho registrato nessun turno.');return;}
-            tinoSpeak('Ho un turno in attesa di conferma. Di’ sì per salvarlo oppure no per annullarlo.');return;
+          const heard=e.results[0][0].transcript,q=heard.toLowerCase().trim();
+          if(pendingVoiceAction){
+            if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){voiceConfirm();return;}
+            if(/\b(no|annulla|cancella|lascia stare)\b/.test(q)){pendingVoiceAction=null;tinoSpeak('Va bene, annullato. Non ho modificato il calendario.');return;}
+            tinoSpeak('Ho un’operazione in attesa. Di’ sì per confermare oppure no per annullare.');return;
           }
           const parsed=parseVoiceShift(q);
           if(parsed){
             if(parsed.error){tinoSpeak(parsed.error);return;}
-            pendingVoiceShift=parsed;
-            tinoSpeak('Ho capito: '+parsed.hours+' ore, turno '+parsed.type.toLowerCase()+', data '+new Date(parsed.date+'T00:00:00').toLocaleDateString('it-IT')+(parsed.cantiere?', cantiere '+parsed.cantiere:'')+'. Vuoi che lo registri? Di’ sì oppure no.');
-            return;
+            const s=parsed.shift;
+            stageVoiceAction({kind:'add',shift:s},'Ho capito: '+s.hours+' ore, turno '+s.type.toLowerCase()+', data '+dateLabel(s.date)+(s.cantiere?', cantiere '+s.cantiere:'')+'. Vuoi registrarlo?');return;
+          }
+          const command=parseVoiceCommand(q);
+          if(command){
+            if(command.answer){tinoSpeak(command.answer);return;}
+            stageVoiceAction(command.action,command.question);return;
           }
           let answer;
-          if(q.includes('ora')||q.includes('ore')) answer='Posso aiutarti a controllare le ore registrate. Stiamo collegando i comandi vocali ai dati del calendario.';
-          else if(q.includes('cantiere')) answer='Certo! Possiamo controllare i cantieri registrati nella sezione Turni.';
-          else if(q.includes('stipendio')||q.includes('guadagno')||q.includes('busta')) answer='Per verificare stipendio e busta paga useremo i dati salvati nella tua app. Non voglio inventare cifre.';
-          else answer='Ho capito: '+heard+'. Per aggiungere un turno, dì per esempio: aggiungi un turno oggi, 8 ore di giorno, cantiere Rossi.';
+          if(q.includes('ore')||q.includes('ora')) answer='Puoi chiedermi quante ore hai fatto questa settimana oppure dirmi: ieri ho fatto 9 ore di notte al cantiere Rossi.';
+          else if(q.includes('cantiere')) answer='Posso registrare il cantiere quando aggiungi un turno, per esempio: segna 8 ore oggi al cantiere Rossi.';
+          else if(q.includes('stipendio')||q.includes('guadagno')||q.includes('busta')) answer='Per stipendio e busta paga puoi usare l’assistente nella schermata principale, che legge i dati salvati nell’app.';
+          else answer='Ho capito: '+heard+'. Puoi chiedermi di aggiungere un turno, spostarlo, cancellarlo o controllare le ore della settimana.';
           tinoSpeak(answer);
         };
         r.onerror=()=>tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');
