@@ -1312,8 +1312,39 @@
           avatar.build=build;
           function animate(now){
             if(!document.body.contains(el)){renderer.dispose();return;}
-            const t=(now-startTime)/1000,host=document.getElementById('turni-assistant'),speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
-            if(parts.root){parts.root.position.y=.045+Math.sin(t*2.15)*.045;parts.root.rotation.y=Math.sin(t*.72)*.1;parts.torso.rotation.z=Math.sin(t*1.1)*.025;parts.head.rotation.z=listening?.13:Math.sin(t*.9)*.035;parts.head.rotation.y=Math.sin(t*1.15)*.045;parts.arms[0].rotation.z=.08+Math.sin(t*1.8)*.07;parts.arms[1].rotation.z=-.08-Math.sin(t*1.8+1.2)*.07;if(speaking){parts.arms[1].rotation.z=-.28+Math.sin(t*5)*.09;parts.mouth.scale.y=.035+.09*(.5+.5*Math.sin(t*17));}else parts.mouth.scale.y=.035;parts.pupils.forEach((p)=>{p.position.x=.01+Math.sin(t*.65)*.015;p.position.y=-.005+Math.sin(t*.48)*.01;});if(t-lastBlink>3.1+Math.abs(Math.sin(t*.31))*2){lastBlink=t;blinkUntil=t+.14;}parts.eyes.forEach(e=>e.scale.y=t<blinkUntil?.12:1);}
+            const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
+            const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
+            if(parts.root){
+              // Movimento morbido e continuo: il modello resta identico, cambia solo la recitazione.
+              const breath=Math.sin(t*2.05),sway=Math.sin(t*.72);
+              parts.root.position.y=.045+breath*.045;
+              parts.root.rotation.y=sway*.085+(listening?-.035:0);
+              parts.torso.rotation.z=Math.sin(t*1.1)*.022;
+              const listenTilt=listening?-.12:0;
+              const speakNod=speaking?Math.sin(t*5.2)*.025:0;
+              parts.head.rotation.z=listenTilt+Math.sin(t*.82)*.027;
+              parts.head.rotation.x=speakNod+(listening?-.025:0);
+              parts.head.rotation.y=Math.sin(t*1.05)*.038+(speaking?Math.sin(t*2.7)*.018:0);
+              const gesture=speaking?(Math.sin(t*5.4)*.11):0;
+              parts.arms[0].rotation.z=.075+Math.sin(t*1.65)*.055+(listening?-.06:0);
+              parts.arms[1].rotation.z=-.075-Math.sin(t*1.65+1.2)*.055-gesture;
+              parts.arms[0].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4))*.12:0;
+              parts.arms[1].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4+1))*.12:0;
+              if(t-lastBlink>3.0+Math.abs(Math.sin(t*.31))*2.2){lastBlink=t;blinkUntil=t+.19;}
+              const blink=Math.max(0,1-Math.abs(t-(blinkUntil-.095))/.095);
+              const eyeOpen=listening?1.13:1;
+              parts.eyes.forEach(e=>{e.scale.y=eyeOpen*(1-.88*blink);});
+              // Sguardo con piccoli spostamenti, senza scatti.
+              const lookX=Math.sin(t*.53)*.018+Math.sin(t*1.37)*.006;
+              const lookY=Math.sin(t*.41)*.009+(listening?.008:0);
+              parts.pupils.forEach((p,i)=>{
+                p.position.x=.01+lookX+(i===0?-.002:.002);
+                p.position.y=-.005+lookY;
+              });
+              // Bocca animata solo durante la voce; a riposo mantiene la forma originale.
+              parts.mouth.scale.y=speaking?.035+.075*(.5+.5*Math.sin(t*15.5)):.035;
+              parts.mouth.scale.x=speaking? .09+.012*Math.sin(t*15.5):.09;
+            }
             renderer.render(scene,camera);requestAnimationFrame(animate);
           }
           avatar.animate=animate;requestAnimationFrame(animate);
