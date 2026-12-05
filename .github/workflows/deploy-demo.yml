@@ -35,3 +35,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Retry deployment after enabling GitHub Pages with Actions.
+
+# Trigger deployment with the Tino visibility fix.
