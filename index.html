@@ -1184,19 +1184,77 @@
         const box=document.getElementById('ta-message'); if(box) box.textContent=text;
         if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='it-IT'; u.rate=1; speechSynthesis.speak(u); }
       }
+      let pendingVoiceShift = null;
+      function localISODate(offsetDays=0){
+        const d=new Date(); d.setDate(d.getDate()+offsetDays);
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      }
+      function parseVoiceShift(q){
+        const text=q.toLowerCase();
+        if(!/(aggiungi|registra|segna|inserisci|crea).{0,30}turno|turno.{0,30}(aggiungi|registra|segna|inserisci)/.test(text)) return null;
+        const hm=text.match(/(\d+(?:[,.]\d+)?)\s*(?:ore|ora|h)\b/);
+        const hours=hm?Number(hm[1].replace(',','.')):8;
+        if(!Number.isFinite(hours)||hours<=0||hours>24) return {error:'Le ore devono essere comprese tra 0,5 e 24.'};
+        let type='Giorno';
+        if(/\b(notturno|notturna|notte)\b/.test(text)) type='Notte';
+        else if(/\b(pioggia|sotto la pioggia)\b/.test(text)) type='Pioggia';
+        else if(/\b(giorno|diurno|diurna)\b/.test(text)) type='Giorno';
+        let date=localISODate();
+        if(/\b(ieri)\b/.test(text)) date=localISODate(-1);
+        else if(/\b(domani)\b/.test(text)) date=localISODate(1);
+        else {
+          const dm=text.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}))?\b/);
+          if(dm){const y=dm[3]?Number(dm[3]):new Date().getFullYear();date=y+'-'+String(Number(dm[2])).padStart(2,'0')+'-'+String(Number(dm[1])).padStart(2,'0');}
+        }
+        let cantiere='';
+        const cm=text.match(/\bcantiere\s+(.+)$/);
+        if(cm){
+          cantiere=cm[1].replace(/\b\d+(?:[,.]\d+)?\s*(?:ore|ora|h)\b.*$/,'')
+            .replace(/\b(turno|diurno|diurna|notturno|notturna|notte|giorno|pioggia|oggi|ieri|domani)\b/gi,'')
+            .replace(/[,.!?]+$/,'').trim();
+        }
+        return {date,type,hours,cantiere,notes:''};
+      }
+      function confirmVoiceShift(){
+        if(!pendingVoiceShift) return;
+        const s=pendingVoiceShift; pendingVoiceShift=null;
+        shifts.push({id:Date.now(),date:s.date,type:s.type,hours:s.hours,cantiere:s.cantiere,notes:s.notes});
+        const month=s.date.slice(0,7);
+        const homeMonth=document.getElementById('filterMonthHome');
+        if(homeMonth && homeMonth.value!==month) syncMonth(month);
+        saveAndRender();
+        if(window.TurniAssistant) TurniAssistant.react(s.type==='Notte'?'night':s.type==='Pioggia'?'rain':'hello');
+        tinoSpeak('Fatto! Ho registrato '+s.hours+' ore di turno '+s.type.toLowerCase()+' per il '+new Date(s.date+'T00:00:00').toLocaleDateString('it-IT')+(s.cantiere?' al cantiere '+s.cantiere:'')+'.');
+      }
       function tinoListen(){
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
         if(!SR){tinoSpeak('Il riconoscimento vocale non è disponibile in questo browser. Puoi comunque scrivermi dalla chat.');return;}
         const r=new SR(); r.lang='it-IT'; r.interimResults=false; r.maxAlternatives=1;
         tinoSpeak('Ti ascolto! Dimmi pure.');
-        r.onresult=e=>{const q=e.results[0][0].transcript.toLowerCase(); let answer;
-          if(q.includes('ora')||q.includes('ore')) answer='Posso aiutarti a controllare le ore registrate. Per darti il totale esatto devo leggere i dati del tuo archivio turni.';
+        r.onresult=e=>{
+          const heard=e.results[0][0].transcript;
+          const q=heard.toLowerCase().trim();
+          if(pendingVoiceShift){
+            if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){confirmVoiceShift();return;}
+            if(/\b(no|annulla|cancella|lascia stare)\b/.test(q)){pendingVoiceShift=null;tinoSpeak('Va bene, non ho registrato nessun turno.');return;}
+            tinoSpeak('Ho un turno in attesa di conferma. Di’ sì per salvarlo oppure no per annullarlo.');return;
+          }
+          const parsed=parseVoiceShift(q);
+          if(parsed){
+            if(parsed.error){tinoSpeak(parsed.error);return;}
+            pendingVoiceShift=parsed;
+            tinoSpeak('Ho capito: '+parsed.hours+' ore, turno '+parsed.type.toLowerCase()+', data '+new Date(parsed.date+'T00:00:00').toLocaleDateString('it-IT')+(parsed.cantiere?', cantiere '+parsed.cantiere:'')+'. Vuoi che lo registri? Di’ sì oppure no.');
+            return;
+          }
+          let answer;
+          if(q.includes('ora')||q.includes('ore')) answer='Posso aiutarti a controllare le ore registrate. Stiamo collegando i comandi vocali ai dati del calendario.';
           else if(q.includes('cantiere')) answer='Certo! Possiamo controllare i cantieri registrati nella sezione Turni.';
           else if(q.includes('stipendio')||q.includes('guadagno')||q.includes('busta')) answer='Per verificare stipendio e busta paga useremo i dati salvati nella tua app. Non voglio inventare cifre.';
-          else answer='Ho capito: '+e.results[0][0].transcript+'. Nella prossima fase collegheremo le mie risposte a un vero modello IA.';
+          else answer='Ho capito: '+heard+'. Per aggiungere un turno, dì per esempio: aggiungi un turno oggi, 8 ore di giorno, cantiere Rossi.';
           tinoSpeak(answer);
         };
-        r.onerror=()=>tinoSpeak('Non sono riuscito a sentirti. Riproviamo?'); r.start();
+        r.onerror=()=>tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');
+        r.start();
       }
       window.TinoVoice={listen:tinoListen,speak:tinoSpeak};
       function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;visible=true;root.classList.remove('ta-hidden');root.style.setProperty('display','flex','important');root.style.setProperty('visibility','visible','important');root.style.setProperty('opacity','1','important');root.classList.toggle('ta-roaming',visible&&movement&&animations);root.classList.toggle('ta-no-animations',!animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'ta-float 2.4s ease-in-out infinite':'none';}
