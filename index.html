@@ -1234,7 +1234,7 @@
         sphere(head,dark,[0,-.02,.445],[.53,.36,.13]);
         const eyes=[];
         for(const side of [-1,1]){
-          const eyeGroup=new T.Group();eyeGroup.position.set(side*.19,.015,.555);head.add(eyeGroup);eyes.push(eyeGroup);
+          const eyeGroup=new T.Group();eyeGroup.position.set(side*.19,.015,.555);eyeGroup.userData.baseX=side*.19;head.add(eyeGroup);eyes.push(eyeGroup);
           sphere(eyeGroup,white,[0,0,0],[.105,.13,.045]);
           sphere(eyeGroup,glow,[.018,-.005,.037],[.062,.085,.025]);
           sphere(eyeGroup,black,[.026,-.012,.055],[.032,.05,.016]);
@@ -1272,7 +1272,7 @@
           legs[1].rotation.x=-Math.sin(t*1.8)*.035;
           if(t-lastBlink>3.1+Math.abs(Math.sin(t*.31))*2){lastBlink=t;blinkUntil=t+.14;}
           const blink=t<blinkUntil;
-          eyes.forEach(e=>{e.scale.y=blink?.12:1;e.position.x+=(Math.sin(t*.65)*.012-e.position.x+ (e.userData.baseX||0))*.025;});
+          eyes.forEach(e=>{e.scale.y=blink?.12:1;e.position.x+=((e.userData.baseX||0)+Math.sin(t*.65)*.012-e.position.x)*.025;});
           renderer.render(scene,camera);
           requestAnimationFrame(animate);
         }
