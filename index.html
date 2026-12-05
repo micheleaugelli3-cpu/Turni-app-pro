@@ -58,6 +58,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./tino-ai-config.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
 
@@ -1277,12 +1278,25 @@
         }
         return null;
       }
+      async function tinoAskAI(heard){
+        const endpoint=String(window.TINO_AI_ENDPOINT||'').trim();
+        if(!endpoint) return 'La mia intelligenza IA è pronta, ma manca ancora il collegamento al server sicuro. Dobbiamo pubblicare il mio server e inserire il suo indirizzo.';
+        try{
+          const recent=shifts.slice(-120).map(s=>({date:s.date,hours:s.hours,type:s.type,cantiere:s.cantiere||''}));
+          const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:heard,shifts:recent})});
+          const data=await res.json();
+          if(!res.ok) return data.error||'In questo momento non riesco a raggiungere il mio cervello IA.';
+          return data.answer||'Non ho ricevuto una risposta. Riproviamo?';
+        }catch(err){
+          return 'Non riesco a collegarmi al mio server IA. Controlliamo l’indirizzo e la connessione.';
+        }
+      }
       function tinoListen(){
         const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
         if(!SR){tinoSpeak('Il riconoscimento vocale non è disponibile in questo browser. Puoi comunque scrivermi dalla chat.');return;}
         const r=new SR(); r.lang='it-IT'; r.interimResults=false; r.maxAlternatives=1;
         tinoSpeak('Ti ascolto! Dimmi pure.');
-        r.onresult=e=>{
+        r.onresult=async e=>{
           const heard=e.results[0][0].transcript,q=heard.toLowerCase().trim();
           if(pendingVoiceAction){
             if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){voiceConfirm();return;}
@@ -1300,11 +1314,8 @@
             if(command.answer){tinoSpeak(command.answer);return;}
             stageVoiceAction(command.action,command.question);return;
           }
-          let answer;
-          if(q.includes('ore')||q.includes('ora')) answer='Puoi chiedermi quante ore hai fatto questa settimana oppure dirmi: ieri ho fatto 9 ore di notte al cantiere Rossi.';
-          else if(q.includes('cantiere')) answer='Posso registrare il cantiere quando aggiungi un turno, per esempio: segna 8 ore oggi al cantiere Rossi.';
-          else if(q.includes('stipendio')||q.includes('guadagno')||q.includes('busta')) answer='Per stipendio e busta paga puoi usare l’assistente nella schermata principale, che legge i dati salvati nell’app.';
-          else answer='Ho capito: '+heard+'. Puoi chiedermi di aggiungere un turno, spostarlo, cancellarlo o controllare le ore della settimana.';
+          tinoSpeak('Un momento, ci penso...');
+          const answer=await tinoAskAI(heard);
           tinoSpeak(answer);
         };
         r.onerror=()=>tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');
