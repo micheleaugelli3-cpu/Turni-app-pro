@@ -1135,28 +1135,7 @@
         <h2>Turni registrati</h2><table><thead><tr><th>Data</th><th>Tipo turno</th><th>Ore</th><th>Cantiere / Luogo</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Nessun turno registrato</td></tr>'}</tbody></table>
         <p><small>Report riepilogativo delle ore. Verificare che il periodo e le voci orarie del cedolino siano confrontabili con i turni registrati.</small></p>
         <button onclick="window.print()">Stampa / Salva come PDF</button><script>window.onload=()=>window.print()<\/script>
-    <script type="module">
-      window.TinoLocalAIReady = (async () => {
-        const status = (message) => { const el=document.getElementById('ta-message'); if(el) el.textContent=message; };
-        status('Tino IA locale: preparo il motore…');
-        const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
-        env.allowLocalModels = false;
-        env.useBrowserCache = true;
-        env.backends.onnx.wasm.numThreads = 1;
-        status('Tino IA locale: scarico il modello (solo la prima volta)…');
-        const generator = await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:(p)=>{if(p.status==='progress'&&p.total) status('Scaricamento IA: '+Math.round(p.progress||0)+'%');}});
-        status('Tino è pronto! L’IA gira su questo dispositivo.');
-        return async (system,user) => {
-          status('Tino sta ragionando sul dispositivo…');
-          const prompt='<|im_start|>system\\n'+system+'<|im_end|>\\n<|im_start|>user\\n'+user+'<|im_end|>\\n<|im_start|>assistant\\n';
-          const output=await generator(prompt,{max_new_tokens:220,do_sample:false,return_full_text:false});
-          const item=Array.isArray(output)?output[0]:output;
-          const generated=typeof item.generated_text==='string'?item.generated_text:(Array.isArray(item.generated_text)?item.generated_text[item.generated_text.length-1]?.content:'');
-          status('Tino è pronto!');
-          return String(generated||'').trim();
-        };
-      })().catch(error=>{console.error('Tino local model load failed',error);const el=document.getElementById('ta-message');if(el)el.textContent='IA locale non disponibile su questo dispositivo: '+(error.message||'errore di caricamento');throw error;});
-    </script>
+
 
 </body></html>`);
         w.document.close();
@@ -1541,7 +1520,7 @@
           }
           tinoSpeak('Un momento, ci penso...');
           const answer=await tinoAskAI(heard);
-          tinoSpeak(answer);
+          if(!answer?.staged) tinoSpeak(answer);
         };
         r.onerror=()=>{const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');};
         r.start();
@@ -1568,6 +1547,29 @@
             navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non registrato:', err));
         });
     }
+    </script>
+
+    <script type="module">
+      window.TinoLocalAIReady = (async () => {
+        const status = (message) => { const el=document.getElementById('ta-message'); if(el) el.textContent=message; };
+        status('Tino IA locale: preparo il motore…');
+        const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
+        env.backends.onnx.wasm.numThreads = 1;
+        status('Tino IA locale: scarico il modello (solo la prima volta)…');
+        const generator = await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:(p)=>{if(p.status==='progress'&&p.total) status('Scaricamento IA: '+Math.round(p.progress||0)+'%');}});
+        status('Tino è pronto! L’IA gira su questo dispositivo.');
+        return async (system,user) => {
+          status('Tino sta ragionando sul dispositivo…');
+          const prompt='<|im_start|>system\\n'+system+'<|im_end|>\\n<|im_start|>user\\n'+user+'<|im_end|>\\n<|im_start|>assistant\\n';
+          const output=await generator(prompt,{max_new_tokens:220,do_sample:false,return_full_text:false});
+          const item=Array.isArray(output)?output[0]:output;
+          const generated=typeof item.generated_text==='string'?item.generated_text:(Array.isArray(item.generated_text)?item.generated_text[item.generated_text.length-1]?.content:'');
+          status('Tino è pronto!');
+          return String(generated||'').trim();
+        };
+      })().catch(error=>{console.error('Tino local model load failed',error);const el=document.getElementById('ta-message');if(el)el.textContent='IA locale non disponibile su questo dispositivo: '+(error.message||'errore di caricamento');throw error;});
     </script>
 
 </body>
