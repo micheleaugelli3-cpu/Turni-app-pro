@@ -1471,20 +1471,20 @@
             const date=String(data.date||'');
             const hours=Number(data.hours||8);
             const type=['Giorno','Notte','Pioggia'].includes(data.shiftType)?data.shiftType:'Giorno';
-            if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(hours)||hours<0.5||hours>24) return 'Mi mancano alcuni dettagli validi per registrare il turno.';
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(hours)||hours<0.5||hours>24) return 'Mi mancano alcuni dettagli validi per registrare il turno.';
             const shift={date,type,hours,cantiere:String(data.cantiere||'').slice(0,80),notes:''};
             stageVoiceAction({kind:'add',shift},'Ho capito: '+hours+' ore, turno '+type.toLowerCase()+', data '+dateLabel(date)+(shift.cantiere?', cantiere '+shift.cantiere:'')+'. Vuoi registrarlo?');
             return {staged:true};
           }
           if(data.type==='delete'){
             const date=String(data.date||''),matches=findVoiceShift(date);
-            if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||matches.length!==1) return matches.length>1?'Ci sono più turni in quella data. Per sicurezza seleziona quello dal calendario.':'Non trovo un unico turno da eliminare in quella data.';
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||matches.length!==1) return matches.length>1?'Ci sono più turni in quella data. Per sicurezza seleziona quello dal calendario.':'Non trovo un unico turno da eliminare in quella data.';
             stageVoiceAction({kind:'delete',shift:matches[0]},'Vuoi eliminare il turno del '+dateLabel(date)+' ('+matches[0].hours+' ore, '+matches[0].type+')?');
             return {staged:true};
           }
           if(data.type==='move'){
             const from=String(data.fromDate||''),to=String(data.toDate||''),matches=findVoiceShift(from);
-            if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||matches.length!==1) return 'Non riesco a identificare con certezza il turno da spostare.';
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||matches.length!==1) return 'Non riesco a identificare con certezza il turno da spostare.';
             stageVoiceAction({kind:'move',shift:matches[0],to},'Vuoi spostare il turno del '+dateLabel(from)+' al '+dateLabel(to)+'?');
             return {staged:true};
           }
@@ -1562,10 +1562,9 @@
         status('Tino è pronto! L’IA gira su questo dispositivo.');
         return async (system,user) => {
           status('Tino sta ragionando sul dispositivo…');
-          const prompt='<|im_start|>system\\n'+system+'<|im_end|>\\n<|im_start|>user\\n'+user+'<|im_end|>\\n<|im_start|>assistant\\n';
-          const output=await generator(prompt,{max_new_tokens:220,do_sample:false,return_full_text:false});
+          const output=await generator([{role:'system',content:system},{role:'user',content:user}],{max_new_tokens:220,do_sample:false});
           const item=Array.isArray(output)?output[0]:output;
-          const generated=typeof item.generated_text==='string'?item.generated_text:(Array.isArray(item.generated_text)?item.generated_text[item.generated_text.length-1]?.content:'');
+          const generated=Array.isArray(item.generated_text)?item.generated_text[item.generated_text.length-1]?.content:item.generated_text;
           status('Tino è pronto!');
           return String(generated||'').trim();
         };
