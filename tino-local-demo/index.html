@@ -1432,6 +1432,75 @@
       }
       function parseVoiceCommand(q){
         const text=q.toLowerCase().trim();
+        // Tino usa direttamente le funzioni e i dati dell'app: le risposte numeriche non passano dal modello linguistico.
+        const monthKey = (() => {
+          const d=new Date();
+          if(/\b(mese scorso|mese passato|scorso mese)\b/.test(text)) d.setMonth(d.getMonth()-1);
+          else if(/\b(mese selezionato|mese scelto)\b/.test(text)) return selectedMonth();
+          return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+        })();
+        const monthRows=shifts.filter(s=>String(s.date||'').startsWith(monthKey));
+        const totalHours=rows=>rows.reduce((n,s)=>n+Number(s.hours||0),0);
+        const totalPay=rows=>rows.reduce((n,s)=>n+Number(s.hours||0)*getRate(s.type),0);
+        const fmt=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:2});
+        const monthName=key=>{const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});};
+        // Navigazione tra tutte le sezioni dell'app.
+        if(/\b(apri|mostra|vai|portami|entra)\b/.test(text)){
+          if(/\b(calendario|turni)\b/.test(text)){switchTab('calendar');return {answer:'Ti apro il calendario dei turni.'};}
+          if(/\b(statistiche|statistica|busta paga|buste paga|cedolino|confronto)\b/.test(text)){switchTab('stats');return {answer:'Ti apro statistiche e buste paga.'};}
+          if(/\b(impostazioni|tariffe|tariffa)\b/.test(text)){switchTab('settings');return {answer:'Ti apro le impostazioni.'};}
+          if(/\b(home|inizio|pagina iniziale)\b/.test(text)){switchTab('home');return {answer:'Ecco la schermata principale.'};}
+        }
+        // Riepiloghi mensili, annuali, per tipologia e per cantiere.
+        if(/\b(anno|annuale|quest anno|quest'anno)\b/.test(text) && /\b(ore|guadagno|stipendio|turni|totale)\b/.test(text)){
+          const y=new Date().getFullYear(),rows=shifts.filter(s=>String(s.date||'').startsWith(String(y)));
+          return {answer:'Nel '+y+' hai registrato '+fmt(totalHours(rows))+' ore in '+rows.length+' turni. Guadagno stimato: '+money(totalPay(rows))+'.'};
+        }
+        if(/\b(cantiere|cantieri)\b/.test(text) && /\b(ore|quanto|quante|riepilogo|totale|lavorato|lavorate|elenco|quali)\b/.test(text)){
+          const groups={};monthRows.forEach(s=>{const k=(s.cantiere||'Senza cantiere').trim();(groups[k]||(groups[k]=[])).push(s);});
+          const entries=Object.entries(groups).sort((a,b)=>totalHours(b[1])-totalHours(a[1]));
+          return {answer:entries.length?'Nel mese di '+monthName(monthKey)+': '+entries.map(([k,v])=>k+': '+fmt(totalHours(v))+' ore in '+v.length+' turni').join('; ')+'.':'Non risultano cantieri registrati nel mese di '+monthName(monthKey)+'.'};
+        }
+        if(/\b(notturn|notte|notturni)\b/.test(text) && /\b(ore|quanto|quante|totale|bilancio|turni|guadagno|soldi)\b/.test(text)){
+          const rows=monthRows.filter(s=>s.type==='Notte'),h=totalHours(rows);
+          return {answer:'Nel mese di '+monthName(monthKey)+' hai fatto '+rows.length+' turni notturni per '+fmt(h)+' ore. Compenso stimato: '+money(h*nightHourlyRate)+'.'};
+        }
+        if(/\b(pioggia|giorno|diurn|tipologia|tipo turno)\b/.test(text) && /\b(ore|quanto|quante|totale|turni|riepilogo|guadagno)\b/.test(text)){
+          const type=/pioggia/.test(text)?'Pioggia':(/\b(giorno|diurn)/.test(text)?'Giorno':'');
+          if(type){const rows=monthRows.filter(s=>s.type===type);return {answer:'Nel mese di '+monthName(monthKey)+' hai registrato '+rows.length+' turni '+type.toLowerCase()+' per '+fmt(totalHours(rows))+' ore. Guadagno stimato: '+money(totalPay(rows))+'.'};}
+          return {answer:['Giorno','Notte','Pioggia'].map(t=>{const a=monthRows.filter(s=>s.type===t);return t+': '+fmt(totalHours(a))+' ore';}).join('. ')+'.'};
+        }
+        if(/\b(busta paga|buste paga|cedolino|netto|lordo|contributi|irpef|tasse|maggiorazioni)\b/.test(text)){
+          const p=savedPayslips.find(x=>x.month===monthKey);
+          if(!p)return {answer:'Non trovo una busta paga salvata per '+monthName(monthKey)+'. Puoi aprire Statistiche e caricare il PDF o una foto del cedolino.'};
+          return {answer:'Busta paga di '+monthName(monthKey)+': netto '+(p.net==null?'non disponibile':money(p.net))+', lordo '+(p.gross==null?'non disponibile':money(p.gross))+', trattenute '+(p.deduct==null?'non disponibili':money(p.deduct))+', ore ordinarie '+(p.ordinary==null?'non disponibili':fmt(p.ordinary))+' e ore notturne '+(p.night==null?'non disponibili':fmt(p.night))+'.'};
+        }
+        if(/\b(differenza|confronta|confronto|coincidono|pagato|pagata)\b/.test(text) && /\b(ore|busta|cedolino|stipendio|netto)\b/.test(text)){
+          const d=comparisonForMonth(monthKey);
+          return {answer:'Confronto di '+monthName(monthKey)+': ore registrate '+fmt(d.workedHours)+', ore da busta paga '+(d.slipHours==null?'non disponibili':fmt(d.slipHours))+'. Differenza '+(d.hourDelta==null?'non calcolabile':fmt(d.hourDelta)+' ore')+'. Guadagno stimato '+money(d.estimated)+', netto in busta '+(d.slip&&d.slip.net!=null?money(d.slip.net):'non disponibile')+'.'};
+        }
+        if(/\b(pianificat|programm|previst|prossimi turni)\b/.test(text)){
+          const list=plannedShifts.slice().sort((a,b)=>a.date.localeCompare(b.date));
+          return {answer:list.length?'Hai '+list.length+' turni pianificati: '+list.slice(0,8).map(p=>dateLabel(p.date)+' '+p.type+(p.note?' ('+p.note+')':'')).join('; ')+'.':'Non hai turni pianificati.'};
+        }
+        if(/\b(documenti|documento|file salvati)\b/.test(text)){
+          return {answer:savedDocuments.length?'Hai '+savedDocuments.length+' documenti salvati nella sezione Impostazioni.':'Non ci sono documenti salvati.'};
+        }
+        if(/\b(stampa|genera|crea)\b/.test(text) && /\b(report|resoconto)\b/.test(text)){
+          printMonthlyReport();return {answer:'Apro il report del mese selezionato: da lì puoi stamparlo o salvarlo in PDF.'};
+        }
+        if(/\b(esporta|scarica)\b/.test(text) && /\b(csv|excel|tabella)\b/.test(text)){
+          exportCSV();return {answer:'Ho avviato l’esportazione CSV del mese selezionato.'};
+        }
+        if(/\b(modifica)\b/.test(text) && /\b(turno)\b/.test(text)){
+          const date=voiceDate(text),matches=findVoiceShift(date);
+          if(matches.length===1){editShift(matches[0].id);return {answer:'Ti ho aperto il turno del '+dateLabel(date)+' per modificarlo. Salva dal modulo quando hai finito.'};}
+          return {answer:matches.length?'Ci sono più turni in quella data: scegli quello corretto dal calendario.':'Non trovo un turno in quella data.'};
+        }
+        if(/\b(ore|quante|quanto|totale|riepilogo|guadagno|stipendio|soldi|euro|turni)\b/.test(text) && /\b(mese|mensili|questo mese|mese scorso|mese passato|selezionato)\b/.test(text)){
+          const h=totalHours(monthRows),pay=totalPay(monthRows);
+          return {answer:'Nel mese di '+monthName(monthKey)+' hai registrato '+fmt(h)+' ore in '+monthRows.length+' turni. Guadagno stimato: '+money(pay)+'.'};
+        }
         // Le domande sui totali mensili vanno calcolate dai dati reali, mai delegate al modello.
         const asksMonthlyTotal = /\b(quante|quanto|totale|riepilogo).{0,65}\b(ore|turni)\b|\b(ore|turni).{0,55}\b(mese|mensili)\b|\b(quanto|quante).{0,45}\b(lavorato|lavorate|fatto)\b.{0,35}\b(mese|mensili)\b/.test(text);
         const mentionsMonth = /\b(questo mese|nel mese|mese corrente|mese scorso|mese passato|mensili|mese)\b/.test(text);
