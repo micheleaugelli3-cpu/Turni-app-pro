@@ -1427,34 +1427,6 @@
       function findVoiceShift(date){
         return shifts.filter(s=>s.date===date);
       }
-      function voiceDateExplicit(text){
-        const t=String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-        if(/\bieri\b/.test(t)) return localISODate(-1);
-        if(/\bdopodomani\b/.test(t)) return localISODate(2);
-        if(/\bdomani\b/.test(t)) return localISODate(1);
-        if(/\boggi\b/.test(t)) return localISODate();
-        const numeric=t.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}))?\b/);
-        if(numeric){
-          const d=Number(numeric[1]),m=Number(numeric[2]),y=numeric[3]?Number(numeric[3]):new Date().getFullYear(),check=new Date(y,m-1,d);
-          if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d) return null;
-          return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-        }
-        const months=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
-        const mi=months.findIndex(m=>new RegExp('\\b'+m+'\\b').test(t));
-        const words={uno:1,una:1,un:1,primo:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20,ventuno:21,ventidue:22,ventitre:23,ventiquattro:24,venticinque:25,ventisei:26,ventisette:27,ventotto:28,ventinove:29,trenta:30,trentuno:31};
-        const dayMatch=t.match(/\b(3[01]|[12]\d|\d|ventuno|ventidue|ventitre|ventiquattro|venticinque|ventisei|ventisette|ventotto|ventinove|trentuno|trenta|venti|diciannove|diciotto|diciassette|sedici|quindici|quattordici|tredici|dodici|undici|dieci|nove|otto|sette|sei|cinque|quattro|tre|due|uno|una|un|primo)\b/);
-        if(mi>=0&&dayMatch){
-          const raw=dayMatch[1],d=/^\d+$/.test(raw)?Number(raw):words[raw],y=Number((t.match(/\b(20\d{2})\b/)||[])[1]||new Date().getFullYear()),check=new Date(y,mi,d);
-          if(check.getFullYear()!==y||check.getMonth()!==mi||check.getDate()!==d) return null;
-          return y+'-'+String(mi+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-        }
-        const weekday=t.match(/\b(domenica|lunedi|martedi|mercoledi|giovedi|venerdi|sabato)\b/);
-        if(weekday){
-          const days=['domenica','lunedi','martedi','mercoledi','giovedi','venerdi','sabato'],target=days.indexOf(weekday[1]),now=new Date();
-          return localISODate((target-now.getDay()+7)%7||7);
-        }
-        return null;
-      }
       function parseVoiceCommand(q){
         const text=String(q||'').toLowerCase().trim();
         const now=new Date();
@@ -1496,9 +1468,7 @@
         }
 
         if(/\b(cancella|elimina|rimuovi)\b/.test(text)){
-          const date=voiceDateExplicit(text);
-          if(!date) return {answer:'Non ho capito bene la data. Ripeti, per esempio: elimina il turno del 5 dicembre, oppure dì ieri o venerdì.'};
-          const matches=findVoiceShift(date);
+          const date=voiceDate(text),matches=findVoiceShift(date);
           if(matches.length===0) return {answer:'Non trovo turni registrati per '+dateLabel(date)+'.'};
           if(matches.length>1) return {answer:'Per '+dateLabel(date)+' ci sono '+matches.length+' turni. Per sicurezza seleziona il turno dal calendario.'};
           return {action:{kind:'delete',shift:matches[0]},question:'Vuoi eliminare il turno del '+dateLabel(date)+' ('+matches[0].hours+' ore, '+matches[0].type+')?'};
