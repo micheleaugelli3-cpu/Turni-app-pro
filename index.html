@@ -80,6 +80,15 @@
 @keyframes ta-speaking-nod{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(1px) rotate(1deg)}}
 @keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 @keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
+
+/* Tino resta dentro i margini della schermata app anche su desktop. */
+#turni-assistant{
+  right:calc((100vw - min(100vw, 448px))/2 + 12px)!important;
+  left:auto!important;
+  max-width:min(270px, calc(min(100vw, 448px) - 24px));
+}
+#ta-show{right:calc((100vw - min(100vw, 448px))/2 + 12px)!important}
+#turni-assistant.ta-roaming{animation:none!important;transform:none!important}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
@@ -1251,8 +1260,8 @@
             const animal=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'].includes(n);
             const robot=n==='Tino',alien=n==='Alieno',dino=n==='Dinosauro',penguin=n==='Pinguino',panda=n==='Panda',lion=n==='Leone',owl=n==='Gufo';
             const fur=mat(({Cagnolino:'#bd8758',Gattino:'#aeb9c8',Volpe:'#ed873d',Leone:'#e8b83f',Panda:'#f4f4ef',Dinosauro:'#69bd68',Ranocchio:'#78c84c',Pinguino:'#dcecf4',Orsetto:'#a9774e',Gufo:'#a87945'}[n])||'#e9c2a0');
-            const bodyMat=robot?mat('#e5eff8',.3,.23):animal?fur:mat(n==='Astronauta'?'#e7edf5':n==='Capocantiere'?'#f5a623':n==='Pompiere'?'#d94b42':n==='Supereroe'?'#3278dc':accentColor,.12,.3);
-            const dark=mat(robot?'#1b2c43':panda||penguin||owl?'#263449':'#39475a',.18,.25),accent=mat(accentColor,.2,.26);
+            const bodyMat=robot?mat('#e7eaff',.28,.24):animal?fur:mat(n==='Astronauta'?'#e7edf5':n==='Capocantiere'?'#f5a623':n==='Pompiere'?'#d94b42':n==='Supereroe'?'#3278dc':accentColor,.12,.3);
+            const dark=mat(robot?'#20264a':panda||penguin||owl?'#263449':'#39475a',.18,.25),accent=mat(robot?'#4f46e5':accentColor,.2,.26);
             const glow=mat('#80edff',.2,.18),white=mat('#fff',0,.14),black=mat('#142238',.1,.16),skin=animal?fur:mat('#f2c7a5');
             const rootScale=n==='Dinosauro'?1.02:1;
             const legs=[],arms=[];
@@ -1267,7 +1276,15 @@
             if(penguin)sphere(torso,white,[0,-.02,.36],[.39,.48,.075]);
             else if(panda)sphere(torso,white,[0,-.02,.36],[.36,.42,.07]);
             else sphere(torso,accent,[0,.02,.365],[.28,.22,.055]);
-            if(robot){sphere(torso,dark,[0,.02,.414],[.2,.16,.025]);sphere(torso,glow,[0,.04,.443],[.09,.09,.02]);}
+            if(robot){
+              // Pannello petto coordinato con l'identità indaco di TurniApp Pro.
+              sphere(torso,accent,[0,-.02,.405],[.34,.27,.075]);
+              sphere(torso,white,[0,-.02,.475],[.19,.17,.025]);
+              const dial=new T.Mesh(new T.TorusGeometry(.105,.014,8,32),dark);dial.position.set(0,-.02,.505);torso.add(dial);
+              tube(torso,[[0,-.02,.51],[0,.055,.514]],.012,dark);
+              tube(torso,[[0,-.02,.51],[.065,-.02,.514]],.012,dark);
+              sphere(torso,glow,[0,-.02,.518],[.025,.025,.012]);
+            }
             else if(n==='Capocantiere'||n==='Pompiere'||n==='Astronauta'||n==='Mago'||n==='Esploratore'||n==='Supereroe')sphere(torso,accent,[0,-.2,.37],[.12,.15,.035]);
             const head=new T.Group();head.position.set(0,2.35,0);root.add(head);
             sphere(head,animal?fur:robot?bodyMat:skin,[0,0,0],dino?[.66,.53,.52]:robot?[.66,.58,.52]:[.62,.61,.53]);
@@ -1279,7 +1296,11 @@
             if(ears){for(const side of [-1,1]){const e=sphere(head,fur,[side*.43,.39,.02],[.2,.28,.16]);e.rotation.z=-side*.35;if(n==='Volpe')cone(head,accent,.19,.42,[side*.43,.55,.02],side*.2);}}
             if(dino){for(let i=0;i<4;i++)cone(head,accent,.13,.28,[-.36+i*.24,.49,-.02]);}
             if(alien){for(const side of [-1,1]){const e=sphere(head,accent,[side*.62,.12,0],[.25,.13,.16]);e.rotation.z=side*.3;}}
-            if(robot){sphere(head,dark,[0,-.02,.43],[.52,.34,.12]);}
+            if(robot){
+              sphere(head,dark,[0,-.02,.43],[.52,.34,.12]);
+              // Piccoli dettagli luminosi: Tino richiama i colori e il linguaggio dell'app.
+              sphere(head,accent,[0,-.34,.45],[.18,.035,.025]);
+            }
             const eyes=[],pupils=[];
             for(const side of [-1,1]){
               const eyeGroup=new T.Group();eyeGroup.position.set(side*.2,.04,robot?.55:.49);head.add(eyeGroup);eyes.push(eyeGroup);
