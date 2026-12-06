@@ -39,7 +39,7 @@ jobs:
           mkdir -p site/tino-local-demo
           rsync -a --exclude='.git' --exclude='tino-local-demo' demo-source/ site/tino-local-demo/
           cp demo-source/tino-local-demo/index.html site/tino-local-demo/index.html
-          cp demo-source/avatar-lab.html site/tino-local-demo/avatar-lab.html
+          cp demo-source/tino-local-demo/avatar-lab.html site/tino-local-demo/avatar-lab.html
           mkdir -p site/tino-local-demo/avatar-lab
           rsync -a --exclude='.git' demo-source/tino-local-demo/avatar-lab/ site/tino-local-demo/avatar-lab/
 
