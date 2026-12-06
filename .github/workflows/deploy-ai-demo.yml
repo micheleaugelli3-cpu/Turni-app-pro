@@ -1,0 +1,31 @@
+name: Pubblica demo TurniApp Pro 6.4 AI
+on:
+  push:
+    branches:
+      - demo/turniapp-6.4-ai-internal
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-demo
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il ramo demo
+        uses: actions/checkout@v4
+      - name: Prepara GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Crea il pacchetto del sito
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Pubblica la demo
+        id: deployment
+        uses: actions/deploy-pages@v4
