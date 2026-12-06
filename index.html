@@ -1428,13 +1428,45 @@
         return shifts.filter(s=>s.date===date);
       }
       function parseVoiceCommand(q){
-        const text=q.toLowerCase().trim();
-        if(/\b(quante|quanto).{0,35}(ore|turni).{0,35}(settimana|questa settimana)\b|\bore.{0,25}questa settimana\b/.test(text)){
-          const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);start.setHours(0,0,0,0);
-          const end=new Date(start);end.setDate(start.getDate()+7);
-          const total=shifts.filter(s=>{const d=new Date(s.date+'T00:00:00');return d>=start&&d<end;}).reduce((a,s)=>a+Number(s.hours||0),0);
-          return {answer:'Questa settimana hai registrato '+total+' ore e '+shifts.filter(s=>{const d=new Date(s.date+'T00:00:00');return d>=start&&d<end;}).length+' turni.'};
+        const text=String(q||'').toLowerCase().trim();
+        const now=new Date();
+        const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+        const monthIndex=monthNames.findIndex(m=>new RegExp('\\b'+m+'\\b').test(text));
+        let periodStart=null,periodEnd=null,periodLabel='';
+        const yearMatch=text.match(/\b(20\d{2})\b/);
+        const requestedYear=yearMatch?Number(yearMatch[1]):now.getFullYear();
+        if(/\b(questo mese|questo mese|nel mese corrente|mese corrente)\b/.test(text)||(/\b(mese|mensile)\b/.test(text)&&monthIndex<0&&!/\banno\b/.test(text))){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),1);
+          periodEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+          periodLabel=monthNames[now.getMonth()]+' '+now.getFullYear();
+        } else if(monthIndex>=0){
+          periodStart=new Date(requestedYear,monthIndex,1);
+          periodEnd=new Date(requestedYear,monthIndex+1,1);
+          periodLabel=monthNames[monthIndex]+' '+requestedYear;
+        } else if(/\b(quest'anno|questo anno|anno corrente|annuali|nell'anno)\b/.test(text)||/\bore\b.*\banno\b/.test(text)){
+          periodStart=new Date(requestedYear,0,1);
+          periodEnd=new Date(requestedYear+1,0,1);
+          periodLabel=String(requestedYear);
+        } else if(/\b(questa settimana|settimana corrente|questa settimana)\b/.test(text)){
+          const day=(now.getDay()+6)%7;
+          periodStart=new Date(now);periodStart.setDate(now.getDate()-day);periodStart.setHours(0,0,0,0);
+          periodEnd=new Date(periodStart);periodEnd.setDate(periodStart.getDate()+7);
+          periodLabel='questa settimana';
+        } else if(/\b(settimana scorsa|la settimana scorsa|settimana passata)\b/.test(text)){
+          const day=(now.getDay()+6)%7;
+          periodStart=new Date(now);periodStart.setDate(now.getDate()-day-7);periodStart.setHours(0,0,0,0);
+          periodEnd=new Date(periodStart);periodEnd.setDate(periodStart.getDate()+7);
+          periodLabel='la settimana scorsa';
+        } else if(/\b(oggi|nella giornata di oggi)\b/.test(text)){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          periodEnd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+          periodLabel='oggi';
+        } else if(/\b(ieri|nella giornata di ieri)\b/.test(text)){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+          periodEnd=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          periodLabel='ieri';
         }
+
         if(/\b(cancella|elimina|rimuovi)\b/.test(text)){
           const date=voiceDate(text),matches=findVoiceShift(date);
           if(matches.length===0) return {answer:'Non trovo turni registrati per '+dateLabel(date)+'.'};
@@ -1448,6 +1480,43 @@
           if(matches.length>1) return {answer:'Ci sono più turni in quella data. Per sicurezza scegli quello dal calendario.'};
           if(to===source) return {answer:'Dimmi anche a quale giorno vuoi spostarlo, per esempio a venerdì.'};
           return {action:{kind:'move',shift:matches[0],to},question:'Vuoi spostare il turno del '+dateLabel(source)+' al '+dateLabel(to)+'?'};
+        }
+
+        const asksHours=/\b(quante|quanta|quanto|totale|totali|riepilogo|bilancio)\b/.test(text)&&/\b(ore|ora|lavorat|turni|notturn|giorno|pioggia)\b/.test(text);
+        const asksShifts=/\b(quanti|quante|numero|conteggio)\b/.test(text)&&/\b(turni|giorni|notti)\b/.test(text);
+        const asksSite=/\b(cantiere|cantieri|luogo)\b/.test(text);
+        const asksStats=asksHours||asksShifts||asksSite;
+        if(asksStats){
+          let selected=shifts.filter(s=>{
+            const d=new Date(String(s.date||'')+'T00:00:00');
+            return !Number.isNaN(d.getTime())&&(!periodStart||(d>=periodStart&&d<periodEnd));
+          });
+          let siteMatch=text.match(/\b(?:cantiere|nel cantiere|del cantiere|sul cantiere)\s+(.+?)(?:\s+(?:questo mese|quest'anno|questa settimana|settimana scorsa|nel mese|a gennaio|a febbraio|a marzo|ad aprile|a maggio|a giugno|a luglio|ad agosto|a settembre|a ottobre|a novembre|a dicembre))?$/i);
+          let siteName=siteMatch?siteMatch[1].replace(/[?.!,]+$/,'').trim():'';
+          if(siteName&&siteName!=='tutti'){
+            const needle=siteName.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+            selected=selected.filter(s=>String(s.cantiere||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle.toLowerCase()));
+            if(!selected.length) return {answer:'Non trovo turni per il cantiere '+siteName+(periodLabel?' in '+periodLabel:'')+'.'};
+          }
+          let typeFilter=null;
+          if(/\b(notturn|notte|notti)\b/.test(text)) typeFilter='Notte';
+          else if(/\b(pioggia)\b/.test(text)) typeFilter='Pioggia';
+          else if(/\b(diurn|giorno|giorni)\b/.test(text)) typeFilter='Giorno';
+          if(typeFilter) selected=selected.filter(s=>String(s.type||'').toLowerCase()===typeFilter.toLowerCase());
+          const total=selected.reduce((sum,s)=>sum+Number(s.hours||0),0);
+          const count=selected.length;
+          const scope=periodLabel?' '+periodLabel:'';
+          const siteText=siteName?' al cantiere '+siteName:'';
+          const typeText=typeFilter==='Notte'?' notturni':typeFilter==='Pioggia'?' di pioggia':typeFilter==='Giorno'?' diurni':'';
+          if(asksSite&&!asksHours&&!asksShifts){
+            const sites=[...new Set(shifts.map(s=>String(s.cantiere||'').trim()).filter(Boolean))];
+            if(!sites.length) return {answer:'Non risultano cantieri associati ai turni registrati.'};
+            const summary=sites.map(name=>{const rows=shifts.filter(s=>String(s.cantiere||'').trim().toLowerCase()===name.toLowerCase());return name+': '+rows.reduce((a,s)=>a+Number(s.hours||0),0)+' ore ('+rows.length+' turni)';});
+            return {answer:'Ecco il riepilogo dei cantieri: '+summary.join('; ')+'.'};
+          }
+          if(asksShifts&&!asksHours) return {answer:'Hai registrato '+count+' turni'+typeText+scope+siteText+'.'};
+          if(count===0) return {answer:'Non risultano turni registrati'+typeText+scope+siteText+'.'};
+          return {answer:'Hai lavorato '+total.toLocaleString('it-IT',{maximumFractionDigits:2})+' ore in '+count+' turni'+typeText+scope+siteText+'.'};
         }
         return null;
       }
