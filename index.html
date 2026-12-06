@@ -1543,7 +1543,7 @@
       }
       async function tinoAskAI(heard){
         const endpoint=String(window.TINO_AI_ENDPOINT||'').trim();
-        if(!endpoint) return 'La mia intelligenza IA è pronta, ma manca ancora il collegamento al server sicuro. Dobbiamo pubblicare il mio server e inserire il suo indirizzo.';
+        if(!endpoint) return '';
         try{
           const recent=shifts.slice(-120).map(s=>({date:s.date,hours:s.hours,type:s.type,cantiere:s.cantiere||''}));
           const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:heard,shifts:recent})});
