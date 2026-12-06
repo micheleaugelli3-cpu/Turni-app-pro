@@ -1432,6 +1432,20 @@
         } else if(action.kind==='goal'){
           const field=document.getElementById('monthlyGoal');if(field)field.value=action.amount;
           saveGoal();tinoSpeak('Obiettivo mensile aggiornato a '+money(action.amount)+'.');
+        } else if(action.kind==='rate'){
+          const ids={day:'hourlyRate',night:'nightHourlyRate',rain:'rainHourlyRate'};
+          const field=document.getElementById(ids[action.field]);
+          if(field){field.value=action.amount;updateSettings();tinoSpeak('Tariffa aggiornata a '+money(action.amount)+' all’ora.');}
+          else tinoSpeak('Non riesco a trovare il campo della tariffa.');
+        } else if(action.kind==='plannedDelete'){
+          plannedShifts=plannedShifts.filter(p=>p.id!==action.item.id);
+          localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));renderPlanned();tinoSpeak('Turno pianificato eliminato.');
+        } else if(action.kind==='payslipDelete'){
+          savedPayslips=savedPayslips.filter(p=>p.id!==action.item.id);
+          localStorage.setItem('savedPayslips',JSON.stringify(savedPayslips));renderPayslips();renderPayComparison();tinoSpeak('Busta paga eliminata.');
+        } else if(action.kind==='documentDelete'){
+          savedDocuments=savedDocuments.filter(d=>d.id!==action.item.id);
+          localStorage.setItem('savedDocuments',JSON.stringify(savedDocuments));renderDocuments();tinoSpeak('Documento eliminato.');
         }
       }
       function findVoiceShift(date){
@@ -1557,6 +1571,89 @@
           if(to===source) return {answer:'Dimmi anche a quale giorno vuoi spostarlo, per esempio a venerdì.'};
           return {action:{kind:'move',shift:matches[0],to},question:'Vuoi spostare il turno del '+dateLabel(source)+' al '+dateLabel(to)+'?'};
         }
+
+        // Comandi estesi: Tino può consultare e pilotare le funzioni già presenti nell'app.
+        if(/\\b(impostazioni|tariffe|quanto prendo|tariffa attuale)\\b/.test(text) && /\\b(quanto|mostra|dimmi|impostazioni|tariffe)\\b/.test(text)){
+          return {answer:'Tariffe attuali: giorno '+money(hourlyRate)+' l’ora, notte '+money(nightHourlyRate)+' l’ora, pioggia '+money(rainHourlyRate)+' l’ora. Obiettivo mensile: '+money(monthlyGoal)+'.'};
+        }
+        if(/\\b(cambia|imposta|aggiorna|porta)\\b/.test(text) && /\\b(tariffa|paga oraria|compenso orario)\\b/.test(text)){
+          const m=text.match(/(\\d+(?:[.,]\\d{1,2})?)/); if(!m)return {answer:'Dimmi il nuovo importo orario in euro.'};
+          const amount=Number(m[1].replace(',','.')); if(!Number.isFinite(amount)||amount<0||amount>1000)return {answer:'Importo non valido. Usa una cifra tra 0 e 1.000 euro.'};
+          const field=/notte|notturn/.test(text)?'night':/pioggia/.test(text)?'rain':'day';
+          const label=field==='night'?'notte':field==='rain'?'pioggia':'giorno';
+          return {action:{kind:'rate',field,amount},question:'Vuoi impostare la tariffa '+label+' a '+money(amount)+' all’ora?'};
+        }
+        if(/\\b(ore|turni|riepilogo|elenco)\\b/.test(text) && /\\b(oggi|ieri|domani)\\b/.test(text)){
+          const date=voiceDate(text),rows=shifts.filter(x=>x.date===date);
+          return {answer:rows.length?'Per '+dateLabel(date)+': '+rows.map(x=>x.type+', '+fmt(x.hours)+' ore'+(x.cantiere?', cantiere '+x.cantiere:'')+(x.notes?', note '+x.notes:'')).join('; ')+'. Totale '+fmt(totalHours(rows))+' ore.':'Non risultano turni per '+dateLabel(date)+'.'};
+        }
+        if(/\\b(elenco|lista|mostra|quali sono)\\b/.test(text) && /\\b(turni|giorni lavorati)\\b/.test(text)){
+          return {answer:monthRows.length?'Turni di '+monthName(monthKey)+': '+monthRows.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>dateLabel(x.date)+' '+x.type+' '+fmt(x.hours)+' ore'+(x.cantiere?' · '+x.cantiere:'')).join('; ')+'.':'Non ci sono turni registrati in '+monthName(monthKey)+'.'};
+        }
+        if(/\\b(anno|annuale|statistiche anno)\\b/.test(text) && /\\b(apri|mostra|riepilogo|statistiche)\\b/.test(text)){
+          switchTab('stats'); const sel=document.getElementById('statsYear'); if(sel){const m=text.match(/20\\d{2}/);if(m&&[...sel.options].some(o=>o.value===m[0]))sel.value=m[0];renderStats();}
+          return {answer:'Ho aperto le statistiche annuali. Puoi cambiare l’anno dal selettore.'};
+        }
+        if(/\\b(apri|carica|leggi|analizza|scansiona)\\b/.test(text) && /\\b(busta paga|cedolino|pdf|foto|immagine)\\b/.test(text)){
+          switchTab('stats'); const el=document.getElementById('payslipInput'); if(el)el.click();
+          return {answer:'Ho aperto la selezione del cedolino. Scegli un PDF o una foto: Tino leggerà i dati e potrai controllarli prima di salvarli.'};
+        }
+        if(/\\b(apri|aggiungi|carica|salva)\\b/.test(text) && /\\b(documento|documenti|allegato)\\b/.test(text)){
+          switchTab('settings'); const el=document.getElementById('docInput'); if(el)el.click();
+          return {answer:'Scegli il documento dalla finestra che si è aperta. Dopo la selezione premi Salva documento nella sezione Impostazioni.'};
+        }
+        if(/\\b(backup|esporta tutto|salva tutti i dati|copia di sicurezza)\\b/.test(text)){
+          exportJSON(); return {answer:'Ho avviato il download del backup completo: turni, tariffe, pianificazioni, documenti, buste paga e obiettivo.'};
+        }
+        if(/\\b(ripristina|importa backup|carica backup)\\b/.test(text)){
+          switchTab('settings'); const el=document.getElementById('importFile'); if(el)el.click();
+          return {answer:'Seleziona il file JSON del backup. Il ripristino sostituirà i dati presenti: procedi solo se è il backup corretto.'};
+        }
+        if(/\\b(report|resoconto)\\b/.test(text) && /\\b(confronto|busta|cedolino|ore)\\b/.test(text)){
+          switchTab('stats'); printComparisonReport(); return {answer:'Ho aperto il report di confronto tra turni e busta paga.'};
+        }
+        if(/\\b(storico|elenco|lista|quante)\\b/.test(text) && /\\b(buste paga|cedolini)\\b/.test(text)){
+          return {answer:savedPayslips.length?'Buste paga salvate: '+savedPayslips.slice().sort((a,b)=>b.month.localeCompare(a.month)).map(p=>p.month+': netto '+(p.net==null?'non letto':money(p.net))+(p.gross==null?'':', lordo '+money(p.gross))).join('; ')+'.':'Non hai ancora salvato buste paga.'};
+        }
+        if(/\\b(maggiorazioni|premi|bonus|indennità)\\b/.test(text)){
+          const p=savedPayslips.find(x=>x.month===monthKey);
+          return {answer:p?'Nel cedolino di '+monthName(monthKey)+' le maggiorazioni registrate sono '+(p.premiums==null?'non disponibili':money(p.premiums))+'. Dettaglio: '+(p.notes||'nessuna nota salvata')+'.':'Non trovo un cedolino salvato per '+monthName(monthKey)+'.'};
+        }
+        if(/\\b(confronto|confronta|report)\\b/.test(text) && /\\b(stampa|pdf|genera|crea|apri)\\b/.test(text)){
+          switchTab('stats'); printComparisonReport(); return {answer:'Apro il report PDF del confronto.'};
+        }
+        if(/\\b(elimina|cancella|rimuovi)\\b/.test(text) && /\\b(pianificat[oi]|programma)\\b/.test(text)){
+          const date=voiceDate(text),matches=plannedShifts.filter(p=>p.date===date);
+          if(matches.length!==1)return {answer:matches.length?'Ci sono più turni pianificati per quella data. Apri Impostazioni e scegli quello da eliminare.':'Non trovo un turno pianificato per quella data.'};
+          return {action:{kind:'plannedDelete',item:matches[0]},question:'Vuoi eliminare il turno pianificato del '+dateLabel(date)+' ('+matches[0].type+')?'};
+        }
+        if(/\\b(elimina|cancella|rimuovi)\\b/.test(text) && /\\b(busta paga|cedolino)\\b/.test(text)){
+          const p=savedPayslips.find(x=>x.month===monthKey);
+          return p?{action:{kind:'payslipDelete',item:p},question:'Vuoi eliminare la busta paga salvata di '+monthName(monthKey)+'?'}:{answer:'Non trovo una busta paga salvata per '+monthName(monthKey)+'.'};
+        }
+        if(/\\b(elimina|cancella|rimuovi)\\b/.test(text) && /\\b(documento)\\b/.test(text)){
+          const matches=savedDocuments.filter(d=>text.includes(String(d.name||'').toLowerCase()));
+          if(matches.length!==1)return {answer:matches.length?'Trovo più documenti corrispondenti. Apri Impostazioni e scegli quello corretto.':'Per eliminare un documento dimmi il nome esatto, oppure fallo dalla sezione Impostazioni.'};
+          return {action:{kind:'documentDelete',item:matches[0]},question:'Vuoi eliminare il documento '+matches[0].name+'?'};
+        }
+        if(/\\b(apri|mostra|vai|portami)\\b/.test(text) && /\\b(pianificati|documenti|promemoria)\\b/.test(text)){
+          switchTab('settings'); return {answer:'Ti apro Impostazioni, dove trovi turni pianificati, documenti e promemoria.'};
+        }
+        if(/\\b(apri|mostra|vai|portami)\\b/.test(text) && /\\b(confronto|busta paga|cedolino)\\b/.test(text)){
+          switchTab('stats'); return {answer:'Ti apro la sezione statistiche, buste paga e confronto.'};
+        }
+        if(/\\b(promemoria|notifiche)\\b/.test(text)){
+          switchTab('settings');
+          if(/\\b(attiva|abilita|abilita|richiedi)\\b/.test(text)){requestNotifications();return {answer:'Ho richiesto al browser il permesso per le notifiche.'};}
+          if(/\\b(controlla|verifica|manda|invia)\\b/.test(text)){notifyUpcoming();return {answer:'Ho controllato i turni pianificati per domani.'};}
+          return {answer:'Nella sezione Impostazioni puoi abilitare le notifiche e verificare i promemoria per domani.'};
+        }
+        if(/\\b(imposta|seleziona|mostra)\\b/.test(text) && /\\b(mese selezionato|mese corrente|questo mese)\\b/.test(text)){
+          switchTab('home'); document.getElementById('filterMonthHome').value=monthKey; renderApp(); return {answer:'Ho selezionato '+monthName(monthKey)+' nella schermata principale.'};
+        }
+        if(/\\b(quante|quanto|riepilogo|totale)\\b/.test(text) && /\\b(ore|turni|guadagno|compenso)\\b/.test(text) && /\\b(mese|mensile)\\b/.test(text)){
+          return {answer:'Nel mese di '+monthName(monthKey)+': '+fmt(totalHours(monthRows))+' ore in '+monthRows.length+' turni. Compenso stimato lordo secondo le tariffe impostate: '+money(totalPay(monthRows))+'.'};
+        }
         return null;
       }
       async function tinoAskAI(heard){
@@ -1565,7 +1662,7 @@
           const result=await window.TinoLocalAIStart();
           const recent=shifts.slice(-40).map(s=>({date:s.date,hours:Number(s.hours||0),type:s.type,cantiere:s.cantiere||''}));
           const today=localISODate();
-          const system='Sei Tino, assistente di TurniApp Pro. Rispondi in italiano con tono naturale, amichevole e pratico. Per le risposte normali sii breve (massimo 3 frasi), preciso e non ripetitivo. Devi restituire SOLO un oggetto JSON valido, senza markdown, con uno di questi formati: {"type":"answer","text":"risposta"}; {"type":"add","date":"YYYY-MM-DD","hours":8,"shiftType":"Giorno|Notte|Pioggia","cantiere":"nome"}; {"type":"delete","date":"YYYY-MM-DD"}; {"type":"move","fromDate":"YYYY-MM-DD","toDate":"YYYY-MM-DD"}. Oggi è '+today+'. Dati turni recenti: '+JSON.stringify(recent)+'. Per operazioni ambigue usa answer e chiedi chiarimenti. Non inventare dati. Per aggiungere un turno usa solo i dati detti dall’utente; se mancano ore usa 8, se manca tipo usa Giorno. Non dichiarare mai che hai salvato: l’app chiederà conferma.';
+          const system='Sei Tino, assistente di TurniApp Pro. Rispondi in italiano con tono naturale, amichevole e pratico. Per le risposte normali sii breve (massimo 3 frasi), preciso e non ripetitivo. Devi restituire SOLO un oggetto JSON valido, senza markdown, con uno di questi formati: {"type":"answer","text":"risposta"}; {"type":"add","date":"YYYY-MM-DD","hours":8,"shiftType":"Giorno|Notte|Pioggia","cantiere":"nome"}; {"type":"delete","date":"YYYY-MM-DD"}; {"type":"move","fromDate":"YYYY-MM-DD","toDate":"YYYY-MM-DD"}. Oggi è '+today+'. Dati turni recenti: '+JSON.stringify(recent)+'. Puoi anche aiutare a consultare statistiche mensili e annuali, turni per data e cantiere, buste paga, maggiorazioni, confronti, obiettivi e tariffe. Le funzioni operative complete vengono eseguite dai comandi integrati dell'app, non fingere di averle eseguite. Per operazioni ambigue usa answer e chiedi chiarimenti. Non inventare dati. Per aggiungere un turno usa solo i dati detti dall’utente; se mancano ore usa 8, se manca tipo usa Giorno. Non dichiarare mai che hai salvato: l’app chiederà conferma.';
           const raw=await result(system,heard);
           if(!raw||typeof raw!=='string') return 'Non sono riuscito a interpretare la richiesta. Puoi ripeterla?';
           const start=raw.indexOf('{'),end=raw.lastIndexOf('}');
