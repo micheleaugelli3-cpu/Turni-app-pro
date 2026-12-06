@@ -80,6 +80,15 @@
 @keyframes ta-speaking-nod{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(1px) rotate(1deg)}}
 @keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 @keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
+
+/* Tino resta dentro i margini della schermata app anche su desktop. */
+#turni-assistant{
+  right:calc((100vw - min(100vw, 448px))/2 + 12px)!important;
+  left:auto!important;
+  max-width:min(270px, calc(min(100vw, 448px) - 24px));
+}
+#ta-show{right:calc((100vw - min(100vw, 448px))/2 + 12px)!important}
+#turni-assistant.ta-roaming{animation:none!important;transform:none!important}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
