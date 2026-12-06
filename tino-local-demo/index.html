@@ -1367,6 +1367,29 @@
         }
         if(!el.contains(avatar.renderer.domElement)){el.innerHTML='';el.appendChild(avatar.renderer.domElement);}
         avatar.build(selected);
+        // Inquadratura automatica sull'intero modello: evita che sul telefono resti visibile solo la testa.
+        const fitAvatar=()=>{
+          if(!el.isConnected||!avatar?.renderer||!avatar?.camera||!avatar?.root)return;
+          const width=Math.max(1,el.clientWidth||126),height=Math.max(1,el.clientHeight||166);
+          avatar.renderer.setSize(width,height,false);
+          avatar.camera.aspect=width/height;
+          const bounds=new T.Box3().setFromObject(avatar.root);
+          const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+          const fov=avatar.camera.fov*Math.PI/180;
+          const vertical=size.y/(2*Math.tan(fov/2));
+          const horizontal=size.x/(2*Math.tan(fov/2)*avatar.camera.aspect);
+          const distance=Math.max(vertical,horizontal,2.4)*1.32;
+          avatar.camera.position.set(center.x,center.y,center.z+distance);
+          avatar.camera.near=Math.max(.01,distance/100);
+          avatar.camera.far=distance+size.y*4+20;
+          avatar.camera.lookAt(center);
+          avatar.camera.updateProjectionMatrix();
+        };
+        fitAvatar();
+        if(window.ResizeObserver&&!avatar.resizeObserver){
+          avatar.resizeObserver=new ResizeObserver(()=>fitAvatar());
+          avatar.resizeObserver.observe(el);
+        }
       }
       // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
       function tinoSpeak(text){
