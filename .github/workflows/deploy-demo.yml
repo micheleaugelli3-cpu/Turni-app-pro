@@ -3,6 +3,7 @@ name: Deploy TurniApp 6.4 with isolated Tino demo
 on:
   push:
     branches:
+      - main
       - demo/turniapp-6.4-tino
   workflow_dispatch:
 
