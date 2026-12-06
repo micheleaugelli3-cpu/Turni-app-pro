@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>TurniApp Pro 6.4 · Demo assistente</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--pale:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:18px 14px 30px}.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}.avatar{width:62px;height:62px;border-radius:20px;background:linear-gradient(145deg,#818cf8,#4338ca);display:grid;place-items:center;color:white;font-size:34px;box-shadow:0 8px 20px #4338ca35}.tag{font-size:11px;color:#4338ca;background:#e0e7ff;padding:4px 9px;border-radius:20px;font-weight:700}.top h1{font-size:21px;margin:5px 0 0}.sub{color:var(--muted);font-size:13px;margin:2px 0}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #0f172a08;margin-bottom:13px}.status{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.status b{color:#059669}.chat{height:min(48vh,430px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 1px 12px}.msg{white-space:pre-wrap;max-width:90%;padding:11px 13px;border-radius:15px;line-height:1.45;font-size:14px}.bot{background:var(--pale);color:#312e81;align-self:flex-start;border-bottom-left-radius:4px}.user{background:var(--brand);color:white;align-self:flex-end;border-bottom-right-radius:4px}.composer{display:flex;gap:8px}.composer input{min-width:0;flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font:inherit;outline:none}.composer input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #4f46e51c}button{border:0;border-radius:12px;background:var(--brand);color:white;font-weight:700;padding:0 17px;font:inherit;cursor:pointer}button:active{transform:scale(.98)}.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick button{background:#f1f5f9;color:#334155;padding:8px 11px;font-size:12px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 2px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#f8fafc;border:1px solid var(--line);padding:10px;border-radius:12px}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}.warning{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;margin-top:10px}
+@media(max-width:380px){main{padding:12px 10px}.panel{padding:12px}.composer button{padding:0 13px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="avatar" aria-hidden="true">🤖</div><div><span class="tag">PROTOTIPO · OFFLINE</span><h1>Tino, assistente TurniApp</h1><p class="sub">Capisce alcuni comandi in italiano e lavora sui turni salvati sul dispositivo.</p></div></header>
+<section class="panel">
+ <div class="status"><span>Motore locale di comandi</span><b id="connection">● Pronto</b></div>
+ <div class="grid"><div class="stat"><strong id="count">—</strong><span>Turni salvati</span></div><div class="stat"><strong id="hours">—</strong><span>Ore totali</span></div><div class="stat"><strong id="monthHours">—</strong><span>Ore questo mese</span></div></div>
+ <div class="warning" id="storageNote">Questa demo legge e aggiorna la chiave “shifts” del sito. Per vedere gli stessi turni, apri la demo dallo stesso dominio della tua TurniApp Pro e non da un dominio diverso.</div>
+</section>
+<section class="panel">
+ <div class="chat" id="chat" aria-live="polite">
+  <div class="msg bot">Ciao! Sono Tino. Per iniziare puoi chiedermi: “Quante ore ho fatto questo mese?” oppure “Aggiungi turno il 12/12/2026 di 8 ore al cantiere Centro”.</div>
+ </div>
+ <form class="composer" id="form"><input id="query" autocomplete="off" placeholder="Scrivi una richiesta…" aria-label="Scrivi una richiesta"><button type="submit">Invia</button></form>
+ <div class="quick"><button type="button" data-q="Quante ore ho fatto questo mese?">Ore del mese</button><button type="button" data-q="Quanti turni ho fatto questo mese?">Riepilogo</button><button type="button" data-q="Mostrami i cantieri di questo mese">Cantieri</button></div>
+ <p class="hint">Per aggiungere un turno scrivi data e ore, ad esempio: “Aggiungi turno il 12/12/2026 di 8 ore, notte, cantiere Centro”. Se non specifichi il tipo, viene usato Giorno. I dati non vengono inviati a un server.</p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function readShifts(){try{const x=JSON.parse(localStorage.getItem('shifts')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function writeShifts(a){localStorage.setItem('shifts',JSON.stringify(a))}
+function n(v){return Number(v)||0}
+function fmt(v){return n(v).toLocaleString('it-IT',{maximumFractionDigits:2})}
+function say(t,who){const el=document.createElement('div');el.className='msg '+(who==='user'?'user':'bot');el.textContent=t;$('chat').appendChild(el);$('chat').scrollTop=$('chat').scrollHeight}
+function updateStats(){const a=readShifts(),m=monthNow(),mh=a.filter(x=>String(x.date||'').startsWith(m)).reduce((s,x)=>s+n(x.hours),0);$('count').textContent=a.length;$('hours').textContent=fmt(a.reduce((s,x)=>s+n(x.hours),0));$('monthHours').textContent=fmt(mh)}
+function parseDate(t){
+ let m=t.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ m=t.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);
+ if(m){let y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):String(new Date().getFullYear());return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+ if(/\bdomani\b/i.test(t)){const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ if(/\boggi\b/i.test(t))return todayISO();
+ return null;
+}
+function monthTarget(t){const now=new Date(),m=t.match(/\b(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/i);if(!m)return monthNow();const names=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];let y=(t.match(/\b20\d{2}\b/)||[])[0]||String(now.getFullYear());return y+'-'+String(names.indexOf(m[1].toLowerCase())+1).padStart(2,'0')}
+function answer(raw){
+ const t=raw.toLowerCase(),all=readShifts(),month=monthTarget(t),monthItems=all.filter(x=>String(x.date||'').startsWith(month));
+ if(/\b(aggiungi|registra|inserisci|salva)\b/.test(t)&&/\b(turno|ore|lavoro)\b/.test(t)){
+  const date=parseDate(t),hm=t.match(/\b(\d{1,2}(?:[,.]\d{1,2})?)\s*(?:ore|ora|h)\b/i)||t.match(/\b(?:di|per)\s+(\d{1,2}(?:[,.]\d{1,2})?)\b/i);
+  const hours=hm?Number(hm[1].replace(',','.')):NaN;
+  if(!date){say('Mi manca la data. Scrivila così: “Aggiungi turno il 12/12/2026 di 8 ore”.');return}
+  if(!Number.isFinite(hours)||hours<=0||hours>24){say('Mi manca un numero di ore valido (da 0,5 a 24). Per esempio: “8 ore”.');return}
+  const type=/\b(notturno|notte|notturna)\b/.test(t)?'Notte':/\b(pioggia|maltempo)\b/.test(t)?'Pioggia':'Giorno';
+  let site='';const sm=raw.match(/\b(?:cantiere|luogo)\s+(.+?)(?=\s+(?:di\s+)?\d{1,2}(?:[,.]\d+)?\s*(?:ore|ora|h)\b|$)/i);if(sm)site=sm[1].trim().replace(/[.,;]+$/,'');
+  const notes='';const shift={id:Date.now(),date,type,hours,cantiere:site,notes};
+  all.push(shift);try{writeShifts(all);updateStats();say('Fatto! Ho registrato '+hours+' ore il '+date.split('-').reverse().join('/')+', turno '+type+(site?' al cantiere '+site:'')+'. Il turno è stato salvato sul dispositivo.');}catch(e){say('Non sono riuscito a salvare il turno. Controlla lo spazio disponibile nel browser.')}
+  return;
+ }
+ if(/\b(cantiere|cantieri)\b/.test(t)){
+  const names=[...new Set(monthItems.map(x=>x.cantiere).filter(Boolean))];if(!names.length){say('Non trovo cantieri registrati per '+month+'.');return}
+  say('Cantieri di '+month+':\n'+names.map(c=>{const a=monthItems.filter(x=>x.cantiere===c);return '• '+c+': '+a.length+' turni, '+fmt(a.reduce((s,x)=>s+n(x.hours),0))+' ore'}).join('\n'));return;
+ }
+ if(/\b(notturn|notte)\b/.test(t)&&/\b(ore|quante|bilancio|turni|fatto)\b/.test(t)){
+  const a=monthItems.filter(x=>x.type==='Notte');say('Nel mese '+month+' risultano '+a.length+' turni notturni, per '+fmt(a.reduce((s,x)=>s+n(x.hours),0))+' ore.');return;
+ }
+ if(/\b(ore|quanto|quante|riepilogo|riassunto|turni|lavorato|fatto)\b/.test(t)){
+  const h=monthItems.reduce((s,x)=>s+n(x.hours),0);say('Nel mese '+month+' hai registrato '+fmt(h)+' ore in '+monthItems.length+' turni.'+(monthItems.length?'':' Non trovo turni salvati per questo mese.'));return;
+ }
+ say('Per ora so gestire queste richieste: ore e riepilogo del mese, bilancio notturno, elenco cantieri e registrazione di un turno con data e ore. Prova a formulare una di queste richieste.');
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('query').value.trim();if(!v)return;$('query').value='';say(v,'user');try{answer(v)}catch(err){say('Ho incontrato un problema nel leggere la richiesta. Riprova con una frase più semplice.')}});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.q;say(v,'user');answer(v)}));
+window.addEventListener('storage',e=>{if(e.key==='shifts')updateStats()});
+updateStats();
+if(location.protocol==='file:'){$('connection').textContent='● Modalità file';$('storageNote').textContent='Aperta come file locale: in questa modalità l’archivio può essere separato da quello della tua app online.'}
+})();
+</script>
+</body></html>
