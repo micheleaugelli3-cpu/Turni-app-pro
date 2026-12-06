@@ -1425,6 +1425,13 @@
           if(!s){tinoSpeak('Non trovo più quel turno. Non ho modificato nulla.');return;}
           s.date=action.to; syncMonth(action.to.slice(0,7)); saveAndRender();
           tinoSpeak('Fatto! Ho spostato il turno al '+dateLabel(action.to)+'.');
+        } else if(action.kind==='planAdd'){
+          plannedShifts.push({id:Date.now(),date:action.plan.date,type:action.plan.type,note:action.plan.note||''});
+          localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));renderPlanned();
+          tinoSpeak('Perfetto, ho pianificato il turno '+action.plan.type.toLowerCase()+' per '+dateLabel(action.plan.date)+'.');
+        } else if(action.kind==='goal'){
+          const field=document.getElementById('monthlyGoal');if(field)field.value=action.amount;
+          saveGoal();tinoSpeak('Obiettivo mensile aggiornato a '+money(action.amount)+'.');
         }
       }
       function findVoiceShift(date){
@@ -1478,6 +1485,20 @@
         if(/\b(differenza|confronta|confronto|coincidono|pagato|pagata)\b/.test(text) && /\b(ore|busta|cedolino|stipendio|netto)\b/.test(text)){
           const d=comparisonForMonth(monthKey);
           return {answer:'Confronto di '+monthName(monthKey)+': ore registrate '+fmt(d.workedHours)+', ore da busta paga '+(d.slipHours==null?'non disponibili':fmt(d.slipHours))+'. Differenza '+(d.hourDelta==null?'non calcolabile':fmt(d.hourDelta)+' ore')+'. Guadagno stimato '+money(d.estimated)+', netto in busta '+(d.slip&&d.slip.net!=null?money(d.slip.net):'non disponibile')+'.'};
+        }
+        if(/\b(pianifica|programma|aggiungi ai pianificati)\b/.test(text) && /\b(turno|giorno|notte)\b/.test(text)){
+          const hasDate=/\b(oggi|domani|dopodomani|ieri|lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica|\d{1,2}[\/.-]\d{1,2})\b/.test(text);
+          if(!hasDate)return {answer:'Certo! Dimmi anche per quale data, per esempio: pianifica un turno di notte per domani.'};
+          const date=voiceDate(text),type=/\b(notte|notturn)\b/.test(text)?'Notte':(/\b(pioggia)\b/.test(text)?'Pioggia':'Giorno');
+          const noteMatch=text.match(/\bcantiere\s+(.+)$/);
+          return {action:{kind:'planAdd',plan:{date,type,note:noteMatch?noteMatch[1].trim():''}},question:'Vuoi pianificare un turno '+type.toLowerCase()+' per '+dateLabel(date)+'? Di’ sì per confermare oppure no per annullare.'};
+        }
+        if(/\b(imposta|cambia|aggiorna)\b/.test(text) && /\b(obiettivo|traguardo)\b/.test(text)){
+          const amountMatch=text.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|€)?/);
+          if(!amountMatch)return {answer:'Dimmi l’importo, per esempio: imposta l’obiettivo mensile a 2.000 euro.'};
+          const amount=Number(amountMatch[1].replace(',','.'));
+          if(!Number.isFinite(amount)||amount<0||amount>1000000)return {answer:'L’importo non sembra valido. Riprova con una cifra in euro.'};
+          return {action:{kind:'goal',amount},question:'Vuoi impostare l’obiettivo mensile a '+money(amount)+'? Di’ sì per confermare oppure no per annullare.'};
         }
         if(/\b(pianificat|programm|previst|prossimi turni)\b/.test(text)){
           const list=plannedShifts.slice().sort((a,b)=>a.date.localeCompare(b.date));
