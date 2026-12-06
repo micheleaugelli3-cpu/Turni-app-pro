@@ -414,6 +414,7 @@
       <button class="ta-mini" type="button" onclick="TurniAssistant.toggle()" aria-label="Mostra o nascondi assistente">Nascondi</button>
       <div class="ta-bubble" id="ta-message">Ciao! Sono il tuo assistente. Ti aiuterò a tenere d'occhio i turni. 👋</div>
       <div class="ta-avatar" id="ta-avatar" aria-label="Personaggio assistente">🤖</div>
+      <div style="display:flex;gap:4px;align-items:center;margin-left:2px"><button type="button" onclick="TurniAssistant.previous()" aria-label="Mascotte precedente" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;width:28px;height:30px;font-size:18px">‹</button><button type="button" onclick="TurniAssistant.next()" aria-label="Mascotte successiva" style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;width:28px;height:30px;font-size:18px">›</button></div>
       <button type="button" class="ta-mini" style="right:0;top:auto;bottom:-29px;background:#4f46e5;color:white;border-color:#4f46e5" onclick="TinoVoice.listen()" aria-label="Parla con Tino">🎙️ Parla con Tino</button>
     </aside>
     <button id="ta-show" type="button" onclick="TurniAssistant.toggle()" style="display:none;position:fixed;right:12px;bottom:88px;z-index:60;background:#4f46e5;color:white;border-radius:999px;padding:10px 13px;box-shadow:0 4px 14px #0f172a30;font-size:12px">🤖 Assistente</button>
@@ -1221,175 +1222,10 @@
         el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
       }
       // Tutte le mascotte sono generate in 3D, con forme e dettagli specifici.
+      // Renderer stabile di emergenza: corpo intero e cambio mascotte sempre disponibili.
+      // Il renderer WebGL resta sospeso nella demo finché non viene verificato su Android.
       function renderCharacter(){
-        const el=document.getElementById('ta-avatar');if(!el)return;
-        const ch=characters[selected]||characters[0],name=ch[1];
-        el.setAttribute('role','img');el.setAttribute('aria-label',name+' in 3D');el.title=name+' - mascotte 3D';
-        el.style.background='transparent';
-        if(!window.THREE){
-          // Mantieni visibile il personaggio intero mentre si tenta il secondo CDN.
-          renderClassicCharacter();
-          if(!window.__tinoThreeRetry){
-            window.__tinoThreeRetry=true;
-            const retry=document.createElement('script');
-            retry.src='https://unpkg.com/three@0.160.0/build/three.min.js';
-            retry.onload=()=>{try{window.__tino3D=null;renderCharacter();}catch(err){console.warn('Tino 3D non disponibile:',err);renderClassicCharacter();}};
-            retry.onerror=()=>console.warn('Impossibile caricare Three.js dai CDN disponibili');
-            document.head.appendChild(retry);
-          }
-          return;
-        }
-        const T=window.THREE;
-        let avatar=window.__tino3D;
-        if(!avatar){
-          const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(180,230,false);
-          renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.maxWidth='100%';renderer.domElement.style.display='block';
-          renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-          renderer.domElement.setAttribute('aria-hidden','true');el.innerHTML='';el.appendChild(renderer.domElement);
-          const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,180/230,.1,40);
-          camera.position.set(0,1.48,7.2);camera.lookAt(0,1.35,0);
-          scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2));
-          const key=new T.DirectionalLight(0xfff3e5,3.2);key.position.set(-3,5,5);scene.add(key);
-          const fill=new T.DirectionalLight(0x9bdcff,1.35);fill.position.set(3,2,4);scene.add(fill);
-          const rim=new T.DirectionalLight(0x76caff,2.1);rim.position.set(3,2,-3);scene.add(rim);
-          const root=new T.Group();scene.add(root);
-          avatar=window.__tino3D={renderer,scene,camera,root,build:null};
-          let startTime=performance.now(),lastBlink=0,blinkUntil=0,parts={};
-          const mat=(color,metalness=0,roughness=.34)=>new T.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:.7,clearcoatRoughness:.2});
-          const sphere=(p,m,pos,scale,geo)=>{const o=new T.Mesh(geo||new T.SphereGeometry(1,32,24),m);o.position.set(...pos);o.scale.set(...scale);p.add(o);return o;};
-          const capsule=(p,m,r,len,pos)=>{const o=new T.Mesh(new T.CapsuleGeometry(r,len,6,16),m);o.position.set(...pos);p.add(o);return o;};
-          const cone=(p,m,r,h,pos,rot=0)=>{const o=new T.Mesh(new T.ConeGeometry(r,h,32),m);o.position.set(...pos);o.rotation.z=rot;p.add(o);return o;};
-          const tube=(p,pts,r,m)=>{const c=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));const o=new T.Mesh(new T.TubeGeometry(c,24,r,8,false),m);p.add(o);return o;};
-          function build(index){
-            while(root.children.length){const o=root.children.pop();o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();});}
-            const data=characters[index]||characters[0],n=data[1],accentColor=data[2];
-            const animal=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'].includes(n);
-            const robot=n==='Tino',alien=n==='Alieno',dino=n==='Dinosauro',penguin=n==='Pinguino',panda=n==='Panda',lion=n==='Leone',owl=n==='Gufo';
-            const fur=mat(({Cagnolino:'#bd8758',Gattino:'#aeb9c8',Volpe:'#ed873d',Leone:'#e8b83f',Panda:'#f4f4ef',Dinosauro:'#69bd68',Ranocchio:'#78c84c',Pinguino:'#dcecf4',Orsetto:'#a9774e',Gufo:'#a87945'}[n])||'#e9c2a0');
-            const bodyMat=robot?mat('#e5eff8',.3,.23):animal?fur:mat(n==='Astronauta'?'#e7edf5':n==='Capocantiere'?'#f5a623':n==='Pompiere'?'#d94b42':n==='Supereroe'?'#3278dc':accentColor,.12,.3);
-            const dark=mat(robot?'#1b2c43':panda||penguin||owl?'#263449':'#39475a',.18,.25),accent=mat(accentColor,.2,.26);
-            const glow=mat('#80edff',.2,.18),white=mat('#fff',0,.14),black=mat('#142238',.1,.16),skin=animal?fur:mat('#f2c7a5');
-            const rootScale=n==='Dinosauro'?1.02:1;
-            const legs=[],arms=[];
-            for(const side of [-1,1]){
-              const leg=new T.Group();leg.position.set(side*.25,.66,0);root.add(leg);legs.push(leg);
-              capsule(leg,bodyMat,.15,.48,[0,-.32,0]);sphere(leg,bodyMat,[0,-.66,.08],[.23,.14,.32]);
-              const arm=new T.Group();arm.position.set(side*.52,1.68,0);root.add(arm);arms.push(arm);
-              sphere(arm,accent,[side*.02,-.08,0],[.19,.2,.18]);capsule(arm,bodyMat,.14,.43,[side*.05,-.34,0]);sphere(arm,bodyMat,[side*.05,-.63,.04],[.16,.16,.16]);
-            }
-            const torso=new T.Group();torso.position.set(0,1.2,0);root.add(torso);
-            sphere(torso,bodyMat,[0,0,0],robot?[.62,.7,.42]:[.57,.66,.39]);
-            if(penguin)sphere(torso,white,[0,-.02,.36],[.39,.48,.075]);
-            else if(panda)sphere(torso,white,[0,-.02,.36],[.36,.42,.07]);
-            else sphere(torso,accent,[0,.02,.365],[.28,.22,.055]);
-            if(robot){sphere(torso,dark,[0,.02,.414],[.2,.16,.025]);sphere(torso,glow,[0,.04,.443],[.09,.09,.02]);}
-            else if(n==='Capocantiere'||n==='Pompiere'||n==='Astronauta'||n==='Mago'||n==='Esploratore'||n==='Supereroe')sphere(torso,accent,[0,-.2,.37],[.12,.15,.035]);
-            const head=new T.Group();head.position.set(0,2.35,0);root.add(head);
-            sphere(head,animal?fur:robot?bodyMat:skin,[0,0,0],dino?[.66,.53,.52]:robot?[.66,.58,.52]:[.62,.61,.53]);
-            if(lion){sphere(head,accent,[0,-.02,-.03],[.76,.72,.28]);}
-            if(panda){sphere(head,dark,[-.39,.18,.32],[.19,.22,.09]);sphere(head,dark,[.39,.18,.32],[.19,.22,.09]);}
-            if(penguin){sphere(head,white,[0,-.05,.43],[.42,.43,.13]);}
-            if(owl){sphere(head,dark,[-.22,.02,.43],[.22,.25,.1]);sphere(head,dark,[.22,.02,.43],[.22,.25,.1]);}
-            const ears=['Cagnolino','Gattino','Volpe','Leone','Orsetto','Panda','Ranocchio'].includes(n);
-            if(ears){for(const side of [-1,1]){const e=sphere(head,fur,[side*.43,.39,.02],[.2,.28,.16]);e.rotation.z=-side*.35;if(n==='Volpe')cone(head,accent,.19,.42,[side*.43,.55,.02],side*.2);}}
-            if(dino){for(let i=0;i<4;i++)cone(head,accent,.13,.28,[-.36+i*.24,.49,-.02]);}
-            if(alien){for(const side of [-1,1]){const e=sphere(head,accent,[side*.62,.12,0],[.25,.13,.16]);e.rotation.z=side*.3;}}
-            if(robot){sphere(head,dark,[0,-.02,.43],[.52,.34,.12]);}
-            const eyes=[],pupils=[];
-            for(const side of [-1,1]){
-              const eyeGroup=new T.Group();eyeGroup.position.set(side*.2,.04,robot?.55:.49);head.add(eyeGroup);eyes.push(eyeGroup);
-              sphere(eyeGroup,white,[0,0,0],robot?[.1,.12,.04]:[.095,.12,.04]);
-              const pupil=new T.Group();pupil.position.set(.01,-.005,.035);eyeGroup.add(pupil);pupils.push(pupil);
-              sphere(pupil,alien?glow:black,[0,0,0],[alien?.055:.045,.065,.025]);sphere(pupil,white,[-.015,.03,.025],[.018,.018,.01]);
-            }
-            if(alien){for(const side of [-1,1]){const eye=eyes[side===-1?0:1];eye.scale.set(1.35,1.65,1);}}
-            if(owl){for(const side of [-1,1])sphere(head,accent,[side*.22,.04,.51],[.27,.3,.04]);}
-            if(animal&&!penguin&&!owl&&!panda){sphere(head,white,[0,-.17,.48],[.2,.12,.06]);}
-            if(n==='Cagnolino'||n==='Orsetto'||n==='Volpe'||n==='Leone'){sphere(head,dark,[0,-.12,.55],[.07,.05,.035]);}
-            if(dino||n==='Ranocchio'){sphere(head,skin,[0,-.18,.49],[.23,.09,.06]);}
-            const mouth=sphere(head,dark,[0,-.25,.51],[.09,.035,.02]);
-            if(!robot){tube(head,[[-.1,-.23,.51],[-.05,-.27,.53],[0,-.28,.535],[.05,-.27,.53],[.1,-.23,.51]],.009,accent);}
-            if(n==='Capocantiere'){const hat=sphere(head,accent,[0,.48,0],[.58,.16,.48]);sphere(head,accent,[0,.38,.28],[.68,.055,.22]);}
-            if(n==='Pompiere'){sphere(head,accent,[0,.48,0],[.56,.19,.46]);}
-            if(n==='Astronauta'){sphere(head,white,[0,.03,.02],[.78,.72,.12]);sphere(head,glow,[0,.02,.54],[.52,.38,.045]);}
-            if(n==='Mago'){cone(head,accent,.48,.82,[0,.78,0]);}
-            if(n==='Supereroe'){const cape=new T.Mesh(new T.ConeGeometry(.55,.95,4),accent);cape.position.set(0,-.62,-.3);cape.rotation.x=Math.PI;root.add(cape);}
-            if(n==='Esploratore'){sphere(head,accent,[0,.43,0],[.62,.16,.48]);}
-            if(n==='Dinosauro'){for(let i=0;i<5;i++)cone(torso,accent,.12,.28,[-.38+i*.19,.48,-.02]);}
-            if(['Cagnolino','Gattino','Volpe','Leone','Orsetto','Dinosauro'].includes(n)){const tail=tube(root,[[.42,.75,-.08],[.72,.7,-.12],[.78,.9,-.08]],.09,fur);}
-            if(robot){capsule(head,accent,.035,.2,[0,.68,0]);sphere(head,glow,[0,.82,0],[.1,.1,.1]);}
-            if(n==='Ranocchio'){for(const side of [-1,1])sphere(head,fur,[side*.32,.48,.02],[.19,.19,.18]);}
-            const shadow=new T.Mesh(new T.CircleGeometry(.82,40),new T.MeshBasicMaterial({color:'#14263c',transparent:true,opacity:.13}));
-            shadow.rotation.x=-Math.PI/2;shadow.position.y=-.02;shadow.scale.set(1,.36,1);root.add(shadow);
-            parts={head,torso,arms,legs,eyes,pupils,mouth,root};
-            root.scale.setScalar(rootScale);
-          }
-          avatar.build=build;
-          function animate(now){
-            if(!document.body.contains(el)){renderer.dispose();return;}
-            const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
-            const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
-            if(parts.root){
-              // Movimento morbido e continuo: il modello resta identico, cambia solo la recitazione.
-              const breath=Math.sin(t*2.05),sway=Math.sin(t*.72);
-              parts.root.position.y=.045+breath*.045;
-              parts.root.rotation.y=sway*.085+(listening?-.035:0);
-              parts.torso.rotation.z=Math.sin(t*1.1)*.022;
-              const listenTilt=listening?-.12:0;
-              const speakNod=speaking?Math.sin(t*5.2)*.025:0;
-              parts.head.rotation.z=listenTilt+Math.sin(t*.82)*.027;
-              parts.head.rotation.x=speakNod+(listening?-.025:0);
-              parts.head.rotation.y=Math.sin(t*1.05)*.038+(speaking?Math.sin(t*2.7)*.018:0);
-              const gesture=speaking?(Math.sin(t*5.4)*.11):0;
-              parts.arms[0].rotation.z=.075+Math.sin(t*1.65)*.055+(listening?-.06:0);
-              parts.arms[1].rotation.z=-.075-Math.sin(t*1.65+1.2)*.055-gesture;
-              parts.arms[0].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4))*.12:0;
-              parts.arms[1].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4+1))*.12:0;
-              if(t-lastBlink>3.0+Math.abs(Math.sin(t*.31))*2.2){lastBlink=t;blinkUntil=t+.19;}
-              const blink=Math.max(0,1-Math.abs(t-(blinkUntil-.095))/.095);
-              const eyeOpen=listening?1.13:1;
-              parts.eyes.forEach(e=>{e.scale.y=eyeOpen*(1-.88*blink);});
-              // Sguardo con piccoli spostamenti, senza scatti.
-              const lookX=Math.sin(t*.53)*.018+Math.sin(t*1.37)*.006;
-              const lookY=Math.sin(t*.41)*.009+(listening?.008:0);
-              parts.pupils.forEach((p,i)=>{
-                p.position.x=.01+lookX+(i===0?-.002:.002);
-                p.position.y=-.005+lookY;
-              });
-              // Bocca animata solo durante la voce; a riposo mantiene la forma originale.
-              parts.mouth.scale.y=speaking?.035+.075*(.5+.5*Math.sin(t*15.5)):.035;
-              parts.mouth.scale.x=speaking? .09+.012*Math.sin(t*15.5):.09;
-            }
-            renderer.render(scene,camera);requestAnimationFrame(animate);
-          }
-          avatar.animate=animate;requestAnimationFrame(animate);
-        }
-        if(!el.contains(avatar.renderer.domElement)){el.innerHTML='';el.appendChild(avatar.renderer.domElement);}
-        avatar.build(selected);
-        // Inquadratura automatica sull'intero modello: evita che sul telefono resti visibile solo la testa.
-        const fitAvatar=()=>{
-          if(!el.isConnected||!avatar?.renderer||!avatar?.camera||!avatar?.root)return;
-          const width=Math.max(1,el.clientWidth||126),height=Math.max(1,el.clientHeight||166);
-          avatar.renderer.setSize(width,height,false);
-          avatar.camera.aspect=width/height;
-          const bounds=new T.Box3().setFromObject(avatar.root);
-          const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-          const fov=avatar.camera.fov*Math.PI/180;
-          const vertical=size.y/(2*Math.tan(fov/2));
-          const horizontal=size.x/(2*Math.tan(fov/2)*avatar.camera.aspect);
-          const distance=Math.max(vertical,horizontal,2.4)*1.32;
-          avatar.camera.position.set(center.x,center.y,center.z+distance);
-          avatar.camera.near=Math.max(.01,distance/100);
-          avatar.camera.far=distance+size.y*4+20;
-          avatar.camera.lookAt(center);
-          avatar.camera.updateProjectionMatrix();
-        };
-        fitAvatar();
-        if(window.ResizeObserver&&!avatar.resizeObserver){
-          avatar.resizeObserver=new ResizeObserver(()=>fitAvatar());
-          avatar.resizeObserver.observe(el);
-        }
+        renderClassicCharacter();
       }
       // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
       function tinoSpeak(text){
@@ -1768,9 +1604,11 @@
       function react(type){const root=document.getElementById('turni-assistant');if(!root)return;const a=messages[type]||['Sono qui se ti serve una mano!'];document.getElementById('ta-message').textContent=a[Math.floor(Math.random()*a.length)];root.classList.remove('ta-celebrate','ta-night','ta-rain','ta-warning');if(animations){const c=type==='goal'?'ta-celebrate':type==='night'?'ta-night':type==='rain'?'ta-rain':type==='warning'?'ta-warning':'';if(c){void root.offsetWidth;root.classList.add(c);}}}
       function toggle(){visible=!visible;localStorage.setItem('ta-visible',visible?'1':'0');apply();}
       function choose(v){selected=Math.max(0,Math.min(19,Number(v)||0));localStorage.setItem('ta-character',String(selected));apply();react('hello');}
+      function previous(){choose((selected+characters.length-1)%characters.length);}
+      function next(){choose((selected+1)%characters.length);}
       function toggleAnimations(){animations=!animations;localStorage.setItem('ta-animations',animations?'1':'0');apply();}
       function toggleMovement(){movement=!movement;localStorage.setItem('ta-movement',movement?'1':'0');apply();}
-      window.TurniAssistant={toggle,choose,toggleAnimations,toggleMovement,react,characters};
+      window.TurniAssistant={toggle,choose,previous,next,toggleAnimations,toggleMovement,react,characters};
       function init(){const sel=document.getElementById('ta-character');if(sel){sel.innerHTML=characters.map((c,i)=>'<option value="'+i+'">'+c[0]+' '+c[1]+'</option>').join('');sel.value=String(selected);}apply();}
       if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
     })();
