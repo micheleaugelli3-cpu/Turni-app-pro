@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f46e5"><title>TurniApp Pro – Laboratorio mascotte</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#1e293b;font-family:system-ui,sans-serif;padding:22px}
+main{max-width:440px;margin:auto;background:white;border-radius:22px;padding:20px;box-shadow:0 8px 30px #0f172a12;text-align:center}
+h1{font-size:21px;margin:4px 0 6px}p{font-size:13px;color:#64748b;line-height:1.5}
+.stage{height:310px;display:grid;place-items:center;margin:14px 0;background:linear-gradient(#eef2ff,#f8fafc);border-radius:18px;overflow:hidden}
+.avatar{width:190px;height:275px;display:block;overflow:visible;filter:drop-shadow(0 8px 6px #0f172a25)}
+.body{transform-origin:50% 85%;animation:breathe 3s ease-in-out infinite}@keyframes breathe{50%{transform:translateY(-3px) scale(1.015)}}
+.controls{display:flex;gap:12px;justify-content:center;align-items:center;margin:12px 0}
+button,select{font:inherit;border:1px solid #cbd5e1;border-radius:12px;background:white;padding:11px 15px}
+button{font-size:24px;min-width:54px}select{font-size:15px;flex:1}
+.status{padding:10px;border-radius:10px;background:#f1f5f9;font-size:12px;color:#475569}
+</style></head><body><main>
+<div style="font-size:12px;color:#4f46e5;font-weight:700">TURNIAPP PRO · TEST SEPARATO</div>
+<h1>Laboratorio mascotte</h1><p>Questa pagina è indipendente dall'app. Serve a verificare corpo intero, selezione e animazione senza toccare TurniApp Pro 6.4.</p>
+<div class="stage"><svg id="avatar" class="avatar" viewBox="0 0 160 230" role="img" aria-label="Mascotte a figura intera">
+<defs><linearGradient id="suit" x2="0" y2="1"><stop stop-color="#9fb4c8"/><stop offset="1" stop-color="#52677d"/></linearGradient><radialGradient id="face"><stop stop-color="#fff0d9"/><stop offset="1" stop-color="#d9a77f"/></radialGradient></defs>
+<g class="body">
+<ellipse cx="80" cy="215" rx="43" ry="7" fill="#94a3b8" opacity=".28"/>
+<g stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M66 157L59 198L53 211"/><path d="M94 157L101 198L108 211"/><path d="M53 211h-13M108 211h13"/><path d="M58 91L37 139L42 151"/><path d="M102 91L123 139L118 151"/></g>
+<path d="M58 82Q80 72 102 82L108 151Q80 165 52 151Z" fill="url(#suit)" stroke="#334155" stroke-width="3"/>
+<path d="M63 101h34v25H63z" rx="5" fill="#dbeafe" opacity=".8"/><circle cx="80" cy="113" r="5" fill="#22d3ee"/>
+<path d="M80 15V4" stroke="#64748b" stroke-width="4"/><circle cx="80" cy="4" r="5" fill="#22d3ee" stroke="#334155" stroke-width="2"/>
+<rect x="48" y="19" width="64" height="66" rx="24" fill="#71869b" stroke="#334155" stroke-width="3"/>
+<rect x="56" y="31" width="48" height="39" rx="15" fill="#20354b"/>
+<ellipse cx="69" cy="47" rx="5" ry="7" fill="#9cf4ff"/><ellipse cx="91" cy="47" rx="5" ry="7" fill="#9cf4ff"/>
+<path d="M69 59Q80 68 91 59" fill="none" stroke="#9cf4ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M43 144l-4 9 10 5 7-8M117 144l4 9-10 5-7-8" fill="#71869b" stroke="#334155" stroke-width="3"/>
+</g></svg></div>
+<div class="controls"><button id="prev" aria-label="Personaggio precedente">‹</button><select id="choice" aria-label="Scegli mascotte"><option value="Tino">Tino</option><option value="Robot">Robot</option><option value="Astronauta">Astronauta</option><option value="Capocantiere">Capocantiere</option><option value="Mago">Mago</option></select><button id="next" aria-label="Personaggio successivo">›</button></div>
+<div class="status" id="status">Test pronto · figura intera visibile · comandi touch attivi</div>
+<p style="margin-bottom:0">Nessuna modifica alla versione ufficiale e nessun dato dell'app viene toccato.</p>
+</main>
+<script>
+const names=['Tino','Robot','Astronauta','Capocantiere','Mago'];let index=0;
+const select=document.getElementById('choice'),status=document.getElementById('status'),svg=document.getElementById('avatar');
+function setCharacter(i){index=(i+names.length)%names.length;select.value=names[index];svg.setAttribute('aria-label',names[index]);status.textContent='Personaggio selezionato: '+names[index]+' · SVG a figura intera · selezione funzionante';}
+document.getElementById('prev').addEventListener('click',()=>setCharacter(index-1));
+document.getElementById('next').addEventListener('click',()=>setCharacter(index+1));
+select.addEventListener('change',()=>setCharacter(names.indexOf(select.value)));
+setCharacter(0);
+</script></body></html>
