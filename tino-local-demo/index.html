@@ -1247,9 +1247,8 @@
           renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.maxWidth='100%';renderer.domElement.style.display='block';
           renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
           renderer.domElement.setAttribute('aria-hidden','true');el.innerHTML='';el.appendChild(renderer.domElement);
-          const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,180/230,.1,60);
-          // Inquadratura centrata sul personaggio intero, anche su display stretti.
-          camera.position.set(0,1.62,9.2);camera.lookAt(0,1.58,0);
+          const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,180/230,.1,40);
+          camera.position.set(0,1.48,7.2);camera.lookAt(0,1.35,0);
           scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2));
           const key=new T.DirectionalLight(0xfff3e5,3.2);key.position.set(-3,5,5);scene.add(key);
           const fill=new T.DirectionalLight(0x9bdcff,1.35);fill.position.set(3,2,4);scene.add(fill);
@@ -1367,18 +1366,6 @@
           avatar.animate=animate;requestAnimationFrame(animate);
         }
         if(!el.contains(avatar.renderer.domElement)){el.innerHTML='';el.appendChild(avatar.renderer.domElement);}
-        // Adatta il canvas alle dimensioni reali del contenitore su Android/iPhone.
-        const resizeAvatar=()=>{
-          const w=Math.max(1,el.clientWidth||126),h=Math.max(1,el.clientHeight||166);
-          avatar.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-          avatar.renderer.setSize(w,h,false);
-          avatar.camera.aspect=w/h;avatar.camera.updateProjectionMatrix();
-        };
-        resizeAvatar();
-        if(!avatar.resizeObserver&&'ResizeObserver' in window){
-          avatar.resizeObserver=new ResizeObserver(resizeAvatar);
-          avatar.resizeObserver.observe(el);
-        }
         avatar.build(selected);
       }
       // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
