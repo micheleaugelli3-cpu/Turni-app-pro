@@ -1,4 +1,4 @@
-const CACHE_NAME = 'turniapp-pro-shell-v7';
+const CACHE_NAME = 'turniapp-pro-shell-v8';
 const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './',
@@ -26,6 +26,19 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // CDN e OCR restano aggiornati online.
+  // Per le pagine HTML prova sempre la rete: evita di mostrare una vecchia versione installata.
+  if (request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(request).then(cached => cached || fetch(request).then(response => {
       if (response.ok) {
