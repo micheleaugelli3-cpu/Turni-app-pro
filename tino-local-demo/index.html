@@ -1432,6 +1432,19 @@
       }
       function parseVoiceCommand(q){
         const text=q.toLowerCase().trim();
+        // Le domande sui totali mensili vanno calcolate dai dati reali, mai delegate al modello.
+        if(/\\b(quante|quanto|totale|riepilogo).{0,55}\\b(ore|turni)\\b|\\b(ore|turni).{0,45}\\b(mese|mensili)\\b/.test(text) && /\\b(questo mese|nel mese|mese corrente|questo mese|mese scorso|mese passato|mensili)\\b/.test(text)){
+          const now=new Date();
+          const target=new Date(now.getFullYear(),now.getMonth(),1);
+          if(/\\b(mese scorso|mese passato)\\b/.test(text)) target.setMonth(target.getMonth()-1);
+          const monthKey=target.getFullYear()+'-'+String(target.getMonth()+1).padStart(2,'0');
+          const monthShifts=shifts.filter(s=>String(s.date||'').startsWith(monthKey));
+          const total=monthShifts.reduce((a,s)=>a+Number(s.hours||0),0);
+          const label=target.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+          return {answer:monthShifts.length
+            ? 'Nel mese di '+label+' hai registrato '+total+' ore in '+monthShifts.length+' turni.'
+            : 'Nel mese di '+label+' non risultano turni registrati.'};
+        }
         if(/\b(quante|quanto).{0,35}(ore|turni).{0,35}(settimana|questa settimana)\b|\bore.{0,25}questa settimana\b/.test(text)){
           const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);start.setHours(0,0,0,0);
           const end=new Date(start);end.setDate(start.getDate()+7);
