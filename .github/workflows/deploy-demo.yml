@@ -1,10 +1,9 @@
-name: Deploy TurniApp 6.4 with isolated Tino demo
+name: Deploy TurniApp Pro main app
 
 on:
   push:
     branches:
       - main
-      - demo/turniapp-6.4-tino
   workflow_dispatch:
 
 permissions:
@@ -20,29 +19,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout official main version
+      - name: Checkout main app
         uses: actions/checkout@v4
         with:
           ref: main
           path: main-source
 
-      - name: Checkout Tino demo branch
-        uses: actions/checkout@v4
-        with:
-          ref: demo/turniapp-6.4-tino
-          path: demo-source
-
-      - name: Assemble site with demo in its own folder
+      - name: Assemble main app only (no demo folders)
         run: |
-          mkdir -p site/tino-demo
-          rsync -a --exclude='.git' main-source/ site/
-          rsync -a --exclude='.git' demo-source/ site/tino-demo/
-          mkdir -p site/tino-local-demo
-          rsync -a --exclude='.git' --exclude='tino-local-demo' demo-source/ site/tino-local-demo/
-          cp demo-source/tino-local-demo/index.html site/tino-local-demo/index.html
-          cp demo-source/tino-local-demo/avatar-lab.html site/tino-local-demo/avatar-lab.html
-          mkdir -p site/tino-local-demo/avatar-lab
-          rsync -a --exclude='.git' demo-source/tino-local-demo/avatar-lab/ site/tino-local-demo/avatar-lab/
+          mkdir -p site
+          rsync -a --exclude='.git' --exclude='tino-demo' --exclude='tino-local-demo' main-source/ site/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
