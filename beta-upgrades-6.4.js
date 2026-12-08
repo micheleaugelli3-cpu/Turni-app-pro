@@ -32,6 +32,13 @@
     .ta-beta-input{border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:13px;min-width:0}
     .ta-beta-muted{font-size:10px;color:#64748b;margin-top:7px;line-height:1.4}
     .ta-beta-result{padding:9px;border-radius:9px;background:#f1f5f9;font-size:12px;margin-top:8px}
+    #calendarGrid{gap:5px!important}
+    #calendarGrid>div{min-height:48px;border-radius:10px!important;padding:5px 2px!important;transition:transform .12s ease,box-shadow .12s ease}
+    #calendarGrid>div:active{transform:scale(.97)}
+    #calendarGrid button{min-height:42px;border-radius:10px!important}
+    @media(max-width:380px){#calendarGrid{gap:3px!important}#calendarGrid>div{min-height:42px;padding:3px 1px!important}#calendarGrid .text-xs{font-size:10px!important}}
+    @media print{.ta-beta-card,#turni-assistant,#ta-show,nav,button{display:none!important}}
+
     body.ta-dark .ta-beta-card{background:#1e293b;color:#e2e8f0;border-color:#334155}
     body.ta-dark .ta-beta-btn{background:#334155;color:#e2e8f0}
     body.ta-dark .ta-beta-result{background:#0f172a;color:#e2e8f0}
@@ -87,8 +94,17 @@
     const val=id=>$(id)&&$(id).value!==''?Number($(id).value):null;
     const gross=val('psGross'),deduct=val('psDeduct'),net=val('psNet'),ordinary=val('psOrdinary'),night=val('psNight'),premium=val('psPremium'),notes=[];
     if(gross!=null&&deduct!=null&&net!=null){const delta=gross-deduct-net;notes.push('Competenze − trattenute − netto: '+fmtMoney(delta)+(Math.abs(delta)<=0.03?' (coerente)':' (differenza da verificare)'));}
-    if(ordinary!=null&&night!=null)notes.push('Ore indicate: '+(ordinary+night).toLocaleString('it-IT')+' h (ordinarie + notturne).');
-    if(premium!=null)notes.push('Maggiorazioni lette: '+fmtMoney(premium)+'.');
+    if(ordinary!=null&&night!=null){
+      const slipHours=ordinary+night;
+      notes.push('Ore indicate nel cedolino: '+slipHours.toLocaleString('it-IT')+' h (ordinarie + notturne).');
+      const month=$('psMonth')?.value;
+      if(month){
+        const registered=getShifts().filter(s=>s.date&&s.date.startsWith(month)).reduce((a,s)=>a+Number(s.hours||0),0);
+        const delta=slipHours-registered;
+        notes.push('Ore registrate in TurniApp per '+month+': '+registered.toLocaleString('it-IT')+' h. Differenza cedolino − app: '+delta.toLocaleString('it-IT')+' h'+(Math.abs(delta)<=0.05?' (coincidono)':' (da verificare sul cedolino e sui turni).'));
+      }
+    }
+    if(premium!=null)notes.push('Maggiorazioni lette: '+fmtMoney(premium)+' (verifica la voce sul documento originale).');
     if(!notes.length)notes.push('Compila almeno netto, competenze e trattenute oppure le ore per eseguire il controllo.');
     $('ta-slip-check-result').textContent=notes.join(' ');
   }
