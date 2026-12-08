@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TurniApp Pro 7.0 · Demo completa</title>
+    
+    <!-- Configurazione PWA -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TurniApp Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Gestisci turni, cantieri, ore lavorate e buste paga con TurniApp Pro.">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+    <style>
+#turni-assistant{position:fixed;right:12px;bottom:82px;z-index:9999;display:flex!important;visibility:visible!important;opacity:1!important;align-items:flex-end;gap:7px;max-width:min(270px,calc(100vw - 24px));font-family:system-ui,sans-serif}
+#turni-assistant .ta-avatar{width:108px;height:154px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;flex:none;animation:ta-float 2.4s ease-in-out infinite;overflow:visible}
+#turni-assistant .ta-fullbody{width:108px;height:154px;overflow:visible;filter:drop-shadow(0 5px 5px #0f172a38)}
+#turni-assistant .ta-avatar{aspect-ratio:1/1.43;} #turni-assistant .ta-fullbody{display:block;width:100%;height:100%;overflow:visible;}
+#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-walk-leg .72s ease-in-out infinite alternate}
+#turni-assistant .ta-leg.ta-back{animation-delay:-.72s}
+#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-walk-arm .72s ease-in-out infinite alternate}
+#turni-assistant .ta-arm.ta-back{animation-delay:-.72s}
+#turni-assistant.ta-no-animations .ta-avatar,#turni-assistant.ta-no-animations .ta-leg,#turni-assistant.ta-no-animations .ta-arm{animation:none!important}
+@keyframes ta-walk-leg{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+@keyframes ta-walk-arm{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
+#turni-assistant.ta-roaming .ta-avatar{animation:ta-float 1.2s ease-in-out infinite}
+@media(max-width:380px){#turni-assistant .ta-avatar{width:96px;height:138px}#turni-assistant .ta-fullbody{width:96px;height:138px}}
+
+#turni-assistant .ta-bubble{background:#fff;border:1px solid #e2e8f0;border-radius:14px 14px 4px 14px;padding:8px 10px;box-shadow:0 4px 16px #0f172a20;font-size:11px;line-height:1.35;max-width:175px}
+#turni-assistant .ta-mini{position:absolute;right:0;top:-25px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 8px;font-size:10px}
+#turni-assistant.ta-hidden{display:none}
+#turni-assistant.ta-celebrate .ta-avatar{animation:ta-pop .65s ease-in-out 3}
+#turni-assistant.ta-night .ta-avatar{filter:drop-shadow(0 0 7px #818cf8)}
+#turni-assistant.ta-rain .ta-avatar{animation:ta-shake .45s ease-in-out 2}
+#turni-assistant.ta-warning .ta-avatar{animation:ta-warn .45s ease-in-out 2}
+@keyframes ta-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ta-pop{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(8deg)}}
+@keyframes ta-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes ta-warn{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+#turni-assistant.ta-roaming{animation:ta-roam 28s ease-in-out infinite;will-change:transform}
+#turni-assistant.ta-roaming:hover{animation-play-state:paused}
+@keyframes ta-roam{
+  0%,100%{transform:translate(0,0)}
+  22%{transform:translate(calc(294px - 100vw),0)}
+  25%,47%{transform:translate(calc(294px - 100vw),calc(220px - 100dvh))}
+  50%,72%{transform:translate(0,calc(220px - 100dvh))}
+  75%,97%{transform:translate(0,0)}
+}
+@media(prefers-reduced-motion:reduce){#turni-assistant.ta-roaming{animation:none!important;transform:none!important}}
+
+/* TINO 3D-STYLE UPGRADE: volume, breathing, gaze, blink and speaking */
+#turni-assistant .ta-fullbody{overflow:visible;filter:drop-shadow(0 7px 5px #0f172a35) drop-shadow(0 0 2px #ffffff80)}
+#turni-assistant .ta-body{transform-box:fill-box;transform-origin:50% 85%;animation:ta-breathe 3.2s ease-in-out infinite}
+#turni-assistant .ta-head{transform-box:fill-box;transform-origin:50% 80%;animation:ta-head-idle 5.5s ease-in-out infinite}
+#turni-assistant .ta-face-motion{transform-box:fill-box;transform-origin:50% 55%;animation:ta-face-look 7s ease-in-out infinite}
+#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-arm-idle 3.4s ease-in-out infinite}
+#turni-assistant .ta-arm.ta-back{animation-delay:-1.7s}
+#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-leg-idle 3.4s ease-in-out infinite}
+#turni-assistant .ta-leg.ta-back{animation-delay:-1.7s}
+#turni-assistant .ta-blink{transform-box:fill-box;transform-origin:center;animation:ta-blink 5.2s infinite;pointer-events:none}
+#turni-assistant .ta-talking-mouth{opacity:0;transform-box:fill-box;transform-origin:center;}
+#turni-assistant.ta-speaking .ta-talking-mouth{opacity:1;animation:ta-mouth-talk .19s ease-in-out infinite alternate}
+#turni-assistant.ta-speaking .ta-face-motion{animation:ta-speaking-nod .8s ease-in-out infinite alternate}
+#turni-assistant.ta-listening .ta-head{animation:ta-listen-tilt 1.8s ease-in-out infinite alternate}
+#turni-assistant.ta-celebrate .ta-body{animation:ta-happy-bounce .42s ease-in-out 3}
+#turni-assistant.ta-no-animations .ta-body,#turni-assistant.ta-no-animations .ta-head,#turni-assistant.ta-no-animations .ta-face-motion,#turni-assistant.ta-no-animations .ta-blink,#turni-assistant.ta-no-animations .ta-arm,#turni-assistant.ta-no-animations .ta-leg{animation:none!important}
+@keyframes ta-breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1px) scale(1.018,1.025)}}
+@keyframes ta-head-idle{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(1.8deg) translateY(-1px)}70%{transform:rotate(-1.3deg)}}
+@keyframes ta-face-look{0%,35%,100%{transform:translateX(0)}42%,54%{transform:translateX(1.8px)}62%,76%{transform:translateX(-1.4px)}}
+@keyframes ta-arm-idle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes ta-leg-idle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}
+@keyframes ta-blink{0%,43%,47%,100%{opacity:0;transform:scaleY(0)}45%{opacity:.9;transform:scaleY(1)}}
+@keyframes ta-mouth-talk{from{transform:scaleY(.55)}to{transform:scaleY(1.45)}}
+@keyframes ta-speaking-nod{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(1px) rotate(1deg)}}
+@keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
+
+/* Tino resta dentro i margini della schermata app anche su desktop. */
+#turni-assistant{
+  right:calc((100vw - min(100vw, 448px))/2 + 12px)!important;
+  left:auto!important;
+  max-width:min(270px, calc(min(100vw, 448px) - 24px));
+}
+#ta-show{right:calc((100vw - min(100vw, 448px))/2 + 12px)!important}
+#turni-assistant.ta-roaming{animation:none!important;transform:none!important}
+
+/* Tino: vero avatar 3D WebGL */
+#turni-assistant .ta-avatar{width:126px;height:166px;display:grid;place-items:center;overflow:visible;flex:none;animation:ta-float 2.8s ease-in-out infinite}
+#turni-assistant .ta-avatar canvas{display:block;width:100%!important;height:100%!important;max-width:none;pointer-events:none}
+@media(max-width:380px){#turni-assistant .ta-avatar{width:112px;height:150px}}
+</style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./tino-ai-config.js"></script>
+<!-- Tino demo refresh: facial animation build -->
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
+
+    <div class="max-w-md mx-auto p-4">
+        
+        <!-- ================= VISTA 1: HOME (SCHERMATA INIZIALE) ================= -->
+        <div id="view-home" class="space-y-4">
+            <!-- Header Home -->
+            <header class="pt-2 pb-2 text-center">
+                <span class="inline-block bg-indigo-50 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full mb-1">TurniApp Pro 7.0 · DEMO</span>
+                <h1 class="text-2xl font-bold text-slate-800">Bentornato! 👋</h1>
+                <p class="text-xs text-slate-500">Panoramica rapida della tua attività lavorativa</p>
+            </header>
+
+            <!-- Filtro Mese Rapido -->
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">Mese di Riferimento:</span>
+                <input type="month" id="filterMonthHome" class="bg-slate-50 text-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" onchange="syncMonth(this.value)">
+            </div>
+
+            <!-- Card Riepilogo Principale -->
+            <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-5 rounded-2xl shadow-md space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-sm font-medium text-indigo-200">Stipendio Stimato</h2>
+                    <span class="text-[10px] bg-indigo-800/80 text-indigo-200 px-2 py-0.5 rounded-full">Aggiornato</span>
+                </div>
+                <div>
+                    <span id="homeTotalEarnings" class="text-3xl font-extrabold tracking-tight">€ 0,00</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-indigo-800/60">
+                    <div>
+                        <span class="block text-[10px] text-indigo-300 uppercase tracking-wider">Ore Lavorate</span>
+                        <span id="homeTotalHours" class="text-xl font-bold">0 h</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] text-indigo-300 uppercase tracking-wider">Turni Registrati</span>
+                        <span id="homeTotalShifts" class="text-xl font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dettaglio Tipologie Turno Mese -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Ripartizione Turni</h3>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-amber-50 border border-amber-100 p-2.5 rounded-lg">
+                        <span class="block text-[10px] font-semibold text-amber-700">☀️ Giorno</span>
+                        <span id="countGiorno" class="text-base font-bold text-amber-900">0h</span>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 p-2.5 rounded-lg">
+                        <span class="block text-[10px] font-semibold text-indigo-700">🌙 Notte</span>
+                        <span id="countNotte" class="text-base font-bold text-indigo-900">0h</span>
+                    </div>
+                    <div class="bg-cyan-50 border border-cyan-100 p-2.5 rounded-lg">
+                        <span class="block text-[10px] font-semibold text-cyan-700">🌧️ Pioggia</span>
+                        <span id="countPioggia" class="text-base font-bold text-cyan-900">0h</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistente AI Turni -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        🤖 Assistente Turni
+                    </h3>
+                    <span class="text-[10px] bg-indigo-50 text-indigo-600 font-semibold px-2 py-0.5 rounded-full">Locale</span>
+                </div>
+                <div id="aiChatBox" class="bg-slate-50 rounded-lg p-3 h-32 overflow-y-auto text-xs space-y-2 mb-3 border border-slate-100 flex flex-col">
+                    <div class="bg-indigo-50 text-indigo-900 p-2.5 rounded-lg max-w-[85%] self-start leading-relaxed">
+                        Ciao! Posso consultare i dati salvati sul dispositivo e rispondere a domande su turni, guadagni e cantieri. 👇
+                    </div>
+                </div>
+                <!-- Pulsanti Rapidi -->
+                <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2 text-xs scrollbar-none">
+                    <button onclick="askAICommand('riassunto')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">📊 Riassunto Mese</button>
+                    <button onclick="askAICommand('notturni')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">🌙 Bilancio Notturno</button>
+                    <button onclick="askAICommand('cantieri')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">📍 Cantieri</button>
+                    <button onclick="askAICommand('consiglio')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">💡 Consigli</button>
+                </div>
+                <!-- Input Messaggio -->
+                <div class="flex gap-2">
+                    <input type="text" id="aiInput" placeholder="Es. Quanto ho guadagnato?" class="flex-1 px-3 py-2 border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeypress="handleAIKeyPress(event)">
+                    <button onclick="sendAIQuery()" class="bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-xs font-medium hover:bg-indigo-700 transition">Invia</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VISTA 2: TURNI & CALENDARIO ================= -->
+        <div id="view-calendar" class="space-y-4 hidden">
+            <!-- Header Sezione -->
+            <header class="pt-2 pb-1 text-center">
+                <h1 class="text-xl font-bold text-slate-800">Calendario & Turni</h1>
+                <p class="text-xs text-slate-500">Gestisci e pianifica i tuoi turni di lavoro</p>
+            </header>
+
+            <!-- Selettore Mese Calendario -->
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">Visualizza Mese:</span>
+                <input type="month" id="filterMonthCalendar" class="bg-slate-50 text-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" onchange="syncMonth(this.value)">
+            </div>
+
+            <!-- Calendario Visivo Mensile -->
+            <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <h2 class="text-sm font-semibold mb-3 text-slate-700">Griglia Mensile</h2>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400 mb-2">
+                    <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center">
+                    <!-- Dinamico -->
+                </div>
+            </section>
+
+            <!-- Form Inserimento Turno -->
+            <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <h2 class="text-base font-semibold mb-3 text-slate-700">Aggiungi Turno</h2>
+                <form id="shiftForm" onsubmit="addShift(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Data</label>
+                        <input type="date" id="shiftDate" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">Tipo Turno</label>
+                            <select id="shiftType" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                                <option value="Giorno">☀️ Giorno</option>
+                                <option value="Notte">🌙 Notte</option>
+                                <option value="Pioggia">🌧️ Pioggia</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">Ore Lavorate</label>
+                            <input type="number" id="shiftHours" step="0.5" min="0.5" max="24" value="8" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Cantiere / Luogo</label>
+                        <input type="text" id="shiftCantiere" placeholder="Es. Cantiere Gardolo, Stazione..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 mb-1">Note (facoltativo)</label>
+                        <input type="text" id="shiftNotes" placeholder="Es. Straordinario, cambio turno..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" id="saveShiftBtn" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 transition active:scale-95">Salva Turno</button>
+                        <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden px-4 bg-slate-100 text-slate-700 py-2.5 rounded-lg text-sm font-medium">Annulla</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Lista Turni -->
+            <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <h2 class="text-base font-semibold mb-3 text-slate-700">Turni Registrati nel Mese</h2>
+                <div id="shiftsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    <!-- Dinamico -->
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= VISTA 3: STATISTICHE ================= -->
+        <div id="view-stats" class="space-y-4 hidden">
+            <header class="pt-2 text-center"><h1 class="text-xl font-bold">Statistiche & Obiettivi</h1><p class="text-xs text-slate-500">Andamento mensile e annuale</p></header>
+            <section class="bg-white p-4 rounded-xl border space-y-3">
+                <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Obiettivo mensile</h2><span id="goalLabel" class="text-xs text-indigo-700 font-bold">€ 0</span></div>
+                <div class="flex gap-2"><input id="monthlyGoal" type="number" min="0" step="50" placeholder="Obiettivo €" class="min-w-0 flex-1 border rounded-lg p-2 text-sm"><button onclick="saveGoal()" class="bg-indigo-600 text-white rounded-lg px-3 text-xs">Salva</button></div>
+                <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div id="goalProgress" class="h-full bg-indigo-600 rounded-full" style="width:0%"></div></div>
+                <p id="goalText" class="text-xs text-slate-500">Imposta un obiettivo per monitorare i progressi.</p>
+            </section>
+            <section class="bg-white p-4 rounded-xl border space-y-3">
+                <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Riepilogo annuale</h2><select id="statsYear" onchange="renderStats()" class="border rounded-lg p-1 text-sm"></select></div>
+                <div class="grid grid-cols-2 gap-2"><div class="bg-indigo-50 rounded-lg p-3"><p class="text-xs text-slate-500">Guadagno stimato</p><b id="yearEarnings" class="text-lg">€ 0</b></div><div class="bg-slate-50 rounded-lg p-3"><p class="text-xs text-slate-500">Ore lavorate</p><b id="yearHours" class="text-lg">0 h</b></div></div>
+                <h3 class="text-xs font-semibold text-slate-600">Guadagni per mese</h3><div id="yearChart" class="space-y-2"></div>
+                <div id="typeStats" class="text-xs text-slate-600 space-y-1"></div>
+            </section>
+
+            <section id="payComparison" class="bg-white p-4 rounded-xl border space-y-3">
+                <div><h2 class="font-semibold text-sm">⚖️ Confronto turni e busta paga</h2>
+                <p class="text-xs text-slate-500 mt-1">Confronta le ore registrate con quelle indicate nel cedolino e consulta il netto pagato.</p></div>
+                <label class="block text-xs text-slate-600">Mese da confrontare
+                    <select id="comparisonMonth" onchange="renderPayComparison()" class="mt-1 w-full border rounded-lg p-2 text-sm"></select>
+                </label>
+                <div id="comparisonSummary" class="grid grid-cols-2 gap-2 text-sm"></div>
+                <div id="comparisonWarnings" class="text-xs space-y-1"></div>
+                <button onclick="printComparisonReport()" class="w-full bg-indigo-600 text-white rounded-lg py-2.5 text-sm font-semibold">📄 Genera report confronto PDF</button>
+                <p class="text-[10px] text-slate-400">La stima dei turni non equivale al netto in busta paga. Verifica sempre le ore lette automaticamente dal cedolino.</p>
+            </section>
+
+            <section class="bg-white p-4 rounded-xl border space-y-2"><h2 class="font-semibold text-sm">Report del mese</h2><p class="text-xs text-slate-500">Stampa o salva come PDF dal menu di condivisione/stampa di Android.</p><button onclick="printMonthlyReport()" class="w-full bg-indigo-600 text-white rounded-lg py-2.5 text-sm">📄 Genera report PDF</button></section>
+            <section class="bg-white p-4 rounded-xl border space-y-3">
+                <div><h2 class="font-semibold text-sm">🧾 Lettura automatica buste paga</h2><p class="text-xs text-slate-500 mt-1">Carica un PDF o una foto. L'app prova a leggere importi, contributi, IRPEF, ore e maggiorazioni. Controlla sempre i dati prima di salvarli.</p></div>
+                <input id="payslipInput" type="file" accept="application/pdf,image/*" class="w-full text-xs border rounded-lg p-2" onchange="readPayslip(this.files[0])">
+                <p id="payslipStatus" class="text-xs text-slate-500" aria-live="polite">PDF testuali, PDF scannerizzati e immagini JPG/PNG supportati. La lettura richiede connessione per caricare i motori PDF/OCR.</p>
+                <div id="payslipReview" class="hidden space-y-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="text-xs text-slate-600">Mese<input id="psMonth" type="month" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Netto pagato (€)<input id="psNet" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Totale competenze (€)<input id="psGross" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Totale trattenute (€)<input id="psDeduct" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Imponibile IRPEF (€)<input id="psTaxable" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">IRPEF netta (€)<input id="psIrpef" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Contributi totali (€)<input id="psContrib" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Ore ordinarie<input id="psOrdinary" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Ore notturne<input id="psNight" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                        <label class="text-xs text-slate-600">Maggiorazioni (totale €)<input id="psPremium" type="number" step="0.01" class="mt-1 w-full border rounded p-2 text-sm"></label>
+                    </div>
+                    <label class="block text-xs text-slate-600">Dettaglio riconosciuto / note<textarea id="psNotes" rows="4" class="mt-1 w-full border rounded p-2 text-xs"></textarea></label>
+                    <button onclick="savePayslip()" class="w-full bg-indigo-600 text-white rounded-lg py-2.5 text-sm font-semibold">Salva busta paga verificata</button>
+                </div>
+                <div><h3 class="font-semibold text-xs">Storico buste paga</h3><div id="payslipList" class="space-y-2 text-xs mt-2"></div></div>
+                <p class="text-[10px] text-slate-400">I dati estratti restano sul dispositivo. L'OCR può sbagliare cifre o associare male una voce: verifica il cedolino originale. Non è una consulenza fiscale.</p>
+            </section>
+        </div>
+
+        <!-- ================= VISTA 3: IMPOSTAZIONI & DOWNLOAD ================= -->
+        <div id="view-settings" class="space-y-4 hidden">
+            <!-- Header Sezione -->
+            <header class="pt-2 pb-1 text-center">
+                <h1 class="text-xl font-bold text-slate-800">Impostazioni & App</h1>
+                <p class="text-xs text-slate-500">TurniApp Pro 6.3 · Tariffe, pianificazione, documenti e backup</p>
+            </header>
+
+            <section class="bg-white p-4 rounded-xl border space-y-3">
+                <h2 class="font-semibold text-sm">🤖 Il mio Assistente</h2>
+                <p class="text-xs text-slate-500">Scegli uno dei 20 personaggi, attiva o nascondi l'assistente e gestisci le animazioni. Le preferenze restano salvate su questo dispositivo.</p>
+                <label class="block text-xs font-medium text-slate-600">Personaggio
+                  <select id="ta-character" class="mt-1 w-full border rounded-lg p-2 text-sm" onchange="TurniAssistant.choose(this.value)"></select>
+                </label>
+                <div class="flex gap-2">
+                  <button type="button" onclick="TurniAssistant.toggle()" class="flex-1 bg-indigo-50 text-indigo-700 rounded-lg p-2 text-xs font-semibold">Mostra / Nascondi</button>
+                  <button type="button" onclick="TurniAssistant.toggleAnimations()" class="flex-1 bg-slate-100 text-slate-700 rounded-lg p-2 text-xs font-semibold" id="ta-animation-toggle">Animazioni: ON</button>
+                  <button type="button" onclick="TurniAssistant.toggleMovement()" class="flex-1 bg-emerald-50 text-emerald-700 rounded-lg p-2 text-xs font-semibold" id="ta-movement-toggle">Movimento: ON</button>
+                </div>
+            </section>
+
+            <!-- Sezione Download & Installazione App -->
+            <section class="bg-gradient-to-br from-indigo-50 to-slate-50 p-4 rounded-xl shadow-sm border border-indigo-100 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📱</span>
+                    <div>
+                        <h2 class="text-sm font-bold text-indigo-900">Scarica l'App sul Telefono</h2>
+                        <p class="text-[11px] text-slate-600">Installa TurniApp Pro per averla sempre a portata di mano nella schermata home.</p>
+                    </div>
+                </div>
+
+                <!-- Pulsante Installazione Automatica (Android / Chrome / Desktop) -->
+                <button id="installBtn" onclick="installApp()" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                    ⚡ Installa Subito con 1 Click
+                </button>
+
+                <!-- Guida Manuale per Dispositivi (Sempre visibile per chiarezza) -->
+                <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-2">
+                    <p class="font-semibold text-slate-700">Non vedi il pulsante sopra? Segui questi semplici passi:</p>
+                    <div class="space-y-1.5 text-[11px] text-slate-600">
+                        <p>🍏 <b>Su iPhone (Safari):</b> Tocca il tasto <b>Condividi</b> ⎋ in basso e seleziona <span class="font-medium text-indigo-700">"Aggiungi a Home"</span>.</p>
+                        <p>🤖 <b>Su Android (Chrome):</b> Tocca i tre puntini <b>⋮</b> in alto a destra e seleziona <span class="font-medium text-indigo-700">"Installa app"</span> o <span class="font-medium text-indigo-700">"Aggiungi a schermata Home"</span>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Impostazioni Tariffe -->
+            <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <h2 class="text-base font-semibold mb-1 text-slate-700">Tariffe Orarie (€/h)</h2>
+                <p class="text-[11px] text-slate-500 mb-3">Calcolo senza straordinari: ogni ora viene conteggiata alla tariffa del relativo turno.</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-medium text-slate-500 mb-1">Giorno</label>
+                        <input type="number" id="hourlyRate" step="0.5" value="12" class="w-full px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold" onchange="updateSettings()">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-slate-500 mb-1">Notte</label>
+                        <input type="number" id="nightHourlyRate" step="0.5" value="15" class="w-full px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold" onchange="updateSettings()">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-slate-500 mb-1">Pioggia</label>
+                        <input type="number" id="rainHourlyRate" step="0.5" value="14" class="w-full px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold" onchange="updateSettings()">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Backup & Esportazione -->
+            <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 space-y-3">
+                <h2 class="text-base font-semibold text-slate-700">Gestione Dati & Export</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-3 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1">
+                        📊 Esporta CSV
+                    </button>
+                    <button onclick="exportJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-3 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1">
+                        💾 Salva Backup
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Ripristina da Backup (.json)</label>
+                    <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                </div>
+            </section>
+            <section class="bg-white p-4 rounded-xl border space-y-3">
+                <h2 class="font-semibold text-sm">Pianificazione e promemoria</h2>
+                <div class="grid grid-cols-2 gap-2"><input id="planDate" type="date" class="border rounded-lg p-2 text-sm"><select id="planType" class="border rounded-lg p-2 text-sm"><option>Giorno</option><option>Notte</option><option>Pioggia</option></select></div>
+                <input id="planNote" placeholder="Luogo o nota (facoltativo)" class="w-full border rounded-lg p-2 text-sm">
+                <button onclick="savePlannedShift()" class="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm">Aggiungi turno pianificato</button><div id="plannedList" class="space-y-2 text-xs"></div>
+                <div class="flex gap-2"><button onclick="requestNotifications()" class="flex-1 bg-amber-50 text-amber-800 rounded-lg p-2 text-xs">🔔 Attiva notifiche</button><button onclick="notifyUpcoming()" class="flex-1 bg-slate-100 rounded-lg p-2 text-xs">Verifica promemoria</button></div>
+                <p class="text-[10px] text-slate-400">Le notifiche richiedono il permesso del browser e funzionano quando l'app è aperta; per notifiche affidabili a telefono bloccato serve una versione installata con servizio push.</p>
+            </section>
+            <section class="bg-white p-4 rounded-xl border space-y-2">
+                <h2 class="font-semibold text-sm">Documenti personali</h2><p class="text-xs text-slate-500">Aggiungi buste paga o documenti. Restano salvati sul dispositivo in questo browser.</p>
+                <input id="docInput" type="file" accept="image/*,.pdf" class="w-full text-xs">
+                <button onclick="saveDocument()" class="w-full bg-slate-100 rounded-lg p-2 text-xs">Salva documento</button><div id="documentList" class="space-y-2 text-xs"></div>
+            </section>
+            <section class="bg-white p-4 rounded-xl border space-y-2">
+                <h2 class="font-semibold text-sm">Backup automatico</h2><p class="text-xs text-slate-500">I dati vengono salvati automaticamente nella memoria del browser ad ogni modifica. Esporta periodicamente un backup JSON per non perderli se cambi telefono o browser.</p>
+                <button onclick="exportJSON()" class="w-full bg-indigo-50 text-indigo-700 rounded-lg p-2 text-xs font-semibold">Esporta backup completo</button>
+            </section>
+        </div>
+
+    </div>
+
+    <aside id="turni-assistant" aria-live="polite" style="display:flex!important;visibility:visible!important;opacity:1!important">
+      <button class="ta-mini" type="button" onclick="TurniAssistant.toggle()" aria-label="Mostra o nascondi assistente">Nascondi</button>
+      <div class="ta-bubble" id="ta-message">Ciao! Sono il tuo assistente. Ti aiuterò a tenere d'occhio i turni. 👋</div>
+      <div class="ta-avatar" id="ta-avatar" aria-label="Personaggio assistente">🤖</div>
+      <button type="button" class="ta-mini" style="right:0;top:auto;bottom:-29px;background:#4f46e5;color:white;border-color:#4f46e5" onclick="TinoVoice.listen()" aria-label="Parla con Tino">🎙️ Parla con Tino</button>
+    </aside>
+    <button id="ta-show" type="button" onclick="TurniAssistant.toggle()" style="display:none;position:fixed;right:12px;bottom:88px;z-index:60;background:#4f46e5;color:white;border-radius:999px;padding:10px 13px;box-shadow:0 4px 14px #0f172a30;font-size:12px">🤖 Assistente</button>
+
+    <!-- ================= BARRA DI NAVIGAZIONE INFERIORE ================= -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-50 shadow-lg">
+        <button onclick="switchTab('home')" id="nav-btn-home" class="flex flex-col items-center text-indigo-600"><span class="text-xl">🏠</span><span class="text-[10px] font-semibold">Home</span></button>
+        <button onclick="switchTab('calendar')" id="nav-btn-calendar" class="flex flex-col items-center text-slate-400"><span class="text-xl">📅</span><span class="text-[10px] font-semibold">Turni</span></button>
+        <button onclick="switchTab('stats')" id="nav-btn-stats" class="flex flex-col items-center text-slate-400"><span class="text-xl">📊</span><span class="text-[10px] font-semibold">Statistiche</span></button>
+        <button onclick="switchTab('settings')" id="nav-btn-settings" class="flex flex-col items-center text-slate-400"><span class="text-xl">⚙️</span><span class="text-[10px] font-semibold">Altro</span></button>
+    </nav>
+
+    <script>
+        // Gestione Installazione PWA (Chrome / Android)
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('installBtn');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+            }
+        });
+
+        function installApp() {
+            if (!deferredPrompt) {
+                alert("L'installazione automatica è già attiva o non supportata da questo browser. Usa le istruzioni manuali qui sotto!");
+                return;
+            }
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('Utente ha accettato l installazione');
+                }
+                deferredPrompt = null;
+                document.getElementById('installBtn').classList.add('hidden');
+            });
+        }
+
+        // Il Service Worker deve essere un file separato servito via HTTPS.
+        // La registrazione da Blob non è supportata in modo affidabile dai browser.
+
+        let shifts = [];
+        try {
+            const savedShifts = JSON.parse(localStorage.getItem('shifts') || '[]');
+            shifts = Array.isArray(savedShifts) ? savedShifts : [];
+        } catch (e) {
+            shifts = [];
+        }
+        let hourlyRate = parseFloat(localStorage.getItem('hourlyRate')) || 12.0;
+        let nightHourlyRate = parseFloat(localStorage.getItem('nightHourlyRate')) || 15.0;
+        let rainHourlyRate = parseFloat(localStorage.getItem('rainHourlyRate')) || 14.0;
+        let editingShiftId = null;
+
+        document.getElementById('hourlyRate').value = hourlyRate;
+        document.getElementById('nightHourlyRate').value = nightHourlyRate;
+        document.getElementById('rainHourlyRate').value = rainHourlyRate;
+        
+        const now = new Date();
+        const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        
+        document.getElementById('filterMonthHome').value = currentMonthStr;
+        document.getElementById('filterMonthCalendar').value = currentMonthStr;
+        document.getElementById('shiftDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        function getRate(type) {
+            if (type === 'Giorno') return hourlyRate;
+            if (type === 'Notte') return nightHourlyRate;
+            return rainHourlyRate;
+        }
+
+        function syncMonth(monthValue) {
+            document.getElementById('filterMonthHome').value = monthValue;
+            document.getElementById('filterMonthCalendar').value = monthValue;
+            renderApp();
+        }
+
+        function switchTab(tabId) {
+            ['home', 'calendar', 'stats', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-btn-${t}`);
+                btn.className = "flex flex-col items-center text-slate-400 hover:text-slate-600 transition";
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-btn-${tabId}`).className = "flex flex-col items-center text-indigo-600 transition";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateSettings() {
+            hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            nightHourlyRate = parseFloat(document.getElementById('nightHourlyRate').value) || 0;
+            rainHourlyRate = parseFloat(document.getElementById('rainHourlyRate').value) || 0;
+            
+            localStorage.setItem('hourlyRate', hourlyRate);
+            localStorage.setItem('nightHourlyRate', nightHourlyRate);
+            localStorage.setItem('rainHourlyRate', rainHourlyRate);
+            renderApp();
+        }
+
+        // Protegge i testi inseriti dall'utente quando vengono mostrati nella pagina.
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+
+        function editShift(id) {
+            const shift = shifts.find(s => s.id === id);
+            if (!shift) return;
+            editingShiftId = id;
+            document.getElementById('shiftDate').value = shift.date;
+            document.getElementById('shiftType').value = shift.type;
+            document.getElementById('shiftHours').value = shift.hours;
+            document.getElementById('shiftCantiere').value = shift.cantiere || '';
+            document.getElementById('shiftNotes').value = shift.notes || '';
+            document.getElementById('saveShiftBtn').textContent = 'Aggiorna Turno';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            switchTab('calendar');
+            document.getElementById('shiftForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            editingShiftId = null;
+            document.getElementById('shiftForm').reset();
+            document.getElementById('shiftDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            document.getElementById('shiftHours').value = 8;
+            document.getElementById('saveShiftBtn').textContent = 'Salva Turno';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function addShift(e) {
+            e.preventDefault();
+            const date = document.getElementById('shiftDate').value;
+            const type = document.getElementById('shiftType').value;
+            const hours = parseFloat(document.getElementById('shiftHours').value);
+            const cantiere = document.getElementById('shiftCantiere').value.trim();
+            const notes = document.getElementById('shiftNotes').value.trim();
+
+            if (!date || !Number.isFinite(hours) || hours <= 0 || hours > 24) {
+                alert('Controlla la data e inserisci un numero di ore valido (massimo 24).');
+                return;
+            }
+            if (editingShiftId !== null) {
+                const index = shifts.findIndex(s => s.id === editingShiftId);
+                if (index !== -1) shifts[index] = { ...shifts[index], date, type, hours, cantiere, notes };
+                editingShiftId = null;
+                document.getElementById('saveShiftBtn').textContent = 'Salva Turno';
+                document.getElementById('cancelEditBtn').classList.add('hidden');
+            } else {
+                shifts.push({ id: Date.now(), date, type, hours, cantiere, notes });
+            }
+            document.getElementById('shiftNotes').value = '';
+            document.getElementById('shiftCantiere').value = '';
+            saveAndRender();
+            if (window.TurniAssistant) { TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved'); const g=Number(localStorage.getItem('monthlyGoal')||0), m=date.slice(0,7), total=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0); if(g>0&&total>=g)TurniAssistant.react('goal'); }
+        }
+
+        function deleteShift(id) {
+            if (!confirm('Vuoi eliminare questo turno?')) return;
+            shifts = shifts.filter(s => s.id !== id);
+            if (editingShiftId === id) cancelEdit();
+            saveAndRender();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('shifts', JSON.stringify(shifts));
+            renderApp();
+        }
+
+        function renderApp() {
+            const selectedMonth = document.getElementById('filterMonthHome').value;
+            const listContainer = document.getElementById('shiftsList');
+            listContainer.innerHTML = '';
+
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+            filteredShifts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let totalH = 0;
+            let totalEarnings = 0;
+            let countG = 0, countN = 0, countR = 0;
+
+            if (filteredShifts.length === 0) {
+                listContainer.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Nessun turno registrato in questo mese.</p>';
+            } else {
+                filteredShifts.forEach(shift => {
+                    totalH += shift.hours;
+                    const rate = getRate(shift.type);
+                    totalEarnings += shift.hours * rate;
+
+                    if (shift.type === 'Giorno') countG += shift.hours;
+                    else if (shift.type === 'Notte') countN += shift.hours;
+                    else if (shift.type === 'Pioggia') countR += shift.hours;
+
+                    let badgeColor, icon;
+                    if (shift.type === 'Giorno') {
+                        badgeColor = 'bg-amber-100 text-amber-800';
+                        icon = '☀️';
+                    } else if (shift.type === 'Notte') {
+                        badgeColor = 'bg-indigo-100 text-indigo-800';
+                        icon = '🌙';
+                    } else {
+                        badgeColor = 'bg-cyan-100 text-cyan-800';
+                        icon = '🌧️';
+                    }
+
+                    const cantiereHtml = shift.cantiere ? `<p class="text-xs text-indigo-600 font-medium mt-1">📍 ${escapeHTML(shift.cantiere)}</p>` : '';
+                    const notesHtml = shift.notes ? `<p class="text-xs text-slate-500 mt-0.5 italic">📝 ${escapeHTML(shift.notes)}</p>` : '';
+
+                    const item = document.createElement('div');
+                    item.className = 'flex items-start justify-between p-3 bg-slate-50 rounded-lg border border-slate-100 text-sm';
+                    item.innerHTML = `
+                        <div class="flex-1 pr-2">
+                            <span class="font-medium text-slate-700">${escapeHTML(formatDate(shift.date))}</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${icon} ${shift.type}</span>
+                                <span class="text-slate-500">${shift.hours} ore (€${rate}/h)</span>
+                            </div>
+                            ${cantiereHtml}
+                            ${notesHtml}
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <button onclick="editShift(${shift.id})" class="text-indigo-600 hover:text-indigo-800 p-1 text-xs font-medium">Modifica</button>
+                            <button onclick="deleteShift(${shift.id})" class="text-rose-400 hover:text-rose-600 p-1 text-xs font-medium">Elimina</button>
+                        </div>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            }
+
+            document.getElementById('homeTotalHours').innerText = totalH + ' h';
+            document.getElementById('homeTotalEarnings').innerText = '€ ' + totalEarnings.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('homeTotalShifts').innerText = filteredShifts.length;
+
+            document.getElementById('countGiorno').innerText = countG + 'h';
+            document.getElementById('countNotte').innerText = countN + 'h';
+            document.getElementById('countPioggia').innerText = countR + 'h';
+
+            renderCalendar(selectedMonth);
+        }
+
+        function renderCalendar(selectedMonth) {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+
+            const [year, month] = selectedMonth.split('-').map(Number);
+            const firstDay = new Date(year, month - 1, 1);
+            let startingDay = firstDay.getDay();
+            startingDay = startingDay === 0 ? 6 : startingDay - 1;
+
+            const totalDays = new Date(year, month, 0).getDate();
+            const shiftMap = {};
+            shifts.forEach(s => {
+                if (s.date.startsWith(selectedMonth)) {
+                    if (!shiftMap[s.date]) shiftMap[s.date] = [];
+                    shiftMap[s.date].push(s);
+                }
+            });
+
+            for (let i = 0; i < startingDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-11';
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dayStr = String(day).padStart(2, '0');
+                const monthStr = String(month).padStart(2, '0');
+                const dateKey = `${year}-${monthStr}-${dayStr}`;
+                
+                const dayShifts = shiftMap[dateKey] || [];
+                const shift = dayShifts[0];
+                const cell = document.createElement('div');
+                let baseClasses = "h-11 flex flex-col items-center justify-center rounded-lg text-xs font-medium cursor-pointer transition border ";
+                
+                if (shift) {
+                    const hasDetail = dayShifts.some(s => s.cantiere || s.notes) ? ' <span class="text-[8px]" title="Dettagli presenti">📌</span>' : '';
+                    const extraCount = dayShifts.length > 1 ? ` +${dayShifts.length - 1}` : '';
+                    if (shift.type === 'Giorno') {
+                        cell.className = baseClasses + "bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100 shadow-sm";
+                        cell.innerHTML = `<span class="font-bold">${day}</span><span class="text-[9px] text-amber-700">☀️ ${dayShifts.reduce((sum, s) => sum + Number(s.hours || 0), 0)}h${extraCount}${hasDetail}</span>`;
+                    } else if (shift.type === 'Notte') {
+                        cell.className = baseClasses + "bg-indigo-50 border-indigo-200 text-indigo-900 hover:bg-indigo-100 shadow-sm";
+                        cell.innerHTML = `<span class="font-bold">${day}</span><span class="text-[9px] text-indigo-700">🌙 ${dayShifts.reduce((sum, s) => sum + Number(s.hours || 0), 0)}h${extraCount}${hasDetail}</span>`;
+                    } else {
+                        cell.className = baseClasses + "bg-cyan-50 border-cyan-200 text-cyan-900 hover:bg-cyan-100 shadow-sm";
+                        cell.innerHTML = `<span class="font-bold">${day}</span><span class="text-[9px] text-cyan-700">🌧️ ${dayShifts.reduce((sum, s) => sum + Number(s.hours || 0), 0)}h${extraCount}${hasDetail}</span>`;
+                    }
+                } else {
+                    cell.className = baseClasses + "bg-slate-50 border-slate-100 text-slate-600 hover:bg-slate-100";
+                    cell.innerHTML = `<span class="font-semibold">${day}</span>`;
+                }
+
+                cell.onclick = () => {
+                    document.getElementById('shiftDate').value = dateKey;
+                    switchTab('calendar');
+                    document.getElementById('shiftForm').scrollIntoView({ behavior: 'smooth' });
+                };
+
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        function formatDate(dateString) {
+            const options = { weekday: 'short', day: 'numeric', month: 'short' };
+            return new Date(dateString + 'T00:00:00').toLocaleDateString('it-IT', options);
+        }
+
+        // --- Logica Assistente AI ---
+        function handleAIKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendAIQuery();
+            }
+        }
+
+        function addAIMessage(text, sender = 'ai') {
+            const chatBox = document.getElementById('aiChatBox');
+            const msgDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                msgDiv.className = 'bg-indigo-600 text-white p-2.5 rounded-lg max-w-[85%] self-end ml-auto leading-relaxed';
+            } else {
+                msgDiv.className = 'bg-indigo-50 text-indigo-900 p-2.5 rounded-lg max-w-[85%] self-start leading-relaxed';
+            }
+            msgDiv.innerText = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function askAICommand(command) {
+            const selectedMonth = document.getElementById('filterMonthHome').value;
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+
+            if (command === 'riassunto') {
+                addAIMessage("📊 Dammi un riassunto del mese.", 'user');
+                if (filteredShifts.length === 0) {
+                    setTimeout(() => addAIMessage("Nel mese selezionato non ci sono turni registrati."), 400);
+                } else {
+                    let totalH = filteredShifts.reduce((acc, s) => acc + s.hours, 0);
+                    let totalE = filteredShifts.reduce((acc, s) => acc + (s.hours * getRate(s.type)), 0);
+                    setTimeout(() => addAIMessage(`Per il mese di ${selectedMonth} hai registrato ${filteredShifts.length} turni, per un totale di ${totalH} ore e un guadagno stimato di € ${totalE.toLocaleString('it-IT', {minimumFractionDigits: 2})}.`), 400);
+                }
+            } else if (command === 'notturni') {
+                addAIMessage("🌙 Qual è il bilancio dei turni notturni?", 'user');
+                const nightShifts = filteredShifts.filter(s => s.type === 'Notte');
+                let nightH = nightShifts.reduce((acc, s) => acc + s.hours, 0);
+                let nightE = nightH * nightHourlyRate;
+                setTimeout(() => addAIMessage(`Hai fatto ${nightShifts.length} turni di notte questo mese, per un totale di ${nightH} ore e un compenso notturno di € ${nightE.toLocaleString('it-IT', {minimumFractionDigits: 2})} (tariffa: €${nightHourlyRate}/h).`), 400);
+            } else if (command === 'cantieri') {
+                addAIMessage("📍 Mostrami i cantieri del mese.", 'user');
+                const cantieriList = [...new Set(filteredShifts.map(s => s.cantiere).filter(Boolean))];
+                if (cantieriList.length === 0) {
+                    setTimeout(() => addAIMessage("Nessun cantiere specificato nei turni di questo mese."), 400);
+                } else {
+                    let report = "Cantieri registrati:\n" + cantieriList.map(c => {
+                        let cShifts = filteredShifts.filter(s => s.cantiere === c);
+                        let cH = cShifts.reduce((acc, s) => acc + s.hours, 0);
+                        return `- ${c}: ${cShifts.length} turni (${cH} ore)`;
+                    }).join('\n');
+                    setTimeout(() => addAIMessage(report), 400);
+                }
+            } else if (command === 'consiglio') {
+                addAIMessage("💡 Dammi un consiglio sui turni.", 'user');
+                setTimeout(() => {
+                    let totalH = filteredShifts.reduce((acc, s) => acc + s.hours, 0);
+                    if (totalH > 160) {
+                        addAIMessage("⚠️ Hai superato le 160 ore questo mese! Ricordati di riposare adeguatamente.");
+                    } else if (totalH === 0) {
+                        addAIMessage("📅 Il mese è ancora vuoto! Inizia ad aggiungere i tuoi turni nella sezione Turni.");
+                    } else {
+                        addAIMessage("👍 Il tuo carico di ore sembra equilibrato. Continua così!");
+                    }
+                }, 400);
+            }
+        }
+
+        function sendAIQuery() {
+            const input = document.getElementById('aiInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            addAIMessage(query, 'user');
+            input.value = '';
+
+            const selectedMonth = document.getElementById('filterMonthHome').value;
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+            const qLower = query.toLowerCase();
+
+            setTimeout(() => {
+                if (qLower.includes('guadagno') || qLower.includes('soldi') || qLower.includes('euro') || qLower.includes('stipendio')) {
+                    let totalE = filteredShifts.reduce((acc, s) => acc + (s.hours * getRate(s.type)), 0);
+                    addAIMessage(`Il guadagno stimato per il mese selezionato è di € ${totalE.toLocaleString('it-IT', {minimumFractionDigits: 2})}.`);
+                } else if (qLower.includes('cantiere') || qLower.includes('cantieri')) {
+                    const cantieriList = [...new Set(filteredShifts.map(s => s.cantiere).filter(Boolean))];
+                    if (cantieriList.length === 0) {
+                        addAIMessage("Non ci sono cantieri specificati questo mese.");
+                    } else {
+                        addAIMessage(`I cantieri attivi questo mese sono: ${cantieriList.join(', ')}.`);
+                    }
+                } else if (qLower.includes('ore') || qLower.includes('quante')) {
+                    let totalH = filteredShifts.reduce((acc, s) => acc + s.hours, 0);
+                    addAIMessage(`Hai totalizzato ${totalH} ore questo mese.`);
+                } else {
+                    addAIMessage("Ho analizzato la tua richiesta. Puoi chiedermi informazioni sui 'cantieri', sulle 'ore' o sul 'guadagno', oppure usare i pulsanti rapidi!");
+                }
+            }, 400);
+        }
+
+        // --- Funzioni Export e Backup ---
+        function exportCSV() {
+            const selectedMonth = document.getElementById('filterMonthHome').value;
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+            if (filteredShifts.length === 0) {
+                alert('Nessun turno da esportare per il mese selezionato.');
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFFData,Tipo,Ore,Cantiere,TariffaOraria,Compenso,Note\r\n";
+            filteredShifts.forEach(shift => {
+                const rate = getRate(shift.type);
+                const compenso = shift.hours * rate;
+                const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+                csvContent += [shift.date, shift.type, shift.hours, shift.cantiere || '', rate, compenso, shift.notes || ''].map(csvCell).join(',') + "\r\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `turni_${selectedMonth}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportJSON() {
+            const data = {
+                shifts: shifts,
+                hourlyRate: hourlyRate,
+                nightHourlyRate: nightHourlyRate,
+                rainHourlyRate: rainHourlyRate,
+                plannedShifts: loadArray('plannedShifts'),
+                savedDocuments: loadArray('savedDocuments'),
+                savedPayslips: loadArray('savedPayslips'),
+                monthlyGoal: Number(localStorage.getItem('monthlyGoal') || 0)
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `turniapp_backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.shifts && Array.isArray(imported.shifts) &&
+                        imported.shifts.every(s => s && typeof s.date === 'string' &&
+                            ['Giorno', 'Notte', 'Pioggia'].includes(s.type) &&
+                            Number.isFinite(Number(s.hours)) && Number(s.hours) > 0 && Number(s.hours) <= 24)) {
+                        shifts = imported.shifts.map(s => ({ ...s, id: Number(s.id) || Date.now() + Math.random(), hours: Number(s.hours) }));
+                        if (imported.hourlyRate !== undefined) {
+                            hourlyRate = parseFloat(imported.hourlyRate);
+                            document.getElementById('hourlyRate').value = hourlyRate;
+                            localStorage.setItem('hourlyRate', hourlyRate);
+                        }
+                        if (imported.nightHourlyRate !== undefined) {
+                            nightHourlyRate = parseFloat(imported.nightHourlyRate);
+                            document.getElementById('nightHourlyRate').value = nightHourlyRate;
+                            localStorage.setItem('nightHourlyRate', nightHourlyRate);
+                        }
+                        if (imported.rainHourlyRate !== undefined) {
+                            rainHourlyRate = parseFloat(imported.rainHourlyRate);
+                            document.getElementById('rainHourlyRate').value = rainHourlyRate;
+                            localStorage.setItem('rainHourlyRate', rainHourlyRate);
+                        }
+                        if (Array.isArray(imported.plannedShifts)) { plannedShifts = imported.plannedShifts; localStorage.setItem('plannedShifts', JSON.stringify(plannedShifts)); }
+                        if (Array.isArray(imported.savedDocuments)) { savedDocuments = imported.savedDocuments; localStorage.setItem('savedDocuments', JSON.stringify(savedDocuments)); }
+                        if (Array.isArray(imported.savedPayslips)) { localStorage.setItem('savedPayslips', JSON.stringify(imported.savedPayslips)); }
+                        if (Number.isFinite(Number(imported.monthlyGoal))) { monthlyGoal = Number(imported.monthlyGoal); localStorage.setItem('monthlyGoal', monthlyGoal); }
+                        saveAndRender();
+                        if (typeof renderPlanned === 'function') renderPlanned();
+                        if (typeof renderDocuments === 'function') renderDocuments();
+                        alert('Backup ripristinato con successo!');
+                    } else {
+                        alert('Il file di backup non è valido.');
+                    }
+                } catch (err) {
+                    alert('Errore durante la lettura del file JSON.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Avvio completo gestito in fondo allo script.
+    </script>
+
+    <script>
+    // TurniApp Pro 6.0 - moduli aggiuntivi, compatibili con i dati della 5.0
+    const loadArray = (key) => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
+    let plannedShifts = loadArray('plannedShifts');
+    let savedDocuments = loadArray('savedDocuments');
+    let monthlyGoal = Number(localStorage.getItem('monthlyGoal')||0);
+    function money(n){ return '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+    function selectedMonth(){ return document.getElementById('filterMonthHome').value || new Date().toISOString().slice(0,7); }
+    function switchTab(tab){
+        ['home','calendar','stats','settings'].forEach(t=>{
+            const v=document.getElementById('view-'+t), b=document.getElementById('nav-btn-'+t);
+            if(v) v.classList.toggle('hidden',t!==tab);
+            if(b) b.className='flex flex-col items-center '+(t===tab?'text-indigo-600':'text-slate-400');
+        });
+        if(tab==='stats'){ renderStats(); renderPayslips(); }
+        if(tab==='settings'){ renderPlanned(); renderDocuments(); }
+        if(tab==='calendar') renderApp();
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function renderStats(){
+        const month=selectedMonth(), current=shifts.filter(x=>x.date && x.date.startsWith(month));
+        const total=current.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
+        const goal=monthlyGoal, pct=goal>0?Math.min(100,total/goal*100):0;
+        document.getElementById('goalLabel').textContent=money(goal);
+        document.getElementById('goalProgress').style.width=pct+'%';
+        document.getElementById('goalText').textContent=goal>0?`${money(total)} su ${money(goal)} (${Math.round(pct)}%)`:'Imposta un obiettivo per monitorare i progressi.';
+        document.getElementById('monthlyGoal').value=goal||'';
+        const yearSel=document.getElementById('statsYear'), year=new Date().getFullYear();
+        if(!yearSel.options.length){ for(let y=year-3;y<=year+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===year)o.selected=true;yearSel.appendChild(o);} }
+        const y=Number(yearSel.value||year), ys=shifts.filter(x=>x.date&&x.date.startsWith(String(y)));
+        const yHours=ys.reduce((a,x)=>a+Number(x.hours||0),0), yMoney=ys.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
+        document.getElementById('yearHours').textContent=yHours.toLocaleString('it-IT')+' h';
+        document.getElementById('yearEarnings').textContent=money(yMoney);
+        const months=Array.from({length:12},(_,i)=>{const key=`${y}-${String(i+1).padStart(2,'0')}`;return {name:new Date(y,i,1).toLocaleDateString('it-IT',{month:'short'}),value:ys.filter(x=>x.date.startsWith(key)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0)};});
+        const max=Math.max(1,...months.map(m=>m.value));
+        document.getElementById('yearChart').innerHTML=months.map(m=>`<div class="flex items-center gap-2 text-xs"><span class="w-8 text-slate-500">${m.name}</span><div class="flex-1 h-3 bg-slate-100 rounded overflow-hidden"><div class="h-full bg-indigo-500 rounded" style="width:${m.value/max*100}%"></div></div><span class="w-20 text-right font-medium">${money(m.value)}</span></div>`).join('');
+        const types=['Giorno','Notte','Pioggia'];
+        document.getElementById('typeStats').innerHTML=types.map(t=>{const a=ys.filter(x=>x.type===t),h=a.reduce((z,x)=>z+Number(x.hours||0),0);return `<div class="flex justify-between"><span>${t}: ${a.length} turni</span><b>${h} h · ${money(h*getRate(t))}</b></div>`}).join('');
+    }
+    function saveGoal(){ monthlyGoal=Math.max(0,Number(document.getElementById('monthlyGoal').value)||0);localStorage.setItem('monthlyGoal',monthlyGoal);renderStats(); if(monthlyGoal>0){const m=selectedMonth(), earned=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);if(earned>=monthlyGoal&&window.TurniAssistant)TurniAssistant.react('goal');} }
+    function printMonthlyReport(){
+        const m=selectedMonth(), rows=shifts.filter(x=>x.date&&x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
+        const hours=rows.reduce((a,x)=>a+Number(x.hours||0),0);
+        const w=window.open('','_blank'); if(!w){alert('Consenti i popup per generare il report.');return;}
+        const body=rows.map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${escapeHTML(x.type)}</td><td>${Number(x.hours)}</td><td>${escapeHTML(x.cantiere||'')}</td><td>${escapeHTML(x.notes||'')}</td></tr>`).join('');
+        w.document.write(`<!doctype html><html lang="it"><meta charset="utf-8"><title>Report Turni ${m}</title><style>body{font:14px Arial;padding:24px;color:#222}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#eee}.sum{margin-top:18px;font-weight:bold}</style><h1>TurniApp Pro - Report ${m}</h1><p>Riepilogo dei turni registrati</p><table><thead><tr><th>Data</th><th>Tipo</th><th>Ore</th><th>Cantiere</th><th>Note</th></tr></thead><tbody>${body}</tbody></table><p class="sum">Turni: ${rows.length} · Ore totali: ${hours}</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();
+    }
+    function savePlannedShift(){
+        const date=document.getElementById('planDate').value,type=document.getElementById('planType').value,note=document.getElementById('planNote').value.trim();
+        if(!date){alert('Seleziona una data.');return;}
+        plannedShifts.push({id:Date.now(),date,type,note});localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));document.getElementById('planNote').value='';renderPlanned();
+    }
+    function deletePlanned(id){plannedShifts=plannedShifts.filter(x=>x.id!==id);localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));renderPlanned();}
+    function promotePlanned(id){const p=plannedShifts.find(x=>x.id===id);if(!p)return;document.getElementById('shiftDate').value=p.date;document.getElementById('shiftType').value=p.type;document.getElementById('shiftCantiere').value=p.note||'';switchTab('calendar');}
+    function renderPlanned(){
+        const el=document.getElementById('plannedList');if(!el)return;
+        el.innerHTML=plannedShifts.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<div class="flex items-center justify-between border rounded-lg p-2"><span><b>${escapeHTML(p.date)}</b> · ${escapeHTML(p.type)} ${escapeHTML(p.note||'')}</span><span class="flex gap-2"><button onclick="promotePlanned(${p.id})" class="text-indigo-600">Usa</button><button onclick="deletePlanned(${p.id})" class="text-red-600">✕</button></span></div>`).join('')||'<p class="text-slate-400">Nessun turno pianificato.</p>';
+    }
+    async function requestNotifications(){
+        if(!('Notification' in window)){alert('Notifiche non supportate da questo browser.');return;}
+        const permission=await Notification.requestPermission();alert(permission==='granted'?'Notifiche abilitate. Usa “Verifica promemoria” per controllare i turni imminenti.':'Permesso notifiche non concesso.');
+    }
+    function notifyUpcoming(){
+        if(!('Notification' in window)||Notification.permission!=='granted'){alert('Prima attiva le notifiche.');return;}
+        const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(today.getDate()+1);
+        const upcoming=plannedShifts.filter(p=>{const d=new Date(p.date+'T00:00:00');return d.getTime()===tomorrow.getTime();});
+        if(!upcoming.length){alert('Nessun turno pianificato per domani.');return;}
+        upcoming.forEach(p=>new Notification('TurniApp Pro · Turno domani',{body:`${p.type}${p.note?' · '+p.note:''}`})); 
+    }
+    function saveDocument(){
+        const f=document.getElementById('docInput').files[0];if(!f)return alert('Scegli prima un file.');
+        if(f.size>1500000)return alert('File troppo grande: massimo 1,5 MB per documento.');
+        const reader=new FileReader();reader.onload=()=>{savedDocuments.push({id:Date.now(),name:f.name,type:f.type,data:reader.result,date:new Date().toLocaleDateString('it-IT')});try{localStorage.setItem('savedDocuments',JSON.stringify(savedDocuments));renderDocuments();document.getElementById('docInput').value='';}catch(e){alert('Memoria del browser piena. Esporta o rimuovi alcuni documenti.');}};reader.readAsDataURL(f);
+    }
+    function renderDocuments(){
+        const el=document.getElementById('documentList');if(!el)return;
+        el.innerHTML=savedDocuments.map(d=>`<div class="flex items-center justify-between border rounded-lg p-2 gap-2"><a class="text-indigo-700 underline min-w-0 truncate" href="${d.data}" target="_blank" rel="noopener">${escapeHTML(d.name)}</a><button onclick="deleteDocument(${d.id})" class="text-red-600">Elimina</button></div>`).join('')||'<p class="text-slate-400">Nessun documento salvato.</p>';
+    }
+    function deleteDocument(id){if(!confirm('Eliminare questo documento?'))return;savedDocuments=savedDocuments.filter(d=>d.id!==id);localStorage.setItem('savedDocuments',JSON.stringify(savedDocuments));renderDocuments();}
+    let savedPayslips = loadArray('savedPayslips');
+    function parseItalianNumber(v){ if(v==null)return null; const n=Number(String(v).replace(/\./g,'').replace(',','.').replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?n:null; }
+    function firstAmountAfter(text, labels){
+        for(const label of labels){
+            const re=new RegExp(label+'[\\s\\S]{0,100}?([0-9]{1,3}(?:\\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})','i');
+            const m=text.match(re); if(m) return parseItalianNumber(m[1]);
+        } return null;
+    }
+    function firstNumberAfter(text, label){ const re=new RegExp(label+'[\\s\\S]{0,500}?([0-9]{1,4}(?:,[0-9]{1,2})?)','i');const m=text.match(re);return m?parseItalianNumber(m[1]):null; }
+    function firstDecimalOnMatchingLine(text, pattern){const line=text.split(/\n/).find(x=>pattern.test(x));if(!line)return null;const m=line.match(/([0-9]{1,4},[0-9]{2})/);return m?parseItalianNumber(m[1]):null;}
+    function moneyFromLine(text, pattern){const line=text.split(/\n/).find(x=>pattern.test(x));if(!line)return null;const a=[...line.matchAll(/([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})/g)].map(m=>parseItalianNumber(m[1]));return a.length?a[a.length-1]:null;}
+    function rowAmounts(lines, pattern, offset=1){
+        const indices=lines.map((x,i)=>pattern.test(x)?i:-1).filter(i=>i>=0); if(!indices.length)return [];
+        for(const idx of indices){ for(let j=idx;j<=Math.min(lines.length-1,idx+offset);j++){
+            const a=[...lines[j].matchAll(/([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})/g)].map(m=>parseItalianNumber(m[1]));
+            if(a.length)return a;
+        }} return [];
+    }
+    function extractPayslipFields(text){
+        const t=text.replace(/\u00a0/g,' ').replace(/\r/g,'\n');
+        const lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean);
+        const totals=rowAmounts(lines,/TOTALE COMPETENZE/i,2);
+        const taxRow=rowAmounts(lines,/^MESE\b/i,1);
+        const contribRow=rowAmounts(lines,/TRATTENUTE\s+[0-9]/i,1);
+        const gross=totals.length?totals[0]:firstAmountAfter(t,['TOTALE COMPETENZE']);
+        const deduct=totals.length>1?totals[1]:firstAmountAfter(t,['TOTALE TRATTENUTE']);
+        const net=totals.length?totals[totals.length-1]:firstAmountAfter(t,['NETTO A PAGARE']);
+        const taxable=taxRow.length?taxRow[0]:firstAmountAfter(t,['IMPONIBILE LORDO']);
+        const irpef=taxRow.length?taxRow[taxRow.length-1]:firstAmountAfter(t,['IMPOSTA NETTA']);
+        const contrib=contribRow.length?contribRow[contribRow.length-1]:firstAmountAfter(t,['TOT\\.? CONTRIBUTI','TOTALE CONTRIBUTI']);
+        const ordinary=firstNumberAfter(t,'ORE/GIORNI ORDINARI') ?? firstNumberAfter(t,'ORE LAVORATE') ?? firstNumberAfter(t,'ORE LAV\\.');
+        const night=firstDecimalOnMatchingLine(t,/MAGG\.?\s*LAV\.?\s*NOTT|MAGG\.?NOTT/i) ?? firstNumberAfter(t,'MAGG\\.?NOTT');
+        const premiumLines=t.split(/\n/).filter(x=>/^\s*C\s+\d+\s+\d{4}/i.test(x) && /MAGG\.|MAGGIORAZ|IND\.CANT|LAV\.DOMEN/i.test(x));
+        const premiums=premiumLines.map(x=>{const a=[...x.matchAll(/([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})/g)].map(m=>parseItalianNumber(m[1]));return a.length?a[a.length-1]:0;}).reduce((a,b)=>a+b,0);
+        const monthMatch=t.match(/PERIODO RETRIBUZIONE\s*([A-ZÀ-Ù]+)\s*(20\d{2})/i)||t.match(/MESE DI:\s*([A-ZÀ-Ù]+)\s*(20\d{2})/i);
+        const months={GENNAIO:'01',FEBBRAIO:'02',MARZO:'03',APRILE:'04',MAGGIO:'05',GIUGNO:'06',LUGLIO:'07',AGOSTO:'08',SETTEMBRE:'09',OTTOBRE:'10',NOVEMBRE:'11',DICEMBRE:'12'};
+        const month=monthMatch?(monthMatch[2]+'-'+(months[monthMatch[1].toUpperCase()]||'01')):new Date().toISOString().slice(0,7);
+        return {month,gross,deduct,net,taxable,irpef,contrib,ordinary,night,premiums,notes:premiumLines.join('\n')};
+    }
+    async function readPayslip(file){
+        if(!file)return;if(window.TurniAssistant)TurniAssistant.react('reading');const status=document.getElementById('payslipStatus');const review=document.getElementById('payslipReview');review.classList.add('hidden');status.textContent='Lettura del documento in corso…';
+        try{
+            let text='';
+            if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+                if(!window.pdfjsLib)throw new Error('Lettore PDF non caricato. Controlla la connessione e riprova.');
+                pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const data=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data}).promise;
+                for(let i=1;i<=pdf.numPages;i++){
+                    const page=await pdf.getPage(i),content=await page.getTextContent();
+                    const grouped={};
+                    content.items.forEach(item=>{const y=Math.round(item.transform?.[5]||0);(grouped[y]||(grouped[y]=[])).push(item);});
+                    let pageText=Object.keys(grouped).sort((a,b)=>Number(b)-Number(a)).map(y=>grouped[y].sort((a,b)=>(a.transform?.[4]||0)-(b.transform?.[4]||0)).map(x=>x.str).join(' ')).join('\n');
+                    if(pageText.replace(/\s/g,'').length<35){
+                        if(!window.Tesseract)throw new Error('OCR non disponibile per questo PDF scannerizzato.');
+                        const vp=page.getViewport({scale:1.7}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+                        const result=await Tesseract.recognize(canvas,'ita+eng');pageText=result.data.text;
+                    }
+                    text+='\n'+pageText;
+                    status.textContent=`Lettura pagina ${i} di ${pdf.numPages}…`;
+                }
+            }else if(file.type.startsWith('image/')){
+                if(!window.Tesseract)throw new Error('Motore OCR non caricato. Controlla la connessione e riprova.');
+                const result=await Tesseract.recognize(file,'ita+eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Riconoscimento testo '+Math.round((m.progress||0)*100)+'%…';}});text=result.data.text;
+            }else throw new Error('Formato non supportato. Carica PDF, JPG o PNG.');
+            const d=extractPayslipFields(text);document.getElementById('psMonth').value=d.month;
+            const map={psNet:d.net,psGross:d.gross,psDeduct:d.deduct,psTaxable:d.taxable,psIrpef:d.irpef,psContrib:d.contrib,psOrdinary:d.ordinary,psNight:d.night,psPremium:d.premiums};
+            Object.entries(map).forEach(([id,v])=>document.getElementById(id).value=v==null?'':Number(v.toFixed(2)));
+            document.getElementById('psNotes').value=d.notes||'Nessuna voce di maggiorazione riconosciuta automaticamente.';
+            review.classList.remove('hidden');status.textContent='Lettura completata: controlla e correggi i campi evidenziati prima di salvare.';if(window.TurniAssistant)TurniAssistant.react('read-done');
+        }catch(e){status.textContent='Non sono riuscito a leggere il documento: '+e.message;}
+    }
+    function savePayslip(){
+        const val=id=>{const x=document.getElementById(id).value;return x===''?null:Number(x);};
+        const rec={id:Date.now(),month:document.getElementById('psMonth').value||new Date().toISOString().slice(0,7),net:val('psNet'),gross:val('psGross'),deduct:val('psDeduct'),taxable:val('psTaxable'),irpef:val('psIrpef'),contrib:val('psContrib'),ordinary:val('psOrdinary'),night:val('psNight'),premiums:val('psPremium'),notes:document.getElementById('psNotes').value};
+        if(Object.values(rec).every(v=>v===null||v===''))return alert('Non ci sono dati da salvare.');
+        savedPayslips=savedPayslips.filter(x=>x.month!==rec.month);savedPayslips.push(rec);
+        try{localStorage.setItem('savedPayslips',JSON.stringify(savedPayslips));renderPayslips();document.getElementById('payslipStatus').textContent='Busta paga salvata. Puoi correggere o sostituire il mese caricando di nuovo il cedolino.';}
+        catch(e){alert('Memoria piena. Esporta il backup e libera spazio.');}
+    }
+    function renderPayslips(){const el=document.getElementById('payslipList');if(!el)return;el.innerHTML=savedPayslips.sort((a,b)=>b.month.localeCompare(a.month)).map(x=>`<div class="border rounded-lg p-2 space-y-1"><div class="flex justify-between"><b>${escapeHTML(x.month)}</b><b>${x.net==null?'Netto non letto':money(x.net)}</b></div><div class="text-slate-500">Competenze ${x.gross==null?'—':money(x.gross)} · Trattenute ${x.deduct==null?'—':money(x.deduct)} · IRPEF ${x.irpef==null?'—':money(x.irpef)}</div><button onclick="deletePayslip(${x.id})" class="text-red-600">Elimina</button></div>`).join('')||'<p class="text-slate-400">Nessuna busta paga salvata.</p>';}
+    function deletePayslip(id){if(!confirm('Eliminare questa busta paga?'))return;savedPayslips=savedPayslips.filter(x=>x.id!==id);localStorage.setItem('savedPayslips',JSON.stringify(savedPayslips));renderPayslips();}
+
+
+    // TurniApp Pro 6.2 — confronto mensile turni / cedolino.
+    function comparisonForMonth(month){
+        const monthShifts = shifts.filter(s => s.date && s.date.startsWith(month));
+        const workedHours = monthShifts.reduce((a,s) => a + Number(s.hours || 0), 0);
+        const estimated = monthShifts.reduce((a,s) => a + Number(s.hours || 0) * getRate(s.type), 0);
+        const slip = savedPayslips.find(p => p.month === month) || null;
+        const hasSlipHours = slip && (slip.ordinary != null || slip.night != null);
+        const slipHours = hasSlipHours ? Number(slip.ordinary || 0) + Number(slip.night || 0) : null;
+        return {month, monthShifts, workedHours, estimated, slip, slipHours,
+            hourDelta: slipHours == null ? null : workedHours - slipHours,
+            netDelta: slip && slip.net != null ? estimated - Number(slip.net) : null};
+    }
+    function renderPayComparison(){
+        const select = document.getElementById('comparisonMonth');
+        const summary = document.getElementById('comparisonSummary');
+        const warnings = document.getElementById('comparisonWarnings');
+        if(!select || !summary || !warnings) return;
+        const months = [...new Set([...shifts.map(s => s.date && s.date.slice(0,7)),
+            ...savedPayslips.map(p => p.month)].filter(Boolean))].sort().reverse();
+        const previous = select.value;
+        select.innerHTML = months.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
+        if(months.includes(previous)) select.value = previous;
+        else if(months.includes(selectedMonth())) select.value = selectedMonth();
+        if(!select.value){
+            summary.innerHTML = '<p class="col-span-2 text-slate-500">Registra un turno o salva una busta paga per iniziare.</p>';
+            warnings.innerHTML = ''; return;
+        }
+        const d = comparisonForMonth(select.value), p = d.slip;
+        const fh = v => v == null ? 'Non disponibile' : Number(v).toLocaleString('it-IT',{maximumFractionDigits:2})+' h';
+        const fe = v => v == null ? 'Non disponibile' : money(v);
+        const card = (label,value) => `<div class="bg-slate-50 rounded-lg p-3"><div class="text-[11px] text-slate-500">${label}</div><b>${value}</b></div>`;
+        summary.innerHTML = card('Ore dai turni',fh(d.workedHours)) +
+            card('Ore da busta paga',fh(d.slipHours)) +
+            card('Guadagno stimato',fe(d.estimated)) +
+            card('Netto pagato',fe(p ? p.net : null));
+        const notes = [];
+        if(!p) notes.push('🟠 Nessuna busta paga salvata per questo mese.');
+        else if(d.slipHours == null) notes.push('🟠 Ore del cedolino non disponibili: controlla e inserisci le ore ordinarie/notturne nella scheda busta paga.');
+        else if(Math.abs(d.hourDelta) > 0.01) notes.push(`🔴 Differenza ore: ${d.hourDelta > 0 ? '+' : ''}${d.hourDelta.toLocaleString('it-IT',{maximumFractionDigits:2})} h (turni meno cedolino). Verifica il periodo e le voci.`);
+        else notes.push('🟢 Le ore confrontabili coincidono.');
+        if(p && p.net != null) notes.push(`ℹ️ Differenza stima turni - netto: ${money(d.netDelta)}. Non indica da sola un errore di paga.`);
+        warnings.innerHTML = notes.map(n=>`<p>${n}</p>`).join('');
+    }
+    function printComparisonReport(){
+        const month = document.getElementById('comparisonMonth')?.value;
+        if(!month) return alert('Non ci sono mesi da confrontare.');
+        const d = comparisonForMonth(month);
+        const fmt = v => v == null ? 'Non disponibile' : Number(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+        const rows = d.monthShifts.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s =>
+            `<tr><td>${escapeHTML(s.date)}</td><td>${escapeHTML(s.type || '')}</td><td>${fmt(Number(s.hours||0))}</td><td>${escapeHTML(s.cantiere || '—')}</td></tr>`).join('');
+        const w = window.open('', '_blank');
+        if(!w) return alert('Consenti le finestre popup per generare il report.');
+        const slipHours = d.slipHours == null ? 'Non disponibili' : fmt(d.slipHours)+' h';
+        w.document.open();
+        w.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report ore ${escapeHTML(month)}</title>
+        <style>body{font:14px Arial,sans-serif;margin:28px;color:#222}h1{font-size:21px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.box{padding:10px;border:1px solid #bbb;margin:8px 0}small{color:#555}@media print{button{display:none}}</style></head><body>
+        <h1>TurniApp Pro — Report ore lavorate</h1><p>Mese: <b>${escapeHTML(month)}</b></p>
+        <div class="box">Ore registrate dai turni: <b>${fmt(d.workedHours)} h</b><br>Ore da cedolino (ordinarie + notturne): <b>${slipHours}</b><br>Differenza ore: <b>${d.hourDelta==null?'Non calcolabile':fmt(d.hourDelta)+' h'}</b></div>
+        <h2>Turni registrati</h2><table><thead><tr><th>Data</th><th>Tipo turno</th><th>Ore</th><th>Cantiere / Luogo</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Nessun turno registrato</td></tr>'}</tbody></table>
+        <p><small>Report riepilogativo delle ore. Verificare che il periodo e le voci orarie del cedolino siano confrontabili con i turni registrati.</small></p>
+        <button onclick="window.print()">Stampa / Salva come PDF</button><script>window.onload=()=>window.print()<\/script>
+<style id="ta70-style">
+:root{--ta70:#4f46e5;--ta70-ink:#172554;--ta70-bg:#f4f6ff}
+body{background:var(--ta70-bg)!important}
+body.ta70-dark{background:#0b1220!important;color:#e5e7eb!important}
+body.ta70-dark .bg-white,body.ta70-dark section.bg-white{background:#172033!important;color:#e5e7eb!important;border-color:#29364d!important}
+body.ta70-dark .text-slate-800,body.ta70-dark .text-slate-700,body.ta70-dark .text-slate-600{color:#e5e7eb!important}
+body.ta70-dark .text-slate-500,body.ta70-dark .text-slate-400{color:#aab7ca!important}
+#ta70-welcome{background:linear-gradient(130deg,#101b45,#4338ca 65%,#7c3aed);color:white;border-radius:22px;padding:18px;box-shadow:0 12px 30px #312e8130;position:relative;overflow:hidden}
+#ta70-welcome:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-65px;top:-75px;background:#ffffff16}
+.ta70-eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#c7d2fe;font-weight:800}
+.ta70-title{font-size:22px;font-weight:850;line-height:1.15;margin:7px 0}
+.ta70-sub{font-size:11px;color:#dbeafe;max-width:260px}
+.ta70-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.ta70-tile{background:#fff;border:1px solid #e8eaf5;border-radius:15px;padding:12px;text-align:left;box-shadow:0 3px 12px #1725540a;color:#1e293b}
+.ta70-tile b{display:block;font-size:12px;margin-top:5px}.ta70-tile span{font-size:20px}
+.ta70-panel{background:white;border:1px solid #e7eaf3;border-radius:17px;padding:14px;margin-top:12px;color:#1e293b}
+.ta70-panel h3{font-size:13px;font-weight:800;margin-bottom:8px}
+.ta70-muted{font-size:10px;color:#64748b;line-height:1.45}
+.ta70-bar{height:9px;background:#e8eaf5;border-radius:20px;overflow:hidden}.ta70-bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#6366f1,#a78bfa)}
+.ta70-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;margin:8px 0}
+.ta70-pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:#eef2ff;color:#4338ca;font-size:10px;font-weight:750}
+.ta70-action{border:0;border-radius:10px;background:#eef2ff;color:#3730a3;padding:9px 11px;font-size:11px;font-weight:750}
+body.ta70-dark .ta70-tile,body.ta70-dark .ta70-panel{background:#172033;color:#e5e7eb;border-color:#29364d}
+body.ta70-dark .ta70-muted{color:#aab7ca}body.ta70-dark .ta70-bar{background:#344158}
+nav{backdrop-filter:blur(16px);background:#ffffffed!important}
+nav button{min-width:54px}
+</style>
+<script id="ta70-app">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const money=n=>'€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const month=()=>($('filterMonthHome')?.value||new Date().toISOString().slice(0,7));
+const all=()=>Array.isArray(window.shifts)?window.shifts:[];
+const hours=a=>a.reduce((n,s)=>n+Number(s.hours||0),0);
+const amount=a=>a.reduce((n,s)=>n+Number(s.hours||0)*(typeof getRate==='function'?Number(getRate(s.type)||0):0),0);
+function addHome(){
+ const home=$('view-home');if(!home||$('ta70-welcome'))return;
+ const hero=document.createElement('section');hero.id='ta70-welcome';
+ hero.innerHTML='<div class="ta70-eyebrow">TurniApp Pro · versione 7.0</div><div class="ta70-title">Il tuo lavoro,<br>sempre sotto controllo.</div><div class="ta70-sub">Una panoramica più chiara di turni, cantieri e busta paga.</div><div style="display:flex;gap:7px;margin-top:13px;flex-wrap:wrap"><span class="ta70-pill">DEMO INTERATTIVA</span><span style="font-size:10px;color:#dbeafe;padding:5px 0">I tuoi dati 6.4 restano sul dispositivo</span></div>';
+ const header=home.querySelector('header');header?.insertAdjacentElement('afterend',hero);
+ const hub=document.createElement('section');hub.id='ta70-hub';hub.className='ta70-grid';
+ hub.innerHTML='<button class="ta70-tile" data-tab="calendar"><span>🗓️</span><b>Turni e calendario</b><small class="ta70-muted">Registra e modifica</small></button><button class="ta70-tile" data-tab="stats"><span>📈</span><b>Statistiche</b><small class="ta70-muted">Mese e anno</small></button><button class="ta70-tile" data-tab="stats"><span>🧾</span><b>Buste paga</b><small class="ta70-muted">OCR e verifiche</small></button><button class="ta70-tile" data-tab="settings"><span>🛡️</span><b>Backup e impostazioni</b><small class="ta70-muted">Proteggi i tuoi dati</small></button>';
+ hero.insertAdjacentElement('afterend',hub);
+ hub.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+ const insight=document.createElement('section');insight.id='ta70-insight';insight.className='ta70-panel';insight.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>Il tuo riepilogo intelligente</h3><span class="ta70-pill">LIVE</span></div><div id="ta70-insight-content"></div>';
+ hub.insertAdjacentElement('afterend',insight);
+}
+function addStats(){
+ const v=$('view-stats');if(!v||$('ta70-analytics'))return;
+ const p=document.createElement('section');p.id='ta70-analytics';p.className='ta70-panel';
+ p.innerHTML='<h3>📊 Analisi attività</h3><div id="ta70-stats-content"></div><p class="ta70-muted">Le stime economiche usano le tariffe configurate nell’app. Non rappresentano il netto garantito in busta paga.</p>';
+ v.insertAdjacentElement('afterbegin',p);
+}
+function refresh(){
+ const m=month(),rows=all().filter(s=>String(s.date||'').startsWith(m)),h=hours(rows),e=amount(rows);
+ const types=['Giorno','Notte','Pioggia'].map(t=>({t,h:hours(rows.filter(s=>s.type===t))}));
+ const content=$('ta70-insight-content');
+ if(content){content.innerHTML='<div class="ta70-grid"><div><div class="ta70-muted">Ore registrate</div><b style="font-size:21px">'+h.toLocaleString('it-IT')+' h</b></div><div><div class="ta70-muted">Stima lorda configurata</div><b style="font-size:19px">'+money(e)+'</b></div></div>'+types.map(x=>'<div class="ta70-row"><span>'+x.t+'</span><b>'+x.h.toLocaleString('it-IT')+' h</b></div>').join('')+'<div class="ta70-muted">Mese selezionato: '+m+'</div>';}
+ const stats=$('ta70-stats-content');
+ if(stats){const max=Math.max(1,...types.map(x=>x.h));stats.innerHTML='<div class="ta70-grid"><div><div class="ta70-muted">Turni</div><b style="font-size:20px">'+rows.length+'</b></div><div><div class="ta70-muted">Ore totali</div><b style="font-size:20px">'+h.toLocaleString('it-IT')+' h</b></div></div>'+types.map(x=>'<div class="ta70-row"><span>'+x.t+'</span><b>'+x.h.toLocaleString('it-IT')+' h</b></div><div class="ta70-bar"><i style="width:'+(x.h/max*100)+'%"></i></div>').join('')+'<div class="ta70-row"><span>Stima economica</span><b>'+money(e)+'</b></div>';}
+}
+function setupNav(){
+ const original=window.switchTab;
+ if(typeof original==='function'&&!original.__ta70){const wrapped=function(tab){original(tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('text-indigo-600',b.id==='nav-btn-'+tab));};wrapped.__ta70=true;window.switchTab=wrapped;}
+}
+function setupTheme(){
+ const saved=localStorage.getItem('ta70-theme')||'light';document.body.classList.toggle('ta70-dark',saved==='dark');
+ const settings=$('view-settings');if(settings&&!$('ta70-theme-panel')){
+ const p=document.createElement('section');p.id='ta70-theme-panel';p.className='ta70-panel';p.innerHTML='<h3>🎨 Aspetto 7.0</h3><div class="ta70-row"><span>Modalità scura</span><button id="ta70-theme-toggle" class="ta70-action">'+(saved==='dark'?'Attiva chiara':'Attiva scura')+'</button></div><p class="ta70-muted">La preferenza viene salvata su questo dispositivo.</p>';settings.append(p);
+ $('ta70-theme-toggle').onclick=()=>{const dark=!document.body.classList.contains('ta70-dark');document.body.classList.toggle('ta70-dark',dark);localStorage.setItem('ta70-theme',dark?'dark':'light');$('ta70-theme-toggle').textContent=dark?'Attiva chiara':'Attiva scura';};
+ }
+}
+function setupBackup(){
+ const settings=$('view-settings');if(!settings||$('ta70-backup'))return;
+ const p=document.createElement('section');p.id='ta70-backup';p.className='ta70-panel';p.innerHTML='<h3>🛡️ Backup dei dati</h3><p class="ta70-muted">Esporta una copia JSON di turni, tariffe e preferenze. Conserva il file anche fuori dal telefono.</p><button id="ta70-export" class="ta70-action" style="margin-top:9px">Esporta backup JSON</button>';
+ settings.append(p);$('ta70-export').onclick=()=>{const data={version:'7.0-demo',exportedAt:new Date().toISOString(),shifts:all(),hourlyRate:localStorage.getItem('hourlyRate'),nightHourlyRate:localStorage.getItem('nightHourlyRate'),rainHourlyRate:localStorage.getItem('rainHourlyRate')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='turniapp-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+}
+function init(){addHome();addStats();setupNav();setupTheme();setupBackup();refresh();const old=window.renderApp;if(typeof old==='function'&&!old.__ta70){const wrap=function(){const r=old.apply(this,arguments);refresh();return r;};wrap.__ta70=true;window.renderApp=wrap;}document.addEventListener('change',e=>{if(e.target?.id==='filterMonthHome'||e.target?.id==='filterMonthCalendar')setTimeout(refresh,0);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+</body></html>`);
+        w.document.close();
+    }
+    const renderStats62 = renderStats;
+    renderStats = function(){ renderStats62(); renderPayComparison(); };
+
+    // Migrazione e salvataggio automatico locale: gli export rimangono disponibili anche offline.
+    const originalSaveAndRender=saveAndRender;
+    saveAndRender=function(){originalSaveAndRender();if(!document.getElementById('view-stats').classList.contains('hidden'))renderStats();};
+    document.getElementById('planDate').value=new Date().toISOString().slice(0,10);
+    renderApp();
+    </script>
+
+
+    <script>
+    // Assistente virtuale 6.3: 20 personaggi a corpo intero, reazioni e animazioni locali.
+    (function(){
+      // Stato indipendente e persistente dell'assistente mascotte.
+      let visible = true; // Nella demo 6.4 Tino è visibile al primo avvio.
+      let selected = Math.max(0, Math.min(19, Number(localStorage.getItem('ta-character') || 0)));
+      let animations = localStorage.getItem('ta-animations') !== '0';
+      let movement = localStorage.getItem('ta-movement') !== '0';
+      const messages = {
+        hello:['Ciao! Sono qui per aiutarti! 👋','Eccomi, pronto per un nuovo turno!'],
+        goal:['Obiettivo raggiunto! Grande lavoro! 🎉'],
+        night:['Turno di notte: forza, ci sono! 🌙'],
+        rain:['Piove? Non ci ferma nessuno! 🌧️'],
+        warning:['Attenzione, controlliamo insieme! ⚠️']
+      };
+      const characters=[
+        ['🤖','Tino','#2563eb','robot','⚡'],['👷','Capocantiere','#d97706','human','⛑️'],['👨‍🔧','Tecnico','#1d4ed8','human','🔧'],['👩‍🔧','Tecnica','#0f766e','human','🛠️'],
+        ['🐶','Cagnolino','#b77943','animal','🦴'],['🐱','Gattino','#94a3b8','animal','🔔'],['🦊','Volpe','#ea580c','animal','🍂'],['🦁','Leone','#ca8a04','animal','👑'],
+        ['🐼','Panda','#334155','animal','🎋'],['🦖','Dinosauro','#16a34a','dino','🦕'],['🧑‍🚀','Astronauta','#64748b','human','🚀'],['🦸','Supereroe','#dc2626','hero','⭐'],
+        ['🧙','Mago','#7c3aed','human','✨'],['🧑‍🚒','Pompiere','#ea580c','human','🚒'],['🧭','Esploratore','#92400e','human','🧭'],['🐸','Ranocchio','#65a30d','animal','🍀'],
+        ['🐧','Pinguino','#0e7490','animal','❄️'],['🐻','Orsetto','#a16207','animal','🍯'],['🦉','Gufo','#78350f','animal','📚'],['👾','Alieno','#7c3aed','alien','💫']
+      ];
+      // Avatar 3D WebGL: modello robotico articolato, con animazioni in tempo reale.
+      // Tino 3D: materiali premium, volto espressivo e rig facciale.
+      function renderClassicCharacter(){
+        const el=document.getElementById('ta-avatar');if(!el)return;
+        const ch=characters[selected]||characters[0],name=ch[1],color=ch[2];
+        const animals=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'];
+        const animal=animals.includes(name),robot=name==='Robot',alien=name==='Alieno',dino=name==='Dinosauro';
+        const fur=animal?(name==='Panda'?'#f8fafc':name==='Pinguino'?'#dbeafe':name==='Ranocchio'?'#8bd13f':name==='Volpe'?'#fb923c':name==='Leone'?'#f5bd32':name==='Dinosauro'?'#67c96b':name==='Gattino'?'#cbd5e1':name==='Cagnolino'?'#c58a55':name==='Orsetto'?'#b77943':'#a8a29e'):'#f2c7a5';
+        const suit=robot?'#71869b':name==='Capocantiere'?'#f5a623':name==='Pompiere'?'#e34242':name==='Astronauta'?'#e7edf5':name==='Mago'?'#7852c9':name==='Supereroe'?'#3278dc':animal?fur:color;
+        const dark=['Panda','Pinguino','Gufo'].includes(name)?'#334155':'#354052';
+        const ears=['Cagnolino','Gattino','Volpe','Orsetto','Panda','Leone','Ranocchio'].includes(name);
+        const earFill=name==='Panda'?'#202938':name==='Leone'?'#e9a51c':name==='Volpe'?'#f97316':fur;
+        const face=robot||alien?'#23334b':fur;
+        const eye=robot||alien?'#9cf4ff':'#263449';
+        const tail=['Cagnolino','Gattino','Volpe','Leone','Dinosauro','Orsetto'].includes(name)
+          ?'<path d="M62 88 Q83 83 79 101 Q75 110 67 103" fill="none" stroke="'+fur+'" stroke-width="10" stroke-linecap="round"/><path d="M76 98 Q80 100 77 105" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>':'';
+        const earsSvg=ears?'<path d="M29 37 Q19 10 35 17 L44 31 M57 31 Q67 10 77 20 L67 40" fill="'+earFill+'" stroke="#354052" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 28 L35 34 M70 29 L65 35" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>':'';
+        const head=name==='Dinosauro'
+          ?'<path d="M28 49 Q18 26 35 16 Q55 5 69 25 L78 39 L70 58 L40 61Z" fill="url(#taHead)" stroke="#354052" stroke-width="2.5"/><path d="M34 17 L39 7 L45 17 L51 5 L57 18" fill="'+fur+'" stroke="#354052" stroke-width="2"/>'
+          :'<ellipse cx="48" cy="39" rx="'+(name==='Pinguino'?22:23)+'" ry="'+(name==='Pinguino'?25:24)+'" fill="url(#taHead)" stroke="#354052" stroke-width="2.5"/>';
+        const muzzle=animal?'<ellipse cx="48" cy="48" rx="12" ry="8" fill="#fff1df" stroke="#d7bba4" stroke-width="1"/><path d="M45 45 Q48 42 51 45" stroke="#6b4b45" stroke-width="2" fill="none"/>':'';
+        const eyes=robot?'<rect x="30" y="29" width="36" height="19" rx="9" fill="#1e293b" stroke="#a5d9ef" stroke-width="2"/><ellipse cx="40" cy="38" rx="3.5" ry="4" fill="#8df3ff"/><ellipse cx="56" cy="38" rx="3.5" ry="4" fill="#8df3ff"/>'
+          :alien?'<ellipse cx="48" cy="39" rx="18" ry="22" fill="#26356c"/><ellipse cx="40" cy="38" rx="5" ry="8" fill="#b9ffdf"/><ellipse cx="56" cy="38" rx="5" ry="8" fill="#b9ffdf"/>'
+          :'<ellipse cx="39" cy="39" rx="3" ry="4" fill="'+eye+'"/><ellipse cx="57" cy="39" rx="3" ry="4" fill="'+eye+'"/><circle cx="40" cy="38" r="1" fill="#fff"/><circle cx="58" cy="38" r="1" fill="#fff"/><path d="M42 53 Q48 58 54 53" fill="none" stroke="#a65355" stroke-width="2.4" stroke-linecap="round"/>';
+        const headwear=name==='Capocantiere'?'<path d="M24 28 Q27 10 48 10 Q68 10 72 28Z" fill="#ffd33d" stroke="#8c651d" stroke-width="2.5"/><path d="M20 29 H76" stroke="#e9a91f" stroke-width="6" stroke-linecap="round"/><path d="M34 18 Q48 12 62 18" stroke="#fff5b4" stroke-width="3" fill="none"/>'
+          :name==='Astronauta'?'<path d="M22 42 Q17 4 48 5 Q79 4 74 42" fill="#dbe8f3" stroke="#8b9aaa" stroke-width="5"/><path d="M28 34 Q48 15 68 34" fill="none" stroke="#8bd8f3" stroke-width="6"/><path d="M30 26 Q48 13 65 26" stroke="#fff" stroke-width="3" fill="none"/>'
+          :name==='Mago'?'<path d="M24 29 L48 0 L72 29Z" fill="#6842bb" stroke="#35275d" stroke-width="2.5"/><path d="M21 30 H75" stroke="#f4cf58" stroke-width="5" stroke-linecap="round"/><path d="M48 9 L51 16 L58 17 L52 22 L54 29 L48 25 L42 29 L44 22 L38 17 L45 16Z" fill="#ffe58a"/>'
+          :name==='Pompiere'?'<path d="M25 29 Q29 9 48 10 Q67 9 71 29Z" fill="#e54848" stroke="#8e2929" stroke-width="2.5"/><path d="M26 27 H70" stroke="#ffc65b" stroke-width="4"/>'
+          :name==='Esploratore'?'<path d="M25 29 Q29 11 48 12 Q67 11 71 29Z" fill="#b77b35" stroke="#70451f" stroke-width="2.5"/><path d="M20 30 H76" stroke="#8d5b29" stroke-width="5" stroke-linecap="round"/>'
+          :name==='Supereroe'?'<path d="M30 24 Q48 8 66 24 L72 39 Q48 31 24 39Z" fill="#df3f48" stroke="#87313d" stroke-width="2"/>'
+          :(name==='Tecnico'||name==='Tecnica')?'<path d="M27 27 Q48 8 69 27" stroke="'+color+'" stroke-width="8" fill="none" stroke-linecap="round"/>'
+          :name==='Leone'?'<circle cx="48" cy="39" r="28" fill="none" stroke="#d88a19" stroke-width="9"/>':'';
+        const arms='<g class="ta-arm ta-back"><path d="M33 72 Q18 78 19 99" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="19" cy="101" rx="7" ry="8" fill="url(#taSkin)" stroke="#354052" stroke-width="1.5"/></g><g class="ta-arm"><path d="M63 72 Q78 78 77 99" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="77" cy="101" rx="7" ry="8" fill="url(#taSkin)" stroke="#354052" stroke-width="1.5"/></g>';
+        const legs='<g class="ta-leg ta-back"><path d="M40 104 L36 125" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="32" cy="127" rx="11" ry="6" fill="#354052"/><path d="M25 125 Q32 121 39 125" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></g><g class="ta-leg"><path d="M56 104 L60 125" stroke="url(#taSuit)" stroke-width="13" stroke-linecap="round"/><ellipse cx="64" cy="127" rx="11" ry="6" fill="#354052"/><path d="M57 125 Q64 121 71 125" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/></g>';
+        const belly=animal?'<ellipse cx="48" cy="88" rx="13" ry="17" fill="#fff0d9" opacity=".92"/>':'';
+        const chest=name==='Capocantiere'?'<path d="M38 71 L48 79 L58 71 L61 103 L35 103Z" fill="#ffe08a" opacity=".8"/>'
+          :name==='Astronauta'?'<rect x="40" y="79" width="16" height="15" rx="3" fill="#55b9e8" stroke="#536779" stroke-width="1.5"/><circle cx="48" cy="86" r="3" fill="#e5fbff"/>'
+          :name==='Supereroe'?'<path d="M33 70 L48 79 L63 70 L70 106 L26 106Z" fill="#e54848" opacity=".95"/>'
+          :name==='Gufo'?'<path d="M34 77 L48 67 L62 77 L58 101 L38 101Z" fill="#c18a42"/>':'';
+        const accessory=name==='Tecnico'?'<path d="M57 74 L71 83 L64 91 L52 82Z" fill="#94a3b8" stroke="#354052" stroke-width="2"/>'
+          :name==='Tecnica'?'<path d="M57 74 L71 83 L64 91 L52 82Z" fill="#5eead4" stroke="#354052" stroke-width="2"/>'
+          :name==='Astronauta'?'<rect x="61" y="77" width="12" height="19" rx="3" fill="#39bce9" stroke="#536779" stroke-width="2"/>'
+          :name==='Robot'?'<circle cx="48" cy="86" r="5" fill="#a5f3fc" stroke="#35516a" stroke-width="2"/>':'';
+        el.innerHTML='<svg class="ta-fullbody" viewBox="0 0 96 138" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="taSuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".22" stop-color="'+suit+'"/><stop offset="1" stop-color="#263449" stop-opacity=".48"/></linearGradient><radialGradient id="taHead" cx="30%" cy="22%" r="80%"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".28" stop-color="'+face+'"/><stop offset="1" stop-color="'+face+'"/></radialGradient><radialGradient id="taSkin" cx="30%" cy="25%"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="'+fur+'"/><stop offset="1" stop-color="'+fur+'"/></radialGradient><linearGradient id="taGloss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+tail+'<ellipse cx="48" cy="132" rx="28" ry="4.5" fill="#0f172a" opacity=".16"/>'+legs+arms+'<path d="M29 67 Q48 57 67 67 L68 106 Q48 114 28 106Z" fill="url(#taSuit)" stroke="#354052" stroke-width="2.5"/><path d="M34 72 Q48 65 62 72" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>'+belly+chest+accessory+earsSvg+head+headwear+eyes+muzzle+'<path d="M32 25 Q39 12 54 15" stroke="url(#taGloss)" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="39" cy="63" rx="8" ry="3" fill="#fff" opacity=".22"/></svg>';
+        el.style.backgroundImage='none';el.style.backgroundColor='transparent';el.setAttribute('role','img');el.setAttribute('aria-label',name);el.title=name;
+      }
+      // Tutte le mascotte sono generate in 3D, con forme e dettagli specifici.
+      function renderCharacter(){
+        const el=document.getElementById('ta-avatar');if(!el)return;
+        const ch=characters[selected]||characters[0],name=ch[1];
+        el.setAttribute('role','img');el.setAttribute('aria-label',name+' in 3D');el.title=name+' - mascotte 3D';
+        el.style.background='transparent';
+        if(!window.THREE){el.textContent=ch[0];return;}
+        const T=window.THREE;
+        let avatar=window.__tino3D;
+        if(!avatar){
+          const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(180,230,false);
+          renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.maxWidth='100%';renderer.domElement.style.display='block';
+          renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+          renderer.domElement.setAttribute('aria-hidden','true');el.innerHTML='';el.appendChild(renderer.domElement);
+          const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,180/230,.1,40);
+          camera.position.set(0,1.48,7.2);camera.lookAt(0,1.35,0);
+          scene.add(new T.HemisphereLight(0xeaf5ff,0x34445f,2));
+          const key=new T.DirectionalLight(0xfff3e5,3.2);key.position.set(-3,5,5);scene.add(key);
+          const fill=new T.DirectionalLight(0x9bdcff,1.35);fill.position.set(3,2,4);scene.add(fill);
+          const rim=new T.DirectionalLight(0x76caff,2.1);rim.position.set(3,2,-3);scene.add(rim);
+          const root=new T.Group();scene.add(root);
+          avatar=window.__tino3D={renderer,scene,camera,root,build:null};
+          let startTime=performance.now(),lastBlink=0,blinkUntil=0,parts={};
+          const mat=(color,metalness=0,roughness=.34)=>new T.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:.7,clearcoatRoughness:.2});
+          const sphere=(p,m,pos,scale,geo)=>{const o=new T.Mesh(geo||new T.SphereGeometry(1,32,24),m);o.position.set(...pos);o.scale.set(...scale);p.add(o);return o;};
+          const capsule=(p,m,r,len,pos)=>{const o=new T.Mesh(new T.CapsuleGeometry(r,len,6,16),m);o.position.set(...pos);p.add(o);return o;};
+          const cone=(p,m,r,h,pos,rot=0)=>{const o=new T.Mesh(new T.ConeGeometry(r,h,32),m);o.position.set(...pos);o.rotation.z=rot;p.add(o);return o;};
+          const tube=(p,pts,r,m)=>{const c=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));const o=new T.Mesh(new T.TubeGeometry(c,24,r,8,false),m);p.add(o);return o;};
+          function build(index){
+            while(root.children.length){const o=root.children.pop();o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();});}
+            const data=characters[index]||characters[0],n=data[1],accentColor=data[2];
+            const animal=['Cagnolino','Gattino','Volpe','Leone','Panda','Dinosauro','Ranocchio','Pinguino','Orsetto','Gufo'].includes(n);
+            const robot=n==='Tino',alien=n==='Alieno',dino=n==='Dinosauro',penguin=n==='Pinguino',panda=n==='Panda',lion=n==='Leone',owl=n==='Gufo';
+            const fur=mat(({Cagnolino:'#bd8758',Gattino:'#aeb9c8',Volpe:'#ed873d',Leone:'#e8b83f',Panda:'#f4f4ef',Dinosauro:'#69bd68',Ranocchio:'#78c84c',Pinguino:'#dcecf4',Orsetto:'#a9774e',Gufo:'#a87945'}[n])||'#e9c2a0');
+            const bodyMat=robot?mat('#e7eaff',.28,.24):animal?fur:mat(n==='Astronauta'?'#e7edf5':n==='Capocantiere'?'#f5a623':n==='Pompiere'?'#d94b42':n==='Supereroe'?'#3278dc':accentColor,.12,.3);
+            const dark=mat(robot?'#20264a':panda||penguin||owl?'#263449':'#39475a',.18,.25),accent=mat(robot?'#4f46e5':accentColor,.2,.26);
+            const glow=mat('#80edff',.2,.18),white=mat('#fff',0,.14),black=mat('#142238',.1,.16),skin=animal?fur:mat('#f2c7a5');
+            const rootScale=n==='Dinosauro'?1.02:1;
+            const legs=[],arms=[];
+            for(const side of [-1,1]){
+              const leg=new T.Group();leg.position.set(side*.25,.66,0);root.add(leg);legs.push(leg);
+              capsule(leg,bodyMat,.15,.48,[0,-.32,0]);sphere(leg,bodyMat,[0,-.66,.08],[.23,.14,.32]);
+              const arm=new T.Group();arm.position.set(side*.52,1.68,0);root.add(arm);arms.push(arm);
+              sphere(arm,accent,[side*.02,-.08,0],[.19,.2,.18]);capsule(arm,bodyMat,.14,.43,[side*.05,-.34,0]);sphere(arm,bodyMat,[side*.05,-.63,.04],[.16,.16,.16]);
+            }
+            const torso=new T.Group();torso.position.set(0,1.2,0);root.add(torso);
+            sphere(torso,bodyMat,[0,0,0],robot?[.62,.7,.42]:[.57,.66,.39]);
+            if(penguin)sphere(torso,white,[0,-.02,.36],[.39,.48,.075]);
+            else if(panda)sphere(torso,white,[0,-.02,.36],[.36,.42,.07]);
+            else sphere(torso,accent,[0,.02,.365],[.28,.22,.055]);
+            if(robot){
+              // Pannello petto coordinato con l'identità indaco di TurniApp Pro.
+              sphere(torso,accent,[0,-.02,.405],[.34,.27,.075]);
+              sphere(torso,white,[0,-.02,.475],[.19,.17,.025]);
+              const dial=new T.Mesh(new T.TorusGeometry(.105,.014,8,32),dark);dial.position.set(0,-.02,.505);torso.add(dial);
+              tube(torso,[[0,-.02,.51],[0,.055,.514]],.012,dark);
+              tube(torso,[[0,-.02,.51],[.065,-.02,.514]],.012,dark);
+              sphere(torso,glow,[0,-.02,.518],[.025,.025,.012]);
+            }
+            else if(n==='Capocantiere'||n==='Pompiere'||n==='Astronauta'||n==='Mago'||n==='Esploratore'||n==='Supereroe')sphere(torso,accent,[0,-.2,.37],[.12,.15,.035]);
+            const head=new T.Group();head.position.set(0,2.35,0);root.add(head);
+            sphere(head,animal?fur:robot?bodyMat:skin,[0,0,0],dino?[.66,.53,.52]:robot?[.66,.58,.52]:[.62,.61,.53]);
+            if(lion){sphere(head,accent,[0,-.02,-.03],[.76,.72,.28]);}
+            if(panda){sphere(head,dark,[-.39,.18,.32],[.19,.22,.09]);sphere(head,dark,[.39,.18,.32],[.19,.22,.09]);}
+            if(penguin){sphere(head,white,[0,-.05,.43],[.42,.43,.13]);}
+            if(owl){sphere(head,dark,[-.22,.02,.43],[.22,.25,.1]);sphere(head,dark,[.22,.02,.43],[.22,.25,.1]);}
+            const ears=['Cagnolino','Gattino','Volpe','Leone','Orsetto','Panda','Ranocchio'].includes(n);
+            if(ears){for(const side of [-1,1]){const e=sphere(head,fur,[side*.43,.39,.02],[.2,.28,.16]);e.rotation.z=-side*.35;if(n==='Volpe')cone(head,accent,.19,.42,[side*.43,.55,.02],side*.2);}}
+            if(dino){for(let i=0;i<4;i++)cone(head,accent,.13,.28,[-.36+i*.24,.49,-.02]);}
+            if(alien){for(const side of [-1,1]){const e=sphere(head,accent,[side*.62,.12,0],[.25,.13,.16]);e.rotation.z=side*.3;}}
+            if(robot){
+              sphere(head,dark,[0,-.02,.43],[.52,.34,.12]);
+              // Piccoli dettagli luminosi: Tino richiama i colori e il linguaggio dell'app.
+              sphere(head,accent,[0,-.34,.45],[.18,.035,.025]);
+            }
+            const eyes=[],pupils=[];
+            for(const side of [-1,1]){
+              const eyeGroup=new T.Group();eyeGroup.position.set(side*.2,.04,robot?.55:.49);head.add(eyeGroup);eyes.push(eyeGroup);
+              sphere(eyeGroup,white,[0,0,0],robot?[.1,.12,.04]:[.095,.12,.04]);
+              const pupil=new T.Group();pupil.position.set(.01,-.005,.035);eyeGroup.add(pupil);pupils.push(pupil);
+              sphere(pupil,alien?glow:black,[0,0,0],[alien?.055:.045,.065,.025]);sphere(pupil,white,[-.015,.03,.025],[.018,.018,.01]);
+            }
+            if(alien){for(const side of [-1,1]){const eye=eyes[side===-1?0:1];eye.scale.set(1.35,1.65,1);}}
+            if(owl){for(const side of [-1,1])sphere(head,accent,[side*.22,.04,.51],[.27,.3,.04]);}
+            if(animal&&!penguin&&!owl&&!panda){sphere(head,white,[0,-.17,.48],[.2,.12,.06]);}
+            if(n==='Cagnolino'||n==='Orsetto'||n==='Volpe'||n==='Leone'){sphere(head,dark,[0,-.12,.55],[.07,.05,.035]);}
+            if(dino||n==='Ranocchio'){sphere(head,skin,[0,-.18,.49],[.23,.09,.06]);}
+            const mouth=sphere(head,dark,[0,-.25,.51],[.09,.035,.02]);
+            if(!robot){tube(head,[[-.1,-.23,.51],[-.05,-.27,.53],[0,-.28,.535],[.05,-.27,.53],[.1,-.23,.51]],.009,accent);}
+            if(n==='Capocantiere'){const hat=sphere(head,accent,[0,.48,0],[.58,.16,.48]);sphere(head,accent,[0,.38,.28],[.68,.055,.22]);}
+            if(n==='Pompiere'){sphere(head,accent,[0,.48,0],[.56,.19,.46]);}
+            if(n==='Astronauta'){sphere(head,white,[0,.03,.02],[.78,.72,.12]);sphere(head,glow,[0,.02,.54],[.52,.38,.045]);}
+            if(n==='Mago'){cone(head,accent,.48,.82,[0,.78,0]);}
+            if(n==='Supereroe'){const cape=new T.Mesh(new T.ConeGeometry(.55,.95,4),accent);cape.position.set(0,-.62,-.3);cape.rotation.x=Math.PI;root.add(cape);}
+            if(n==='Esploratore'){sphere(head,accent,[0,.43,0],[.62,.16,.48]);}
+            if(n==='Dinosauro'){for(let i=0;i<5;i++)cone(torso,accent,.12,.28,[-.38+i*.19,.48,-.02]);}
+            if(['Cagnolino','Gattino','Volpe','Leone','Orsetto','Dinosauro'].includes(n)){const tail=tube(root,[[.42,.75,-.08],[.72,.7,-.12],[.78,.9,-.08]],.09,fur);}
+            if(robot){capsule(head,accent,.035,.2,[0,.68,0]);sphere(head,glow,[0,.82,0],[.1,.1,.1]);}
+            if(n==='Ranocchio'){for(const side of [-1,1])sphere(head,fur,[side*.32,.48,.02],[.19,.19,.18]);}
+            const shadow=new T.Mesh(new T.CircleGeometry(.82,40),new T.MeshBasicMaterial({color:'#14263c',transparent:true,opacity:.13}));
+            shadow.rotation.x=-Math.PI/2;shadow.position.y=-.02;shadow.scale.set(1,.36,1);root.add(shadow);
+            parts={head,torso,arms,legs,eyes,pupils,mouth,root};
+            root.scale.setScalar(rootScale);
+          }
+          avatar.build=build;
+          function animate(now){
+            if(!document.body.contains(el)){renderer.dispose();return;}
+            const t=(now-startTime)/1000,host=document.getElementById('turni-assistant');
+            const speaking=!!host?.classList.contains('ta-speaking'),listening=!!host?.classList.contains('ta-listening');
+            if(parts.root){
+              // Movimento morbido e continuo: il modello resta identico, cambia solo la recitazione.
+              const breath=Math.sin(t*2.05),sway=Math.sin(t*.72);
+              parts.root.position.y=.045+breath*.045;
+              parts.root.rotation.y=sway*.085+(listening?-.035:0);
+              parts.torso.rotation.z=Math.sin(t*1.1)*.022;
+              const listenTilt=listening?-.12:0;
+              const speakNod=speaking?Math.sin(t*5.2)*.025:0;
+              parts.head.rotation.z=listenTilt+Math.sin(t*.82)*.027;
+              parts.head.rotation.x=speakNod+(listening?-.025:0);
+              parts.head.rotation.y=Math.sin(t*1.05)*.038+(speaking?Math.sin(t*2.7)*.018:0);
+              const gesture=speaking?(Math.sin(t*5.4)*.11):0;
+              parts.arms[0].rotation.z=.075+Math.sin(t*1.65)*.055+(listening?-.06:0);
+              parts.arms[1].rotation.z=-.075-Math.sin(t*1.65+1.2)*.055-gesture;
+              parts.arms[0].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4))*.12:0;
+              parts.arms[1].rotation.x=speaking?-.08-Math.max(0,Math.sin(t*5.4+1))*.12:0;
+              if(t-lastBlink>3.0+Math.abs(Math.sin(t*.31))*2.2){lastBlink=t;blinkUntil=t+.19;}
+              const blink=Math.max(0,1-Math.abs(t-(blinkUntil-.095))/.095);
+              const eyeOpen=listening?1.13:1;
+              parts.eyes.forEach(e=>{e.scale.y=eyeOpen*(1-.88*blink);});
+              // Sguardo con piccoli spostamenti, senza scatti.
+              const lookX=Math.sin(t*.53)*.018+Math.sin(t*1.37)*.006;
+              const lookY=Math.sin(t*.41)*.009+(listening?.008:0);
+              parts.pupils.forEach((p,i)=>{
+                p.position.x=.01+lookX+(i===0?-.002:.002);
+                p.position.y=-.005+lookY;
+              });
+              // Bocca animata solo durante la voce; a riposo mantiene la forma originale.
+              parts.mouth.scale.y=speaking?.035+.075*(.5+.5*Math.sin(t*15.5)):.035;
+              parts.mouth.scale.x=speaking? .09+.012*Math.sin(t*15.5):.09;
+            }
+            renderer.render(scene,camera);requestAnimationFrame(animate);
+          }
+          avatar.animate=animate;requestAnimationFrame(animate);
+        }
+        if(!el.contains(avatar.renderer.domElement)){el.innerHTML='';el.appendChild(avatar.renderer.domElement);}
+        avatar.build(selected);
+      }
+      // Tino vocale: riconoscimento e sintesi del browser, senza fingere un collegamento IA remoto.
+      function tinoSpeak(text){
+        const assistant=document.getElementById('turni-assistant'); if(assistant){assistant.classList.add('ta-speaking');assistant.classList.remove('ta-listening');}
+        const box=document.getElementById('ta-message'); if(box) box.textContent=text;
+        if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='it-IT'; u.rate=1; u.onend=()=>{const a=document.getElementById('turni-assistant');if(a)a.classList.remove('ta-speaking');}; speechSynthesis.speak(u); } else if(assistant){assistant.classList.remove('ta-speaking');}
+      }
+      let pendingVoiceAction = null;
+      function localISODate(offsetDays=0){
+        const d=new Date(); d.setDate(d.getDate()+offsetDays);
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      }
+      function dateLabel(iso){return new Date(iso+'T00:00:00').toLocaleDateString('it-IT');}
+      function voiceDate(text){
+        if(/\bieri\b/.test(text)) return localISODate(-1);
+        if(/\b(domani)\b/.test(text)) return localISODate(1);
+        if(/\b(dopodomani)\b/.test(text)) return localISODate(2);
+        if(/\b(oggi)\b/.test(text)) return localISODate();
+        const dm=text.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{4}))?\b/);
+        if(dm){
+          const y=dm[3]?Number(dm[3]):new Date().getFullYear(),m=Number(dm[2]),d=Number(dm[1]);
+          const check=new Date(y,m-1,d);
+          if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d) return null;
+          return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+        }
+        const days=['domenica','lunedì','lunedi','martedì','martedi','mercoledì','mercoledi','giovedì','giovedi','venerdì','venerdi','sabato'];
+        const found=days.findIndex(x=>text.includes(x));
+        if(found>=0){
+          const map=[0,1,1,2,2,3,3,4,4,5,5,6];
+          const target=map[found],now=new Date(),delta=(target-now.getDay()+7)%7||7;
+          return localISODate(delta);
+        }
+        return localISODate();
+      }
+      function parseVoiceShift(q){
+        const text=q.toLowerCase();
+        if(!/(aggiungi|registra|segna|inserisci|crea|ho fatto|ho lavorato).{0,55}(turno|ore|ora)|turno.{0,30}(aggiungi|registra|segna|inserisci)/.test(text)) return null;
+        const hm=text.match(/(\d+(?:[,.]\d+)?)\s*(?:ore|ora|h)\b/);
+        const hours=hm?Number(hm[1].replace(',','.')):8;
+        if(!Number.isFinite(hours)||hours<0.5||hours>24) return {error:'Le ore devono essere comprese tra 0,5 e 24.'};
+        let type='Giorno';
+        if(/\b(notturno|notturna|notte)\b/.test(text)) type='Notte';
+        else if(/\b(pioggia)\b/.test(text)) type='Pioggia';
+        else if(/\b(giorno|diurno|diurna)\b/.test(text)) type='Giorno';
+        const date=voiceDate(text);
+        if(!date) return {error:'Non ho riconosciuto una data valida. Ripeti giorno e mese.'};
+        let cantiere='';
+        const cm=text.match(/\bcantiere\s+(.+)$/);
+        if(cm) cantiere=cm[1].replace(/\b\d+(?:[,.]\d+)?\s*(?:ore|ora|h)\b.*$/,'')
+          .replace(/\b(turno|diurno|diurna|notturno|notturna|notte|giorno|pioggia|oggi|ieri|domani|ho fatto|ho lavorato)\b/gi,'')
+          .replace(/[,.!?]+$/,'').trim();
+        return {kind:'add',shift:{date,type,hours,cantiere,notes:''}};
+      }
+      function stageVoiceAction(action,question){pendingVoiceAction=action;tinoSpeak(question+' Di’ sì per confermare oppure no per annullare.');}
+      function voiceConfirm(){
+        if(!pendingVoiceAction) return;
+        const action=pendingVoiceAction; pendingVoiceAction=null;
+        if(action.kind==='add'){
+          const s=action.shift;
+          shifts.push({id:Date.now(),date:s.date,type:s.type,hours:s.hours,cantiere:s.cantiere,notes:s.notes});
+          syncMonth(s.date.slice(0,7)); saveAndRender();
+          if(window.TurniAssistant) TurniAssistant.react(s.type==='Notte'?'night':s.type==='Pioggia'?'rain':'hello');
+          tinoSpeak('Fatto! Ho registrato '+s.hours+' ore di turno '+s.type.toLowerCase()+' per il '+dateLabel(s.date)+(s.cantiere?' al cantiere '+s.cantiere:'')+'.');
+        } else if(action.kind==='delete'){
+          shifts=shifts.filter(s=>s.id!==action.shift.id);
+          saveAndRender(); tinoSpeak('Fatto, ho eliminato il turno del '+dateLabel(action.shift.date)+'.');
+        } else if(action.kind==='move'){
+          const s=shifts.find(x=>x.id===action.shift.id);
+          if(!s){tinoSpeak('Non trovo più quel turno. Non ho modificato nulla.');return;}
+          s.date=action.to; syncMonth(action.to.slice(0,7)); saveAndRender();
+          tinoSpeak('Fatto! Ho spostato il turno al '+dateLabel(action.to)+'.');
+        }
+      }
+      function findVoiceShift(date){
+        return shifts.filter(s=>s.date===date);
+      }
+      function parseVoiceCommand(q){
+        const text=String(q||'').toLowerCase().trim();
+        const now=new Date();
+        const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+        const monthIndex=monthNames.findIndex(m=>new RegExp('\\b'+m+'\\b').test(text));
+        let periodStart=null,periodEnd=null,periodLabel='';
+        const yearMatch=text.match(/\b(20\d{2})\b/);
+        const requestedYear=yearMatch?Number(yearMatch[1]):now.getFullYear();
+        if(/\b(questo mese|questo mese|nel mese corrente|mese corrente)\b/.test(text)||(/\b(mese|mensile)\b/.test(text)&&monthIndex<0&&!/\banno\b/.test(text))){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),1);
+          periodEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+          periodLabel=monthNames[now.getMonth()]+' '+now.getFullYear();
+        } else if(monthIndex>=0){
+          periodStart=new Date(requestedYear,monthIndex,1);
+          periodEnd=new Date(requestedYear,monthIndex+1,1);
+          periodLabel=monthNames[monthIndex]+' '+requestedYear;
+        } else if(/\b(quest'anno|questo anno|anno corrente|annuali|nell'anno)\b/.test(text)||/\bore\b.*\banno\b/.test(text)){
+          periodStart=new Date(requestedYear,0,1);
+          periodEnd=new Date(requestedYear+1,0,1);
+          periodLabel=String(requestedYear);
+        } else if(/\b(questa settimana|settimana corrente|questa settimana)\b/.test(text)){
+          const day=(now.getDay()+6)%7;
+          periodStart=new Date(now);periodStart.setDate(now.getDate()-day);periodStart.setHours(0,0,0,0);
+          periodEnd=new Date(periodStart);periodEnd.setDate(periodStart.getDate()+7);
+          periodLabel='questa settimana';
+        } else if(/\b(settimana scorsa|la settimana scorsa|settimana passata)\b/.test(text)){
+          const day=(now.getDay()+6)%7;
+          periodStart=new Date(now);periodStart.setDate(now.getDate()-day-7);periodStart.setHours(0,0,0,0);
+          periodEnd=new Date(periodStart);periodEnd.setDate(periodStart.getDate()+7);
+          periodLabel='la settimana scorsa';
+        } else if(/\b(oggi|nella giornata di oggi)\b/.test(text)){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          periodEnd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+          periodLabel='oggi';
+        } else if(/\b(ieri|nella giornata di ieri)\b/.test(text)){
+          periodStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+          periodEnd=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          periodLabel='ieri';
+        }
+
+        if(/\b(cancella|elimina|rimuovi)\b/.test(text)){
+          const date=voiceDate(text),matches=findVoiceShift(date);
+          if(matches.length===0) return {answer:'Non trovo turni registrati per '+dateLabel(date)+'.'};
+          if(matches.length>1) return {answer:'Per '+dateLabel(date)+' ci sono '+matches.length+' turni. Per sicurezza seleziona il turno dal calendario.'};
+          return {action:{kind:'delete',shift:matches[0]},question:'Vuoi eliminare il turno del '+dateLabel(date)+' ('+matches[0].hours+' ore, '+matches[0].type+')?'};
+        }
+        if(/\b(sposta|rimanda|trasferisci)\b/.test(text)){
+          const source=/\bieri\b/.test(text)?localISODate(-1):/\boggi\b/.test(text)?localISODate():localISODate(1);
+          const matches=findVoiceShift(source),to=voiceDate(text.replace(/\b(domani|oggi|ieri)\b/g,''));
+          if(matches.length===0) return {answer:'Non trovo un turno da spostare per '+dateLabel(source)+'.'};
+          if(matches.length>1) return {answer:'Ci sono più turni in quella data. Per sicurezza scegli quello dal calendario.'};
+          if(to===source) return {answer:'Dimmi anche a quale giorno vuoi spostarlo, per esempio a venerdì.'};
+          return {action:{kind:'move',shift:matches[0],to},question:'Vuoi spostare il turno del '+dateLabel(source)+' al '+dateLabel(to)+'?'};
+        }
+
+        const asksHours=/\b(quante|quanta|quanto|totale|totali|riepilogo|bilancio)\b/.test(text)&&/\b(ore|ora|lavorat|turni|notturn|giorno|pioggia)\b/.test(text);
+        const asksShifts=/\b(quanti|quante|numero|conteggio)\b/.test(text)&&/\b(turni|giorni|notti)\b/.test(text);
+        const asksSite=/\b(cantiere|cantieri|luogo)\b/.test(text);
+        const asksStats=asksHours||asksShifts||asksSite;
+        if(asksStats){
+          let selected=shifts.filter(s=>{
+            const d=new Date(String(s.date||'')+'T00:00:00');
+            return !Number.isNaN(d.getTime())&&(!periodStart||(d>=periodStart&&d<periodEnd));
+          });
+          let siteMatch=text.match(/\b(?:cantiere|nel cantiere|del cantiere|sul cantiere)\s+(.+?)(?:\s+(?:questo mese|quest'anno|questa settimana|settimana scorsa|nel mese|a gennaio|a febbraio|a marzo|ad aprile|a maggio|a giugno|a luglio|ad agosto|a settembre|a ottobre|a novembre|a dicembre))?$/i);
+          let siteName=siteMatch?siteMatch[1].replace(/[?.!,]+$/,'').trim():'';
+          if(siteName&&siteName!=='tutti'){
+            const needle=siteName.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+            selected=selected.filter(s=>String(s.cantiere||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle.toLowerCase()));
+            if(!selected.length) return {answer:'Non trovo turni per il cantiere '+siteName+(periodLabel?' in '+periodLabel:'')+'.'};
+          }
+          let typeFilter=null;
+          if(/\b(notturn|notte|notti)\b/.test(text)) typeFilter='Notte';
+          else if(/\b(pioggia)\b/.test(text)) typeFilter='Pioggia';
+          else if(/\b(diurn|giorno|giorni)\b/.test(text)) typeFilter='Giorno';
+          if(typeFilter) selected=selected.filter(s=>String(s.type||'').toLowerCase()===typeFilter.toLowerCase());
+          const total=selected.reduce((sum,s)=>sum+Number(s.hours||0),0);
+          const count=selected.length;
+          const scope=periodLabel?' '+periodLabel:'';
+          const siteText=siteName?' al cantiere '+siteName:'';
+          const typeText=typeFilter==='Notte'?' notturni':typeFilter==='Pioggia'?' di pioggia':typeFilter==='Giorno'?' diurni':'';
+          if(asksSite&&!asksHours&&!asksShifts){
+            const sites=[...new Set(shifts.map(s=>String(s.cantiere||'').trim()).filter(Boolean))];
+            if(!sites.length) return {answer:'Non risultano cantieri associati ai turni registrati.'};
+            const summary=sites.map(name=>{const rows=shifts.filter(s=>String(s.cantiere||'').trim().toLowerCase()===name.toLowerCase());return name+': '+rows.reduce((a,s)=>a+Number(s.hours||0),0)+' ore ('+rows.length+' turni)';});
+            return {answer:'Ecco il riepilogo dei cantieri: '+summary.join('; ')+'.'};
+          }
+          if(asksShifts&&!asksHours) return {answer:'Hai registrato '+count+' turni'+typeText+scope+siteText+'.'};
+          if(count===0) return {answer:'Non risultano turni registrati'+typeText+scope+siteText+'.'};
+          return {answer:'Hai lavorato '+total.toLocaleString('it-IT',{maximumFractionDigits:2})+' ore in '+count+' turni'+typeText+scope+siteText+'.'};
+        }
+        return null;
+      }
+      async function tinoAskAI(heard){
+        const endpoint=String(window.TINO_AI_ENDPOINT||'').trim();
+        if(!endpoint) return '';
+        try{
+          const recent=shifts.slice(-120).map(s=>({date:s.date,hours:s.hours,type:s.type,cantiere:s.cantiere||''}));
+          const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:heard,shifts:recent})});
+          const data=await res.json();
+          if(!res.ok) return data.error||'In questo momento non riesco a raggiungere il mio cervello IA.';
+          return data.answer||'Non ho ricevuto una risposta. Riproviamo?';
+        }catch(err){
+          return 'Non riesco a collegarmi al mio server IA. Controlliamo l’indirizzo e la connessione.';
+        }
+      }
+      function tinoListen(){
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SR){tinoSpeak('Il riconoscimento vocale non è disponibile in questo browser. Puoi comunque scrivermi dalla chat.');return;}
+        const r=new SR(); r.lang='it-IT'; r.interimResults=false; r.maxAlternatives=1;
+        const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.add('ta-listening');tinoSpeak('Ti ascolto! Dimmi pure.');
+        r.onresult=async e=>{
+          const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');
+          const heard=e.results[0][0].transcript,q=heard.toLowerCase().trim();
+          if(pendingVoiceAction){
+            if(/\b(sì|si|confermo|salva|va bene|esatto|ok)\b/.test(q)){voiceConfirm();return;}
+            if(/\b(no|annulla|cancella|lascia stare)\b/.test(q)){pendingVoiceAction=null;tinoSpeak('Va bene, annullato. Non ho modificato il calendario.');return;}
+            tinoSpeak('Ho un’operazione in attesa. Di’ sì per confermare oppure no per annullare.');return;
+          }
+          const parsed=parseVoiceShift(q);
+          if(parsed){
+            if(parsed.error){tinoSpeak(parsed.error);return;}
+            const s=parsed.shift;
+            stageVoiceAction({kind:'add',shift:s},'Ho capito: '+s.hours+' ore, turno '+s.type.toLowerCase()+', data '+dateLabel(s.date)+(s.cantiere?', cantiere '+s.cantiere:'')+'. Vuoi registrarlo?');return;
+          }
+          const command=parseVoiceCommand(q);
+          if(command){
+            if(command.answer){tinoSpeak(command.answer);return;}
+            stageVoiceAction(command.action,command.question);return;
+          }
+          tinoSpeak('Un momento, ci penso...');
+          const answer=await tinoAskAI(heard);
+          tinoSpeak(answer);
+        };
+        r.onerror=()=>{const assistant=document.getElementById('turni-assistant');if(assistant)assistant.classList.remove('ta-listening');tinoSpeak('Non sono riuscito a sentirti. Riproviamo?');};
+        r.start();
+      }
+      window.TinoVoice={listen:tinoListen,speak:tinoSpeak};
+      function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;visible=true;root.classList.remove('ta-hidden');root.style.setProperty('display','flex','important');root.style.setProperty('visibility','visible','important');root.style.setProperty('opacity','1','important');root.classList.toggle('ta-roaming',visible&&movement&&animations);root.classList.toggle('ta-no-animations',!animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'ta-float 2.4s ease-in-out infinite':'none';}
+      function react(type){const root=document.getElementById('turni-assistant');if(!root)return;const a=messages[type]||['Sono qui se ti serve una mano!'];document.getElementById('ta-message').textContent=a[Math.floor(Math.random()*a.length)];root.classList.remove('ta-celebrate','ta-night','ta-rain','ta-warning');if(animations){const c=type==='goal'?'ta-celebrate':type==='night'?'ta-night':type==='rain'?'ta-rain':type==='warning'?'ta-warning':'';if(c){void root.offsetWidth;root.classList.add(c);}}}
+      function toggle(){visible=!visible;localStorage.setItem('ta-visible',visible?'1':'0');apply();}
+      function choose(v){selected=Math.max(0,Math.min(19,Number(v)||0));localStorage.setItem('ta-character',String(selected));apply();react('hello');}
+      function toggleAnimations(){animations=!animations;localStorage.setItem('ta-animations',animations?'1':'0');apply();}
+      function toggleMovement(){movement=!movement;localStorage.setItem('ta-movement',movement?'1':'0');apply();}
+      window.TurniAssistant={toggle,choose,toggleAnimations,toggleMovement,react,characters};
+      function init(){const sel=document.getElementById('ta-character');if(sel){sel.innerHTML=characters.map((c,i)=>'<option value="'+i+'">'+c[0]+' '+c[1]+'</option>').join('');sel.value=String(selected);}apply();}
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+    })();
+    </script>
+
+    <script src="./beta-upgrades-6.4.js"></script>
+
+    <script>
+    // Registra la cache PWA quando l'app viene pubblicata su HTTPS o localhost.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non registrato:', err));
+        });
+    }
+    </script>
+
+</body>
+</html>
