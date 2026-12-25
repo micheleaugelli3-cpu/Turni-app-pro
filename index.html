@@ -315,7 +315,7 @@
             <!-- Header Sezione -->
             <header class="pt-2 pb-1 text-center">
                 <h1 class="text-xl font-bold text-slate-800">Impostazioni & App</h1>
-                <p class="text-xs text-slate-500">TurniApp Pro 6.3 · Tariffe, pianificazione, documenti e backup</p>
+                <p class="text-xs text-slate-500">TurniApp Pro 6.4 · Tariffe, pianificazione, documenti e backup</p>
             </header>
 
             <section class="bg-white p-4 rounded-xl border space-y-3">
@@ -1588,12 +1588,7 @@
     <script src="./beta-upgrades-6.4.js"></script>
 
     <script>
-    // Registra la cache PWA quando l'app viene pubblicata su HTTPS o localhost.
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non registrato:', err));
-        });
-    }
+    // Demo isolata: non registra un service worker per non interferire con la PWA stabile 6.4.
     </script>
 
 </body>
