@@ -927,7 +927,6 @@
     const loadArray = (key) => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
     let plannedShifts = loadArray('plannedShifts');
     let savedDocuments = loadArray('savedDocuments');
-    let monthlyGoal = Number(localStorage.getItem('monthlyGoal')||0);
     function money(n){ return '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function selectedMonth(){ return document.getElementById('filterMonthHome').value || new Date().toISOString().slice(0,7); }
     function switchTab(tab){
@@ -944,11 +943,6 @@
     function renderStats(){
         const month=selectedMonth(), current=shifts.filter(x=>x.date && x.date.startsWith(month));
         const total=current.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
-        const goal=monthlyGoal, pct=goal>0?Math.min(100,total/goal*100):0;
-        document.getElementById('goalLabel').textContent=money(goal);
-        document.getElementById('goalProgress').style.width=pct+'%';
-        document.getElementById('goalText').textContent=goal>0?`${money(total)} su ${money(goal)} (${Math.round(pct)}%)`:'Imposta un obiettivo per monitorare i progressi.';
-        document.getElementById('monthlyGoal').value=goal||'';
         const yearSel=document.getElementById('statsYear'), year=new Date().getFullYear();
         if(!yearSel.options.length){ for(let y=year-3;y<=year+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===year)o.selected=true;yearSel.appendChild(o);} }
         const y=Number(yearSel.value||year), ys=shifts.filter(x=>x.date&&x.date.startsWith(String(y)));
@@ -961,7 +955,6 @@
         const types=['Giorno','Notte','Pioggia'];
         document.getElementById('typeStats').innerHTML=types.map(t=>{const a=ys.filter(x=>x.type===t),h=a.reduce((z,x)=>z+Number(x.hours||0),0);return `<div class="flex justify-between"><span>${t}: ${a.length} turni</span><b>${h} h · ${money(h*getRate(t))}</b></div>`}).join('');
     }
-    function saveGoal(){ monthlyGoal=Math.max(0,Number(document.getElementById('monthlyGoal').value)||0);localStorage.setItem('monthlyGoal',monthlyGoal);renderStats(); if(monthlyGoal>0){const m=selectedMonth(), earned=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);if(earned>=monthlyGoal&&window.TurniAssistant)TurniAssistant.react('goal');} }
     function printMonthlyReport(){
         const m=selectedMonth(), rows=shifts.filter(x=>x.date&&x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
         const hours=rows.reduce((a,x)=>a+Number(x.hours||0),0);
@@ -1075,7 +1068,8 @@
     function savePayslip(){
         const val=id=>{const x=document.getElementById(id).value;return x===''?null:Number(x);};
         const rec={id:Date.now(),month:document.getElementById('psMonth').value||new Date().toISOString().slice(0,7),net:val('psNet'),gross:val('psGross'),deduct:val('psDeduct'),taxable:val('psTaxable'),irpef:val('psIrpef'),contrib:val('psContrib'),ordinary:val('psOrdinary'),night:val('psNight'),premiums:val('psPremium'),notes:document.getElementById('psNotes').value};
-        if(Object.values(rec).every(v=>v===null||v===''))return alert('Non ci sono dati da salvare.');
+        const hasValues=[rec.net,rec.gross,rec.deduct,rec.taxable,rec.irpef,rec.contrib,rec.ordinary,rec.night,rec.premiums].some(v=>v!==null) || Boolean(rec.notes.trim());
+        if(!hasValues)return alert('Non ci sono dati da salvare. Inserisci almeno un importo, un numero di ore o una nota.');
         savedPayslips=savedPayslips.filter(x=>x.month!==rec.month);savedPayslips.push(rec);
         try{localStorage.setItem('savedPayslips',JSON.stringify(savedPayslips));renderPayslips();document.getElementById('payslipStatus').textContent='Busta paga salvata. Puoi correggere o sostituire il mese caricando di nuovo il cedolino.';}
         catch(e){alert('Memoria piena. Esporta il backup e libera spazio.');}
@@ -1162,7 +1156,7 @@
     // Assistente virtuale 6.3: 20 personaggi a corpo intero, reazioni e animazioni locali.
     (function(){
       // Stato indipendente e persistente dell'assistente mascotte.
-      let visible = true; // Nella demo 6.4 Tino è visibile al primo avvio.
+      let visible = localStorage.getItem('ta-visible') !== '0'; // Rispetta la preferenza salvata.
       let selected = Math.max(0, Math.min(19, Number(localStorage.getItem('ta-character') || 0)));
       let animations = localStorage.getItem('ta-animations') !== '0';
       let movement = localStorage.getItem('ta-movement') !== '0';
@@ -1587,7 +1581,7 @@
         r.start();
       }
       window.TinoVoice={listen:tinoListen,speak:tinoSpeak};
-      function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;visible=true;root.classList.remove('ta-hidden');root.style.setProperty('display','flex','important');root.style.setProperty('visibility','visible','important');root.style.setProperty('opacity','1','important');root.classList.toggle('ta-roaming',visible&&movement&&animations);root.classList.toggle('ta-no-animations',!animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');root.querySelector('.ta-avatar').style.animation=animations?'ta-float 2.4s ease-in-out infinite':'none';}
+      function apply(){const root=document.getElementById('turni-assistant'),show=document.getElementById('ta-show');if(!root||!show)return;root.classList.toggle('ta-hidden',!visible);root.style.setProperty('display',visible?'flex':'none','important');root.style.setProperty('visibility',visible?'visible':'hidden','important');root.style.setProperty('opacity',visible?'1':'0','important');root.classList.toggle('ta-roaming',visible&&movement&&animations);root.classList.toggle('ta-no-animations',!animations);show.style.display=visible?'none':'block';const moveBtn=document.getElementById('ta-movement-toggle');if(moveBtn)moveBtn.textContent='Movimento: '+(movement?'ON':'OFF');renderCharacter();const sel=document.getElementById('ta-character');if(sel)sel.value=String(selected);const anim=document.getElementById('ta-animation-toggle');if(anim)anim.textContent='Animazioni: '+(animations?'ON':'OFF');const avatar=root.querySelector('.ta-avatar');if(avatar)avatar.style.animation=animations?'ta-float 2.4s ease-in-out infinite':'none';}
       function react(type){const root=document.getElementById('turni-assistant');if(!root)return;const a=messages[type]||['Sono qui se ti serve una mano!'];document.getElementById('ta-message').textContent=a[Math.floor(Math.random()*a.length)];root.classList.remove('ta-celebrate','ta-night','ta-rain','ta-warning');if(animations){const c=type==='goal'?'ta-celebrate':type==='night'?'ta-night':type==='rain'?'ta-rain':type==='warning'?'ta-warning':'';if(c){void root.offsetWidth;root.classList.add(c);}}}
       function toggle(){visible=!visible;localStorage.setItem('ta-visible',visible?'1':'0');apply();}
       function choose(v){selected=Math.max(0,Math.min(19,Number(v)||0));localStorage.setItem('ta-character',String(selected));apply();react('hello');}
