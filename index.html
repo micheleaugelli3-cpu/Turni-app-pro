@@ -264,13 +264,7 @@
 
         <!-- ================= VISTA 3: STATISTICHE ================= -->
         <div id="view-stats" class="space-y-4 hidden">
-            <header class="pt-2 text-center"><h1 class="text-xl font-bold">Statistiche & Obiettivi</h1><p class="text-xs text-slate-500">Andamento mensile e annuale</p></header>
-            <section class="bg-white p-4 rounded-xl border space-y-3">
-                <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Obiettivo mensile</h2><span id="goalLabel" class="text-xs text-indigo-700 font-bold">€ 0</span></div>
-                <div class="flex gap-2"><input id="monthlyGoal" type="number" min="0" step="50" placeholder="Obiettivo €" class="min-w-0 flex-1 border rounded-lg p-2 text-sm"><button onclick="saveGoal()" class="bg-indigo-600 text-white rounded-lg px-3 text-xs">Salva</button></div>
-                <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div id="goalProgress" class="h-full bg-indigo-600 rounded-full" style="width:0%"></div></div>
-                <p id="goalText" class="text-xs text-slate-500">Imposta un obiettivo per monitorare i progressi.</p>
-            </section>
+            <header class="pt-2 text-center"><h1 class="text-xl font-bold">Statistiche</h1><p class="text-xs text-slate-500">Riepilogo mensile e annuale</p></header>
             <section class="bg-white p-4 rounded-xl border space-y-3">
                 <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Riepilogo annuale</h2><select id="statsYear" onchange="renderStats()" class="border rounded-lg p-1 text-sm"></select></div>
                 <div class="grid grid-cols-2 gap-2"><div class="bg-indigo-50 rounded-lg p-3"><p class="text-xs text-slate-500">Guadagno stimato</p><b id="yearEarnings" class="text-lg">€ 0</b></div><div class="bg-slate-50 rounded-lg p-3"><p class="text-xs text-slate-500">Ore lavorate</p><b id="yearHours" class="text-lg">0 h</b></div></div>
