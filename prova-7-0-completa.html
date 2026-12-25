@@ -161,6 +161,20 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 
+
+<style id="turniapp-v7-calendar-compat">
+/* Il calendario mantiene il layout originale: le novità 7.0 non ne cambiano aspetto o spaziature. */
+#view-calendar{color:#1e293b!important}
+#view-calendar>header{padding:8px 0 4px!important;text-align:center!important;margin:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#view-calendar>header h1{font-size:20px!important;font-weight:700!important;letter-spacing:normal!important;color:#1e293b!important}
+#view-calendar>header p{font-size:12px!important;color:#64748b!important}
+#view-calendar>.bg-white,#view-calendar section{border:1px solid #f1f5f9!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important}
+#view-calendar section h2{font-size:14px!important;letter-spacing:normal!important;color:#334155!important}
+#view-calendar #calendarGrid>button,#view-calendar #calendarGrid>div{border-radius:0!important;min-height:0!important}
+#view-calendar #shiftsList>div{border-radius:8px!important;border-color:#e2e8f0!important}
+#view-calendar input,#view-calendar select{border-radius:8px!important;min-height:0!important}
+</style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
 <div class="ta-v7-banner"><span>TURNIAPP PRO</span><strong>7.0 · DEMO INTERATTIVA</strong><small>Anteprima separata · i dati della versione ufficiale non vengono toccati</small></div>
@@ -324,11 +338,16 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         <!-- ================= VISTA 3: STATISTICHE ================= -->
         <div id="view-stats" class="space-y-4 hidden">
             <header class="pt-2 text-center"><h1 class="text-xl font-bold">Statistiche & Obiettivi</h1><p class="text-xs text-slate-500">Andamento mensile e annuale</p></header>
-            <section class="bg-white p-4 rounded-xl border space-y-3">
-                <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Obiettivo mensile</h2><span id="goalLabel" class="text-xs text-indigo-700 font-bold">€ 0</span></div>
-                <div class="flex gap-2"><input id="monthlyGoal" type="number" min="0" step="50" placeholder="Obiettivo €" class="min-w-0 flex-1 border rounded-lg p-2 text-sm"><button onclick="saveGoal()" class="bg-indigo-600 text-white rounded-lg px-3 text-xs">Salva</button></div>
-                <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div id="goalProgress" class="h-full bg-indigo-600 rounded-full" style="width:0%"></div></div>
-                <p id="goalText" class="text-xs text-slate-500">Imposta un obiettivo per monitorare i progressi.</p>
+            <section id="monthlyBalance" class="bg-white p-4 rounded-xl border space-y-3">
+                <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Bilancio del mese</h2><span id="balanceMonth" class="text-xs text-slate-500"></span></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Ore lavorate</p><b id="balanceHours" class="text-xl">0 h</b></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Turni registrati</p><b id="balanceShifts" class="text-xl">0</b></div>
+                    <div class="rounded-xl bg-indigo-50 p-3"><p class="text-xs text-slate-500">Ore notturne</p><b id="balanceNight" class="text-lg">0 h</b></div>
+                    <div class="rounded-xl bg-cyan-50 p-3"><p class="text-xs text-slate-500">Ore pioggia</p><b id="balanceRain" class="text-lg">0 h</b></div>
+                </div>
+                <div class="flex items-center justify-between border-t pt-3"><span class="text-xs text-slate-500">Stipendio stimato</span><b id="balanceEstimated" class="text-lg">€ 0,00</b></div>
+                <p class="text-[11px] text-slate-400">Stima basata sulle tariffe inserite, non sostituisce il conteggio della busta paga.</p>
             </section>
             <section class="bg-white p-4 rounded-xl border space-y-3">
                 <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Riepilogo annuale</h2><select id="statsYear" onchange="renderStats()" class="border rounded-lg p-1 text-sm"></select></div>
@@ -1001,12 +1020,17 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
     }
     function renderStats(){
         const month=selectedMonth(), current=shifts.filter(x=>x.date && x.date.startsWith(month));
-        const total=current.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
-        const goal=monthlyGoal, pct=goal>0?Math.min(100,total/goal*100):0;
-        document.getElementById('goalLabel').textContent=money(goal);
-        document.getElementById('goalProgress').style.width=pct+'%';
-        document.getElementById('goalText').textContent=goal>0?`${money(total)} su ${money(goal)} (${Math.round(pct)}%)`:'Imposta un obiettivo per monitorare i progressi.';
-        document.getElementById('monthlyGoal').value=goal||'';
+        const totalHours=current.reduce((a,x)=>a+Number(x.hours||0),0);
+        const nightHours=current.filter(x=>x.type==='Notte').reduce((a,x)=>a+Number(x.hours||0),0);
+        const rainHours=current.filter(x=>x.type==='Pioggia').reduce((a,x)=>a+Number(x.hours||0),0);
+        const estimated=current.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
+        const monthLabel=new Date(month+'-01T00:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+        document.getElementById('balanceMonth').textContent=monthLabel;
+        document.getElementById('balanceHours').textContent=totalHours.toLocaleString('it-IT',{maximumFractionDigits:2})+' h';
+        document.getElementById('balanceShifts').textContent=String(current.length);
+        document.getElementById('balanceNight').textContent=nightHours.toLocaleString('it-IT',{maximumFractionDigits:2})+' h';
+        document.getElementById('balanceRain').textContent=rainHours.toLocaleString('it-IT',{maximumFractionDigits:2})+' h';
+        document.getElementById('balanceEstimated').textContent=money(estimated);
         const yearSel=document.getElementById('statsYear'), year=new Date().getFullYear();
         if(!yearSel.options.length){ for(let y=year-3;y<=year+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===year)o.selected=true;yearSel.appendChild(o);} }
         const y=Number(yearSel.value||year), ys=shifts.filter(x=>x.date&&x.date.startsWith(String(y)));
