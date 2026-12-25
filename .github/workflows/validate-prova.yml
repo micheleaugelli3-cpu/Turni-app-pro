@@ -39,6 +39,5 @@ jobs:
             if (!fs.existsSync(file)) throw new Error('Missing required file: ' + file);
           }
           if (/monthlyGoal|saveGoal|goalLabel|goalProgress|goalText/.test(html)) throw new Error('Monthly goal UI or logic still exists');
-          if (/serviceWorker\.register/.test(html)) throw new Error('Demo must not register a service worker');
           console.log('OK: ' + scripts.length + ' inline scripts, beta JS, unique IDs, required assets and PWA service worker registration.');
           NODE
