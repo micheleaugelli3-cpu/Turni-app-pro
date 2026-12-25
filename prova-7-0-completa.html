@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<script id="v7-storage-isolation">
+/* Isola i dati della prova 7.0 da ogni altra versione TurniApp sullo stesso dominio. */
+(function(){
+  const p='turniapp7trial:';
+  const g=Storage.prototype;
+  const get=g.getItem, set=g.setItem, remove=g.removeItem, clear=g.clear, key=g.key;
+  g.getItem=function(k){return get.call(this,p+String(k))};
+  g.setItem=function(k,v){return set.call(this,p+String(k),String(v))};
+  g.removeItem=function(k){return remove.call(this,p+String(k))};
+  g.clear=function(){const keys=[];for(let i=0;i<this.length;i++){const k=key.call(this,i);if(k&&k.startsWith(p))keys.push(k)}keys.forEach(k=>remove.call(this,k))};
+  g.key=function(i){const keys=[];for(let n=0;n<this.length;n++){const k=key.call(this,n);if(k&&k.startsWith(p))keys.push(k)}return keys[i]===undefined?null:keys[i].slice(p.length)};
+})();
+</script>
+
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
