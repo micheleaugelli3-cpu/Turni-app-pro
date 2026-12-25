@@ -571,7 +571,7 @@
             document.getElementById('shiftNotes').value = '';
             document.getElementById('shiftCantiere').value = '';
             saveAndRender();
-            if (window.TurniAssistant) { TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved'); const g=Number(localStorage.getItem('monthlyGoal')||0), m=date.slice(0,7), total=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0); if(g>0&&total>=g)TurniAssistant.react('goal'); }
+            if (window.TurniAssistant) TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved');
         }
 
         function deleteShift(id) {
@@ -856,8 +856,7 @@
                 rainHourlyRate: rainHourlyRate,
                 plannedShifts: loadArray('plannedShifts'),
                 savedDocuments: loadArray('savedDocuments'),
-                savedPayslips: loadArray('savedPayslips'),
-                monthlyGoal: Number(localStorage.getItem('monthlyGoal') || 0)
+                savedPayslips: loadArray('savedPayslips')
             };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
             const downloadAnchor = document.createElement('a');
@@ -898,7 +897,6 @@
                         if (Array.isArray(imported.plannedShifts)) { plannedShifts = imported.plannedShifts; localStorage.setItem('plannedShifts', JSON.stringify(plannedShifts)); }
                         if (Array.isArray(imported.savedDocuments)) { savedDocuments = imported.savedDocuments; localStorage.setItem('savedDocuments', JSON.stringify(savedDocuments)); }
                         if (Array.isArray(imported.savedPayslips)) { localStorage.setItem('savedPayslips', JSON.stringify(imported.savedPayslips)); }
-                        if (Number.isFinite(Number(imported.monthlyGoal))) { monthlyGoal = Number(imported.monthlyGoal); localStorage.setItem('monthlyGoal', monthlyGoal); }
                         saveAndRender();
                         if (typeof renderPlanned === 'function') renderPlanned();
                         if (typeof renderDocuments === 'function') renderDocuments();
