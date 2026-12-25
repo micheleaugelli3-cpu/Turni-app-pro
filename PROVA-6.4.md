@@ -8,11 +8,11 @@ Questo ramo (`prova-6.4`) è una copia di partenza della versione 6.4 presente i
 - L'obiettivo mensile è stato rimosso dalle statistiche e dalla logica dell'app.
 - Il pulsante Mostra/Nascondi della mascotte ora rispetta la preferenza salvata.
 - Il salvataggio della busta paga richiede almeno un dato effettivo (importo, ore o nota).
-- La demo non registra un service worker, per evitare interferenze con la cache della PWA stabile.
+- La registrazione del service worker è attiva per mantenere aggiornamenti e cache della PWA.
 
 ## Verifiche automatiche
 
-GitHub Actions controlla la sintassi JavaScript degli script inline e del modulo beta, gli ID HTML duplicati, i file essenziali, la rimozione dell'obiettivo mensile e l'assenza di registrazione del service worker.
+GitHub Actions controlla la sintassi JavaScript degli script inline e del modulo beta, gli ID HTML duplicati, i file essenziali, la rimozione dell'obiettivo mensile e la registrazione del service worker PWA.
 
 Ultima verifica automatica: superata.
 
