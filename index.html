@@ -1588,7 +1588,12 @@
     <script src="./beta-upgrades-6.4.js"></script>
 
     <script>
-    // Demo isolata: non registra un service worker per non interferire con la PWA stabile 6.4.
+    // Registra la cache PWA quando l'app viene pubblicata su HTTPS o localhost.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non registrato:', err));
+        });
+    }
     </script>
 
 </body>
