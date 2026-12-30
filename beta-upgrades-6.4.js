@@ -192,7 +192,7 @@
     if(/^( e |e )?(il )?mese scorso/.test(q.trim()))month=shiftMonth(tinoContext.month||selected,-1);
     const st=monthStats(month);
     const remember=intent=>{tinoContext={month,intent};};
-    if(/ciao|buongiorno|buonasera/.test(q)&&q.trim().split(/\s+/).length<=3){remember('hello');return 'Ciao Michele! Posso analizzare ore, guadagni, cantieri, buste paga e backup. Prova: “Confronta questo mese con il mese scorso”.';}
+    if(/ciao|buongiorno|buonasera/.test(q)&&q.trim().split(/\s+/).length<=3){remember('hello');return 'Ciao'+(localStorage.getItem('ta-user-name')?' '+localStorage.getItem('ta-user-name'):'')+'! Posso analizzare ore, guadagni, cantieri, buste paga e backup. Prova: “Confronta questo mese con il mese scorso”.';}
     if(/aiuto|cosa sai fare|cosa puoi fare|comandi/.test(q)){remember('help');return 'Posso rispondere sui dati salvati: riassunto di un mese, confronto tra mesi, ore notturne o di pioggia, cantiere più frequente, media ore, giorni consecutivi, prossimo turno pianificato, controllo busta paga e stato del backup. Esempio: “Quante ore di notte ho fatto a novembre?”';}
     if(/backup|salvataggio|copia dei dati/.test(q)){
       remember('backup');const age=backupAgeDays(),copies=getSnapshots().length;

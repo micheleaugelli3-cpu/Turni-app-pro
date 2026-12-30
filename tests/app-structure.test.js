@@ -3,7 +3,7 @@ const fs=require('node:fs');const path=require('node:path');
 const root=path.join(__dirname,'..');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-for(const id of ['view-home','view-calendar','view-stats','view-settings','filterMonthHome','ta-avatar','turni-assistant','payslipStatus'])assert.ok(index.includes('id="'+id+'"'),'manca #'+id);
+for(const id of ['homeGreeting','view-home','view-calendar','view-stats','view-settings','filterMonthHome','ta-avatar','turni-assistant','payslipStatus'])assert.ok(index.includes('id="'+id+'"'),'manca #'+id);
 assert.ok(index.indexOf('turni-core.js')<index.indexOf('prova-tutto.js'),'core deve caricarsi prima delle funzioni avanzate');
 for(const mod of ['turni-payslip.js','turni-storage.js'])assert.ok(index.indexOf(mod)>-1&&index.indexOf(mod)<index.indexOf('prova-tutto.js'),mod+' deve caricarsi prima delle funzioni avanzate');
 assert.ok(!/Prova completa|Versione di prova|6\.4 Beta/.test(index),'diciture di prova residue');

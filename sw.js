@@ -1,13 +1,13 @@
-const CACHE_NAME = 'turniapp-pro-shell-v19';
+const CACHE_NAME = 'turniapp-pro-shell-v21';
 const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './',
   './index.html',
-  './beta-upgrades-6.4.js?v=18',
+  './beta-upgrades-6.4.js?v=19',
   './turni-core.js?v=1',
   './turni-payslip.js?v=1',
   './turni-storage.js?v=1',
-  './prova-tutto.js?v=16',
+  './prova-tutto.js?v=18',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
