@@ -8,7 +8,7 @@ assert.ok(index.indexOf('turni-core.js')<index.indexOf('prova-tutto.js'),'core d
 for(const mod of ['turni-payslip.js','turni-storage.js'])assert.ok(index.indexOf(mod)>-1&&index.indexOf(mod)<index.indexOf('prova-tutto.js'),mod+' deve caricarsi prima delle funzioni avanzate');
 assert.ok(!/Prova completa|Versione di prova|6\.4 Beta/.test(index),'diciture di prova residue');
 assert.ok(!index.includes('>Ferroviario Pro'),'scritta Ferroviario Pro ancora visibile');
-assert.ok(/SpeechRecognition|webkitSpeechRecognition/.test(index),'comandi vocali non trovati');
+const assistant=fs.readFileSync(path.join(root,'turni-assistant.js'),'utf8');assert.ok(/SpeechRecognition|webkitSpeechRecognition/.test(assistant),'comandi vocali non trovati');assert.ok(index.includes('turni-assistant.js'),'assistente non collegato');
 for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(file)assert.ok(fs.existsSync(path.join(root,file)),'file shell mancante: '+file);}
 for(const css of ['turni.css','turni-theme.css']){assert.ok(index.includes(css),css+' non collegato');assert.ok(fs.statSync(path.join(root,css)).size>200,css+' troppo piccolo');}
 assert.ok(index.includes('turni-features.js')&&index.indexOf('turni-features.js')<index.indexOf('beta-upgrades'),'turni-features deve caricarsi prima degli upgrade');
