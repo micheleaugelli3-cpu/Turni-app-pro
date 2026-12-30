@@ -84,12 +84,31 @@ body.pt-large-text{font-size:18px}body.pt-large-text p,body.pt-large-text label,
 #turni-assistant.ta-speaking .pt-leg-l,#turni-assistant.ta-speaking .pt-leg-r{animation-duration:.55s}
 #turni-assistant.pt-waving .pt-arm-r{animation:ptWave .32s ease-in-out 5 alternate}
 @keyframes ptWave{from{transform:rotate(-58deg) translateY(-8px)}to{transform:rotate(34deg) translateY(-2px)}}
-.pt-eye{position:absolute;width:5.4%;aspect-ratio:.9;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+.pt-eye{position:absolute;width:4.6%;aspect-ratio:.9;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
 .pt-eye:before{content:'';position:absolute;inset:8% 0;background:transparent;border-top:2px solid transparent;border-radius:50%;animation:ptBlink 4.6s infinite}
 .pt-eye:after{content:'';position:absolute;left:50%;top:52%;width:66%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 16%,transparent 18%),#172554;transform:translate(calc(-50% + var(--pt-eye-x,0px)),calc(-50% + var(--pt-eye-y,0px)));transition:transform .18s ease-out}
 @keyframes ptBlink{0%,91%,100%{transform:scaleY(1)}94%,96%{transform:scaleY(.08)}}
 #turni-assistant.ta-no-animations .pt-layer,#turni-assistant.ta-no-animations .pt-eye:before{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pt-layer,.pt-eye:before{animation:none!important}}
+
+.pt-limb{position:absolute;z-index:3;pointer-events:none;background:linear-gradient(145deg,var(--pt-limb,#f59e0b),color-mix(in srgb,var(--pt-limb,#f59e0b) 68%,#78350f));border:2px solid #0002;box-shadow:inset 3px 3px 5px #fff7,0 3px 5px #0002}
+.pt-limb:after{content:'';position:absolute;left:50%;bottom:-12%;width:118%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 35%),var(--pt-hand,#fde68a);border:2px solid #0002}
+.pt-arm{top:47%;width:15%;height:31%;border-radius:999px;transform-origin:50% 8%}
+.pt-arm-l2{left:7%;animation:ptArmDrawL 1.15s ease-in-out infinite alternate}
+.pt-arm-r2{right:7%;animation:ptArmDrawR 1.15s ease-in-out infinite alternate}
+.pt-leg{bottom:3%;width:14%;height:23%;border-radius:999px;transform-origin:50% 8%}
+.pt-leg-l2{left:29%;animation:ptLegDrawL .82s ease-in-out infinite alternate}
+.pt-leg-r2{right:29%;animation:ptLegDrawR .82s ease-in-out infinite alternate}
+.pt-leg:after{bottom:-7%;width:145%;aspect-ratio:1.55;background:linear-gradient(#fff,#cbd5e1);border-radius:55% 55% 45% 45%}
+@keyframes ptArmDrawL{from{transform:rotate(24deg)}to{transform:rotate(-18deg)}}
+@keyframes ptArmDrawR{from{transform:rotate(-24deg)}to{transform:rotate(18deg)}}
+@keyframes ptLegDrawL{from{transform:rotate(17deg) translateY(0)}to{transform:rotate(-17deg) translateY(-7px)}}
+@keyframes ptLegDrawR{from{transform:rotate(-17deg) translateY(-7px)}to{transform:rotate(17deg) translateY(0)}}
+#turni-assistant.pt-waving .pt-arm-r2{animation:ptWaveDraw .3s ease-in-out 6 alternate}
+@keyframes ptWaveDraw{from{transform:rotate(-128deg)}to{transform:rotate(-168deg)}}
+#turni-assistant.ta-speaking .pt-arm{animation-duration:.42s}#turni-assistant.ta-speaking .pt-leg{animation-duration:.5s}
+#turni-assistant.ta-no-animations .pt-limb{animation:none!important}
+@media(prefers-reduced-motion:reduce){.pt-limb{animation:none!important}}
 .pt-banner{position:sticky;top:8px;z-index:900;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:13px;padding:11px;font-size:12px;margin:8px}
 @media(prefers-reduced-motion:reduce){.pt-rain{animation:none}}
 `;document.head.appendChild(style);
@@ -379,9 +398,13 @@ function dynamicMascots(){
   function articulate(){
     const st=stage(),base=img();if(!st||!base||st.dataset.ptArticulated)return;
     st.dataset.ptArticulated='yes';
-    ['pt-leg-l','pt-leg-r','pt-arm-l','pt-arm-r','pt-head'].forEach(cls=>{
-      const layer=document.createElement('img');layer.className='pt-layer '+cls;layer.src=base.src;layer.alt='';layer.draggable=false;
-      st.insertBefore(layer,st.querySelector('.ta-mascot-mouth'));
+    const slug0=slugList[Number(localStorage.getItem('ta-character')||0)]||'tino';
+    const limbColors={tino:['#38bdf8','#e0f2fe'],capocantiere:['#f97316','#ffedd5'],tecnico:['#2563eb','#dbeafe'],tecnica:['#db2777','#fce7f3'],cagnolino:['#d97706','#fef3c7'],gattino:['#f59e0b','#fff7ed'],volpe:['#ea580c','#ffedd5'],leone:['#d97706','#fef3c7'],panda:['#334155','#f8fafc'],dinosauro:['#22c55e','#dcfce7'],astronauta:['#e2e8f0','#f8fafc'],supereroe:['#2563eb','#fee2e2'],mago:['#7c3aed','#ede9fe'],pompiere:['#dc2626','#fee2e2'],esploratore:['#65a30d','#ecfccb'],ranocchio:['#22c55e','#dcfce7'],pinguino:['#334155','#f8fafc'],orsetto:['#92400e','#fef3c7'],gufo:['#a16207','#fef9c3'],alieno:['#4ade80','#dcfce7'],riccio:['#d6a05f','#fff1d6']};
+    const colors=limbColors[slug0]||limbColors.tino;
+    ['pt-limb pt-leg pt-leg-l2','pt-limb pt-leg pt-leg-r2','pt-limb pt-arm pt-arm-l2','pt-limb pt-arm pt-arm-r2'].forEach(cls=>{
+      const limb=document.createElement('span');limb.className=cls;
+      limb.style.setProperty('--pt-limb',colors[0]);limb.style.setProperty('--pt-hand',colors[1]);
+      st.insertBefore(limb,st.querySelector('.ta-mascot-mouth'));
     });
     const slug=slugList[Number(localStorage.getItem('ta-character')||0)]||'tino';
     const eyes=eyeMap[slug]||[43,57,34];
@@ -413,7 +436,7 @@ function dynamicMascots(){
     const el=img();if(!el)return;const r=avatar.getBoundingClientRect();
     const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/Math.max(innerWidth/2,1)));
     const dy=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/Math.max(innerHeight/2,1)));
-    const st=stage();if(st){st.style.setProperty('--pt-eye-x',(dx*3.2).toFixed(1)+'px');st.style.setProperty('--pt-eye-y',(dy*2.4).toFixed(1)+'px');}
+    const st=stage();if(st){st.style.setProperty('--pt-eye-x',(dx*1.25).toFixed(1)+'px');st.style.setProperty('--pt-eye-y',(dy*0.95).toFixed(1)+'px');}
     el.style.transition='transform .28s ease-out';
     el.style.transform='translate('+(dx*7).toFixed(1)+'px,'+(dy*4).toFixed(1)+'px) rotate('+(dx*4).toFixed(1)+'deg)';
   },{passive:true});
