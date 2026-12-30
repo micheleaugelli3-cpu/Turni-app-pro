@@ -13,4 +13,5 @@ for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(f
 for(const css of ['turni.css','turni-theme.css']){assert.ok(index.includes(css),css+' non collegato');assert.ok(fs.statSync(path.join(root,css)).size>200,css+' troppo piccolo');}
 assert.ok(index.includes('turni-features.js')&&index.indexOf('turni-features.js')<index.indexOf('beta-upgrades'),'turni-features deve caricarsi prima degli upgrade');
 assert.ok(index.includes('turni-main.js')&&index.indexOf('turni-main.js')<index.indexOf('turni-features.js'),'turni-main deve caricarsi prima delle funzioni');
+const advanced=fs.readFileSync(path.join(root,'prova-tutto.js'),'utf8');assert.ok(advanced.includes('ptChecking'),'guardia anti-loop controllo busta paga mancante');const features=fs.readFileSync(path.join(root,'turni-features.js'),'utf8');assert.ok(features.includes('withTimeout'),'timeout lettore buste paga mancante');
 console.log('app-structure: test superati');

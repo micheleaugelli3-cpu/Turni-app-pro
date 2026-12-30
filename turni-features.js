@@ -73,6 +73,7 @@
     function deleteDocument(id){if(!confirm('Eliminare questo documento?'))return;savedDocuments=savedDocuments.filter(d=>d.id!==id);localStorage.setItem('savedDocuments',JSON.stringify(savedDocuments));renderDocuments();}
     let savedPayslips = loadArray('savedPayslips');
     // Campi busta paga: modulo turni-payslip.js (funzioni pure testate).
+    function withTimeout(promise,ms,message){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))]);}
     async function readPayslip(file){
         if(!file)return;if(window.TurniAssistant)TurniAssistant.react('reading');const status=document.getElementById('payslipStatus');const review=document.getElementById('payslipReview');review.classList.add('hidden');status.textContent='Lettura del documento in corso…';
         try{
@@ -80,7 +81,7 @@
             if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
                 if(!window.pdfjsLib)throw new Error('Lettore PDF non caricato. Controlla la connessione e riprova.');
                 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                const data=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data}).promise;
+                const data=await file.arrayBuffer(),pdf=await withTimeout(pdfjsLib.getDocument({data}).promise,45000,'Tempo scaduto aprendo il PDF. Riprova con connessione stabile o carica una foto nitida.');
                 for(let i=1;i<=pdf.numPages;i++){
                     const page=await pdf.getPage(i),content=await page.getTextContent();
                     const grouped={};
@@ -89,14 +90,14 @@
                     if(pageText.replace(/\s/g,'').length<35){
                         if(!window.Tesseract)throw new Error('OCR non disponibile per questo PDF scannerizzato.');
                         const vp=page.getViewport({scale:1.7}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
-                        const result=await Tesseract.recognize(canvas,'ita+eng');pageText=result.data.text;
+                        const result=await withTimeout(Tesseract.recognize(canvas,'ita+eng'),90000,'Tempo scaduto durante OCR. Riprova o carica una foto nitida.');pageText=result.data.text;
                     }
                     text+='\n'+pageText;
                     status.textContent=`Lettura pagina ${i} di ${pdf.numPages}…`;
                 }
             }else if(file.type.startsWith('image/')){
                 if(!window.Tesseract)throw new Error('Motore OCR non caricato. Controlla la connessione e riprova.');
-                const result=await Tesseract.recognize(file,'ita+eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Riconoscimento testo '+Math.round((m.progress||0)*100)+'%…';}});text=result.data.text;
+                const result=await withTimeout(Tesseract.recognize(file,'ita+eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Riconoscimento testo '+Math.round((m.progress||0)*100)+'%…';}}),90000,'Tempo scaduto durante OCR. Riprova con una foto più nitida.');text=result.data.text;
             }else throw new Error('Formato non supportato. Carica PDF, JPG o PNG.');
             const d=extractPayslipFields(text);document.getElementById('psMonth').value=d.month;
             const map={psNet:d.net,psGross:d.gross,psDeduct:d.deduct,psTaxable:d.taxable,psIrpef:d.irpef,psContrib:d.contrib,psOrdinary:d.ordinary,psNight:d.night,psPremium:d.premiums};

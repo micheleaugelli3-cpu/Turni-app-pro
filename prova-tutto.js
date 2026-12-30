@@ -394,11 +394,10 @@ function checkReminders(){
 }
 function watchPayslipQuality(){
   const status=$('payslipStatus');if(!status||status.dataset.ptQuality)return;status.dataset.ptQuality='yes';
-  new MutationObserver(()=>{
-    if(!/Lettura completata/.test(status.textContent)||status.dataset.ptChecked===status.textContent)return;
+  new MutationObserver(()=>{if(!/Lettura completata/.test(status.textContent)){delete status.dataset.ptChecking;return;}
+    if(!/Lettura completata/.test(status.textContent)||/Controllo coerenza|Da verificare:/.test(status.textContent)||status.dataset.ptChecking==='yes')return;status.dataset.ptChecking='yes';
     const val=id=>{const v=$(id)?.value;return v===''||v==null?null:Number(v);};
     const check=Pure.validatePayslip({month:$('psMonth')?.value,gross:val('psGross'),deduct:val('psDeduct'),net:val('psNet')});
-    status.dataset.ptChecked=status.textContent;
     status.textContent+=check.ok?' Controllo coerenza superato.':' ⚠️ Da verificare: '+check.warnings.join(', ')+'.';
   }).observe(status,{childList:true,characterData:true,subtree:true});
 }
