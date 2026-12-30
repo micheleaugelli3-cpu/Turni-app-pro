@@ -6,7 +6,7 @@
     saved:['Turno registrato! Ottimo lavoro! ✨','Un altro turno aggiunto. Sei inarrestabile! 💪','Segnato! Io tengo tutto sotto controllo. 😎'],
     night:['Turno notturno registrato! 🌙 Ti tengo compagnia!','Modalità notturna attivata! Occhi aperti e forza! 🌟'],
     rain:['Turno con pioggia registrato! 🌧️ Che grinta!','Neanche la pioggia ci ferma! ☔'],
-    goal:['Obiettivo mensile raggiunto! Grandissimo! 🎉','Ce l’hai fatta! Obiettivo centrato! 🏆','Festeggiamo: hai raggiunto il tuo obiettivo! 🥳'],
+    goal:['Grande lavoro! 🎉','Ce l’hai fatta! 🏆','Festeggiamo questo traguardo! 🥳'],
     slip:['Busta paga salvata! 📄 Dati al sicuro!','Cedolino registrato! Un altro tassello sistemato. ✅'],
     read:['Ho finito di leggere il cedolino! Dai un’occhiata ai dati. 👀','Lettura completata! Controlliamo insieme che sia tutto corretto. 🔎'],
     idle:['Ehi! Sono qui, pronto a darti una mano! 👋','Tutto tranquillo? Io sono di guardia! 🤖','Un piccolo saluto dal tuo assistente! 😊']

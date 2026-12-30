@@ -42,12 +42,12 @@
  function totalsForMonth(m){const a=shifts().filter(s=>s.date&&s.date.startsWith(m));return{rows:a,hours:a.reduce((n,s)=>n+Number(s.hours||0),0),money:a.reduce((n,s)=>n+earned(s),0)};}
  function monthSeries(){const out=[];const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-11);for(let i=0;i<12;i++){const m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');out.push({m,...totalsForMonth(m)});d.setMonth(d.getMonth()+1);}return out;}
  function progressData(){
-  const m=selected(),t=totalsForMonth(m),goal=Number(localStorage.getItem('monthlyGoal')||0);
+  const m=selected(),t=totalsForMonth(m);
   const completed=shifts().filter(s=>s.date&&s.date.startsWith(m)).length;
   const monthDays=new Date(Number(m.slice(0,4)),Number(m.slice(5,7)),0).getDate();
   const dayCount=Number(m.slice(0,4))===today().getFullYear()&&Number(m.slice(5,7))===today().getMonth()+1?today().getDate():monthDays;
   const dates=[...new Set(shifts().filter(s=>s.date&&s.date.startsWith(m)).map(s=>s.date))].sort();
-  return {m,t,goal,completed,days:dayCount,dates};
+  return {m,t,completed,days:dayCount,dates};
  }
  const awards=[
   ['first','🌱','Primo turno','Registra il tuo primo turno.'],
@@ -57,13 +57,12 @@
   ['hours100','⏱️','100 ore','Raggiungi 100 ore complessive.'],
   ['night','🌙','Gufo notturno','Completa 10 turni notturni.'],
   ['rain','🌧️','Non ti ferma la pioggia','Completa 5 turni con pioggia.'],
-  ['goal','🎯','Obiettivo centrato','Raggiungi l’obiettivo mensile.'],
   ['payslip','🧾','Controllo paghe','Salva la prima busta paga.'],
   ['streak','🔥','Costanza','Registra turni in 5 giorni distinti del mese.']
  ];
  function earnedAwards(){
   const a=shifts(),hours=a.reduce((n,s)=>n+Number(s.hours||0),0),m=selected(),month=progressData();
-  const cond={first:a.length>=1,ten:a.length>=10,fifty:a.length>=50,hundred:a.length>=100,hours100:hours>=100,night:a.filter(s=>s.type==='Notte').length>=10,rain:a.filter(s=>s.type==='Pioggia').length>=5,goal:month.goal>0&&month.t.money>=month.goal,payslip:getPayslips().length>0,streak:month.dates.length>=5};
+  const cond={first:a.length>=1,ten:a.length>=10,fifty:a.length>=50,hundred:a.length>=100,hours100:hours>=100,night:a.filter(s=>s.type==='Notte').length>=10,rain:a.filter(s=>s.type==='Pioggia').length>=5,payslip:getPayslips().length>0,streak:month.dates.length>=5};
   return awards.map(x=>({...{id:x[0],icon:x[1],name:x[2],desc:x[3]},done:!!cond[x[0]]}));
  }
  function calcLevel(){
@@ -77,12 +76,8 @@
  function renderProgress(){
   const host=$('ta65-progress');if(!host)return;
   const p=progressData(),l=calcLevel(),badges=earnedAwards(),unlocked=badges.filter(x=>x.done).length;
-  const pct=p.goal?Math.min(100,p.t.money/p.goal*100):0;
   host.innerHTML='<div class="ta65-row" style="justify-content:space-between"><span class="ta65-pill">Livello '+l.name+'</span><b>'+l.points+' XP</b></div>'+
    '<div class="ta65-row" style="margin:9px 0"><div class="ta65-bar"><div class="ta65-fill" style="width:'+l.pct+'%"></div></div><span class="ta65-muted">'+(l.max?'Livello massimo':l.remain+' XP al prossimo')+'</span></div>'+
-   '<div class="ta65-row" style="justify-content:space-between;margin-top:12px"><b>🎯 Obiettivo del mese</b><b>'+Math.round(pct)+'%</b></div>'+
-   '<div class="ta65-bar" style="margin:6px 0"><div class="ta65-fill" style="width:'+pct+'%"></div></div>'+
-   '<p class="ta65-muted">'+(p.goal?money(p.t.money)+' di '+money(p.goal)+' · '+p.completed+' turni e '+p.t.hours+' ore':'Imposta il tuo obiettivo nella sezione Statistiche per seguire i progressi.')+'</p>'+
    '<div class="ta65-row" style="justify-content:space-between;margin-top:12px"><b>🏆 Medaglie</b><span class="ta65-pill">'+unlocked+'/'+badges.length+' sbloccate</span></div>'+
    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px">'+badges.map(b=>'<div class="ta65-badge '+(b.done?'':'locked')+'"><span style="font-size:20px">'+b.icon+'</span><span><b>'+esc(b.name)+'</b><br><span class="ta65-muted">'+esc(b.desc)+'</span></span></div>').join('')+'</div>';
  }
@@ -138,8 +133,6 @@
   if(typeof originalSave==='function'&&!originalSave.__ta65){const f=function(){const before=getPayslips().length;const r=originalSave.apply(this,arguments);setTimeout(()=>{renderAll();if(getPayslips().length>=before)mascot('Busta paga salvata! Hai guadagnato punti esperienza.','goal');},80);return r;};f.__ta65=true;window.savePayslip=f;}
   const originalPlan=window.savePlannedShift;
   if(typeof originalPlan==='function'&&!originalPlan.__ta65){const f=function(){const r=originalPlan.apply(this,arguments);setTimeout(()=>{renderAll();mascot('Turno aggiunto al programma. Te lo ricorderò quando apri l’app!','hello');},50);return r;};f.__ta65=true;window.savePlannedShift=f;}
-  const originalGoal=window.saveGoal;
-  if(typeof originalGoal==='function'&&!originalGoal.__ta65){const f=function(){const r=originalGoal.apply(this,arguments);setTimeout(()=>{renderAll();const p=progressData();if(p.goal&&p.t.money>=p.goal)mascot('Obiettivo mensile raggiunto! Grandissimo!','goal');},50);return r;};f.__ta65=true;window.saveGoal=f;}
   const originalRender=window.renderApp;
   if(typeof originalRender==='function'&&!originalRender.__ta65){const f=function(){const r=originalRender.apply(this,arguments);renderAll();return r;};f.__ta65=true;window.renderApp=f;}
   const originalStats=window.renderStats;
