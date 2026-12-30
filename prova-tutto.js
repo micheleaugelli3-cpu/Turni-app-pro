@@ -15,10 +15,7 @@ const monthNow=()=>today().slice(0,7);
 const selectedMonth=()=>$('filterMonthHome')?.value||monthNow();
 const getShifts=()=>{try{return Array.isArray(shifts)?shifts:[];}catch(e){return[];}};
 const rate=t=>typeof window.getRate==='function'?Number(window.getRate(t)||0):0;
-const load=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??f;}catch(e){return f;}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const loadArray=(k,f=[])=>{const v=load(k,f);return Array.isArray(v)?v:f;};
-const loadObject=(k,f={})=>{const v=load(k,f);return v&&typeof v==='object'&&!Array.isArray(v)?v:f;};
+const storage=window.TurniStorage.create(localStorage);const {load,save,loadArray,loadObject}=storage;
 const planned=()=>loadArray('plannedShifts');
 const payslips=()=>loadArray('savedPayslips');
 const cfg=()=>Object.assign({threshold:8,overtime:25,sunday:0,holiday:0,night:0,rain:0},loadObject('ta-premium-config'));
@@ -26,7 +23,7 @@ const monthShifts=m=>getShifts().filter(s=>s.date&&s.date.startsWith(m));
 const monthCalc=m=>monthShifts(m).reduce((a,s)=>{const p=Pure.premium(s,rate(s.type),cfg());a.hours+=Number(s.hours||0);a.base+=p.base;a.extra+=p.extra;a.total+=p.total;a.count++;return a;},{hours:0,base:0,extra:0,total:0,count:0});
 function say(msg){const b=$('ta-message');if(b)b.textContent=msg;}
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function capture(keys){const d={};(keys||Pure.backupKeys).forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v;});return d;}
+function capture(keys){return storage.capture(keys||Pure.backupKeys);}
 function setUndo(label,keys){try{save('ta-undo',{label,created:new Date().toISOString(),keys:keys||Pure.backupKeys,data:capture(keys)});refreshUndo();return true;}catch(e){refreshUndo();alert('Non riesco a creare la copia di annullamento: memoria del browser piena. Esporta un backup e libera spazio prima di continuare.');return false;}}
 function refreshUndo(){const b=$('pt-undo');if(!b)return;const u=load('ta-undo',null);b.disabled=!u;b.textContent=u?'↩️ Annulla: '+u.label:'↩️ Nessuna azione da annullare';}
 
