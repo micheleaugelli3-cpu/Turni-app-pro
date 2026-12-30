@@ -95,7 +95,7 @@
 #turni-assistant .ta-avatar canvas{display:block;width:100%!important;height:100%!important;max-width:none;pointer-events:none}
 #turni-assistant .ta-mascot-stage{position:relative;width:100%;height:100%;transform-origin:50% 94%;animation:ta-mascot-idle 3.4s ease-in-out infinite;--look-x:0px;--look-rot:0deg}
 #turni-assistant .ta-mascot-img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 9px 8px #0f172a33)}
-#turni-assistant .ta-mascot-mouth{position:absolute;left:var(--mouth-x,50%);top:var(--mouth-y,32%);width:var(--mouth-w,9%);aspect-ratio:1.45;pointer-events:none;opacity:0;border-radius:50% 50% 58% 58%;background:radial-gradient(ellipse at 50% 84%,#f58da0 0 27%,transparent 29%),radial-gradient(ellipse at center,#7f1d2d 0 57%,#43111d 72%,transparent 74%);filter:drop-shadow(0 1px 1px #0003);transform:translate(-50%,-50%) scale(.72,.14);transform-origin:50% 42%}
+#turni-assistant .ta-mascot-mouth{position:absolute;left:var(--mouth-x,50%);top:var(--mouth-y,45%);width:var(--mouth-w,9%);aspect-ratio:1.45;pointer-events:none;opacity:0;border-radius:50% 50% 58% 58%;background:radial-gradient(ellipse at 50% 84%,#f58da0 0 27%,transparent 29%),radial-gradient(ellipse at center,#7f1d2d 0 57%,#43111d 72%,transparent 74%);filter:drop-shadow(0 1px 1px #0003);transform:translate(-50%,-50%) scale(.72,.14);transform-origin:50% 42%}
 #turni-assistant.ta-speaking .ta-mascot-stage{animation:ta-mascot-talk .42s ease-in-out infinite}
 #turni-assistant.ta-speaking .ta-mascot-mouth{animation:ta-mascot-syllables .48s ease-in-out infinite}
 #turni-assistant.ta-listening .ta-mascot-stage{animation:ta-mascot-listen 1.8s ease-in-out infinite}
@@ -1643,9 +1643,9 @@
         img.onerror=()=>{stage.remove();renderCharacter3D();};
         const mouth=document.createElement('span');mouth.className='ta-mascot-mouth';mouth.setAttribute('aria-hidden','true');
         const pos=mascotMouths[slug]||[50,30,9];
-        mouth.style.setProperty('--mouth-x',pos[0]+'%');
-        mouth.style.setProperty('--mouth-y',(2.4+pos[1]*.952).toFixed(2)+'%');
-        mouth.style.setProperty('--mouth-w',pos[2]+'%');
+        mouth.style.left=pos[0]+'%';
+        mouth.style.top=(2.4+pos[1]*.952).toFixed(2)+'%';
+        mouth.style.width=pos[2]+'%';
         stage.appendChild(img);stage.appendChild(mouth);
         el.innerHTML='';el.appendChild(stage);
         el.onpointermove=event=>{
@@ -1893,7 +1893,7 @@
     // Registra la cache PWA quando l'app viene pubblicata su HTTPS o localhost.
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non registrato:', err));
+            navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg => reg.update()).catch(err => console.warn('Service worker non registrato:', err));
         });
     }
     </script>
