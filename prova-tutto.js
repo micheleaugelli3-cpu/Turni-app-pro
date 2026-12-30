@@ -424,6 +424,12 @@ function init(){
     if(age>30)setTimeout(()=>say('È passato più di un mese dall’ultimo backup esterno.','warning'),1200);
   }
   document.addEventListener('change',e=>{if(e.target.id==='filterMonthHome')setTimeout(refreshAll,50);});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nav-btn-stats,#nav-btn-settings,#nav-btn-home');if(b)setTimeout(refreshAll,80);});
+  if(typeof window.saveAndRender==='function'&&!window.saveAndRender.__turniFeaturesWrapped){
+    const originalSave=window.saveAndRender;
+    const wrappedSave=function(){const result=originalSave.apply(this,arguments);setTimeout(refreshAll,30);return result;};
+    wrappedSave.__turniFeaturesWrapped=true;window.saveAndRender=wrappedSave;
+  }
   setInterval(applyPrefs,60000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
