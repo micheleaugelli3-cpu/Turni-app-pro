@@ -6,7 +6,7 @@ PWA personale in italiano per turni, cantieri, ore lavorate, stipendio stimato e
 Tema Ferroviario Pro, tema Ferroviario scuro, backup locale giornaliero, 21 mascotte premium animate e Tino AI locale.
 
 ## Ramo `prova/modifiche`
-La versione di prova completa aggiunge in `prova-tutto.js`: maggiorazioni configurabili, grafici, backup esterno con verifica integrità, report PDF, turni ricorrenti, copia settimana, modelli, ricerca e modifica multipla, foto per turno, export `.ics`, Tino proattivo, modalità cantiere, tema automatico, accessibilità, PIN, annulla azione e avviso aggiornamento PWA.
+La versione di prova completa aggiunge in `prova-tutto.js`: maggiorazioni configurabili, grafici, backup esterno con verifica integrità, report PDF, turni ricorrenti, copia settimana, modelli, ricerca e modifica multipla, export `.ics`, Tino proattivo, modalità cantiere, tema automatico, accessibilità, annulla azione e avviso aggiornamento PWA.
 
 Calendario e comandi vocali di Tino non vengono modificati dal livello di prova.
 

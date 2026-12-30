@@ -125,7 +125,7 @@ async function enableReminders(){
 }
 function showWhatsNew(force){
   if(!force&&localStorage.getItem('ta-whats-new-prova-tutto')==='seen')return;
-  const modal=document.createElement('div');modal.className='pt-modal';modal.innerHTML='<div class="pt-modal-box"><h2 style="font-size:20px;font-weight:800">✨ Versione di prova completa</h2><p style="font-size:13px;line-height:1.6;margin:10px 0">Maggiorazioni, grafici, backup esterno, report, ricorrenti, modelli, ricerca, foto, PIN, modalità cantiere, Tino proattivo e aggiornamenti PWA. Calendario e comandi vocali restano invariati.</p><button class="pt-btn primary" id="pt-close-news" style="width:100%">Ho capito</button></div>';
+  const modal=document.createElement('div');modal.className='pt-modal';modal.innerHTML='<div class="pt-modal-box"><h2 style="font-size:20px;font-weight:800">✨ Versione di prova completa</h2><p style="font-size:13px;line-height:1.6;margin:10px 0">Maggiorazioni, grafici, backup esterno, report, ricorrenti, modelli, ricerca, modalità cantiere, Tino proattivo e aggiornamenti PWA. Calendario e comandi vocali restano invariati.</p><button class="pt-btn primary" id="pt-close-news" style="width:100%">Ho capito</button></div>';
   document.body.appendChild(modal);$('pt-close-news').onclick=()=>{localStorage.setItem('ta-whats-new-prova-tutto','seen');modal.remove();};
 }
 
@@ -167,17 +167,15 @@ function addHub(){
 
   '<h4>🔎 Ricerca, filtri e modifica multipla</h4><div class="pt-row"><input id="pt-search" class="pt-input" placeholder="Cerca cantiere, note, data"><select id="pt-search-type" class="pt-input"><option value="">Tutti i tipi</option><option>Giorno</option><option>Notte</option><option>Pioggia</option></select><input id="pt-search-month" type="month" class="pt-input"><button class="pt-btn" id="pt-search-run">Cerca</button></div><div id="pt-search-results" class="pt-list"></div><div class="pt-row" style="margin-top:8px"><input id="pt-bulk-site" class="pt-input" placeholder="Nuovo cantiere"><select id="pt-bulk-type" class="pt-input"><option value="">Tipo invariato</option><option>Giorno</option><option>Notte</option><option>Pioggia</option></select><button class="pt-btn" id="pt-bulk-apply">Applica ai selezionati</button><button class="pt-btn" id="pt-bulk-delete">Elimina selezionati</button><button class="pt-btn" id="pt-undo">↩️ Annulla</button></div>'+
 
-  '<h4>📷 Foto e documenti per turno</h4><div class="pt-row"><input id="pt-photo-date" type="date" class="pt-input" value="'+today()+'"><input id="pt-photo-file" type="file" accept="image/*" class="pt-input"><button class="pt-btn" id="pt-photo-save">Salva foto compressa</button></div><div id="pt-photos" class="pt-row" style="margin-top:8px"></div><p class="pt-muted">Le foto restano sul telefono e vengono compresse; troppe immagini possono riempire la memoria del browser.</p>'+
 
   '<h4>☁️ Backup esterno e controllo integrità</h4><div class="pt-row"><button class="pt-btn primary" id="pt-share-backup">Condividi/salva backup esterno</button><label class="pt-btn">Verifica e importa JSON<input id="pt-import-file" type="file" accept=".json,application/json" hidden></label><label><input type="checkbox" id="pt-backup-reminder"> Promemoria backup mensile</label></div><div id="pt-backup-result" class="pt-result"></div>'+
 
   '<h4>🦺 Modalità cantiere, tema automatico e accessibilità</h4><div class="pt-row"><button class="pt-btn" id="pt-field">Modalità cantiere</button><button class="pt-btn" id="pt-auto-theme">Tema automatico</button><button class="pt-btn" id="pt-large">Testo grande</button></div><div id="pt-access-result" class="pt-result"></div>'+
 
-  '<h4>🔐 PIN di protezione</h4><div class="pt-row"><input id="pt-pin" type="password" inputmode="numeric" maxlength="8" class="pt-input" placeholder="PIN 4–8 cifre"><button class="pt-btn" id="pt-pin-set">Imposta PIN</button><button class="pt-btn" id="pt-pin-remove">Rimuovi PIN</button><button class="pt-btn" id="pt-pin-lock">Blocca ora</button></div><p class="pt-muted">Il PIN è salvato come impronta SHA-256, non in chiaro. La biometria dipende dal telefono/browser e non è forzata in questa prova.</p>'+
 
   '<h4>🎭 Reazioni mascotte</h4><div class="pt-row"><button class="pt-btn" data-react="hello">Saluto</button><button class="pt-btn" data-react="goal">Celebrazione</button><button class="pt-btn" data-react="night">Notte</button><button class="pt-btn" id="pt-rain">Pioggia</button></div>');
   view.appendChild(hub);
-  bindHub();refreshPremium();refreshTemplates();runSearch();refreshPhotos();refreshUndo();
+  bindHub();refreshPremium();refreshTemplates();runSearch();refreshUndo();
   $('pt-backup-reminder').checked=localStorage.getItem('ta-backup-reminder')==='on';
 }
 function refreshPremium(){
@@ -255,13 +253,6 @@ function bindHub(){
   $('pt-bulk-apply').onclick=()=>{const ids=selectedIds();if(!ids.length)return alert('Seleziona almeno un turno.');setUndo('modifica multipla');getShifts().forEach(s=>{if(ids.includes(String(s.id))){if($('pt-bulk-site').value.trim())s.cantiere=$('pt-bulk-site').value.trim();if($('pt-bulk-type').value)s.type=$('pt-bulk-type').value;}});persistShifts();};
   $('pt-bulk-delete').onclick=()=>{const ids=selectedIds();if(!ids.length)return alert('Seleziona almeno un turno.');if(!confirm('Eliminare '+ids.length+' turni selezionati?'))return;setUndo('eliminazione multipla');const arr=getShifts();for(let i=arr.length-1;i>=0;i--)if(ids.includes(String(arr[i].id)))arr.splice(i,1);persistShifts();};
   $('pt-undo').onclick=()=>{const u=load('ta-undo',null);if(!u)return;if(!confirm('Annullare: '+u.label+'?'))return;Object.entries(u.data).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.removeItem('ta-undo');location.reload();};
-  $('pt-photo-save').onclick=()=>{
-    const file=$('pt-photo-file').files[0];if(!file)return alert('Scegli una foto.');
-    const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
-      try{const arr=load('ta-shift-photos',[]);arr.unshift({date:$('pt-photo-date').value||today(),data:canvas.toDataURL('image/jpeg',.72)});save('ta-shift-photos',arr.slice(0,30));refreshPhotos();}catch(e){alert('Memoria piena: elimina qualche foto o fai backup esterno.');}};
-    img.src=url;
-  };
   $('pt-share-backup').onclick=async()=>{
     const payload={app:'TurniApp Pro',version:'prova-completa',exportedAt:new Date().toISOString(),data:capture()};
     const text=JSON.stringify(payload,null,2),file=new File([text],'turniapp-backup-'+today()+'.json',{type:'application/json'});
@@ -285,9 +276,6 @@ function bindHub(){
   $('pt-field').onclick=()=>toggle('ta-field-mode','Modalità cantiere');
   $('pt-auto-theme').onclick=()=>toggle('ta-auto-theme','Tema automatico');
   $('pt-large').onclick=()=>toggle('ta-large-text','Testo grande');
-  $('pt-pin-set').onclick=async()=>{const pin=$('pt-pin').value.trim();if(!/^\d{4,8}$/.test(pin))return alert('Inserisci un PIN di 4–8 cifre.');localStorage.setItem('ta-pin-hash',await hashPin(pin));sessionStorage.setItem('ta-unlocked','yes');alert('PIN impostato.');};
-  $('pt-pin-remove').onclick=()=>{localStorage.removeItem('ta-pin-hash');sessionStorage.removeItem('ta-unlocked');alert('PIN rimosso.');};
-  $('pt-pin-lock').onclick=()=>{sessionStorage.removeItem('ta-unlocked');lockScreen();};
   document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>say(b.dataset.react==='goal'?'Grande lavoro, Michele! 🎉':b.dataset.react==='night'?'Turno notturno: riposa appena puoi. 🌙':'Ciao Michele! 👋',b.dataset.react));
   $('pt-rain').onclick=()=>{const r=document.createElement('div');r.className='pt-rain';document.body.appendChild(r);say('Pioggia in cantiere: attenzione a scivolare! 🌧️','rain');setTimeout(()=>r.remove(),3500);};
 }
@@ -298,7 +286,7 @@ function organizeUI(){
     hub.dataset.organized='yes';
     const headings=[...hub.querySelectorAll(':scope > h4')];
     const menu=document.createElement('div');menu.className='pt-menu';
-    const labels=['💶 Paga','🗓️ Pianificazione','🔎 Cerca turni','📷 Foto','☁️ Backup','🦺 Cantiere','🔐 Sicurezza','🎭 Mascotte'];
+    const labels=['💶 Paga','🗓️ Pianificazione','🔎 Cerca turni','☁️ Backup','🦺 Cantiere','🎭 Mascotte'];
     headings.forEach((h,i)=>{
       const details=document.createElement('details');details.className='pt-accordion';details.id='pt-section-'+i;
       const summary=document.createElement('summary');summary.textContent=h.textContent;details.appendChild(summary);
@@ -350,7 +338,7 @@ function updateBanner(){
 }
 function refreshAll(){hideXpAndGoal();refreshHome();refreshStats();refreshPremium();runSearch();}
 function init(){
-  addHome();addStats();addHub();organizeUI();applyPrefs();hideXpAndGoal();showWhatsNew(false);lockScreen();updateBanner();
+  addStats();addHub();organizeUI();applyPrefs();hideXpAndGoal();showWhatsNew(false);updateBanner();
   const last=[...getShifts()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   if(last?.type==='Pioggia')say('Ultimo turno sotto la pioggia: spero tu ti sia asciugato! 🌧️','rain');
   if(localStorage.getItem('ta-backup-reminder')==='on'){
