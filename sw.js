@@ -1,4 +1,4 @@
-const CACHE_NAME = 'turniapp-pro-shell-v9';
+const CACHE_NAME = 'turniapp-pro-shell-v10';
 const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './',
@@ -26,7 +26,8 @@ const APP_SHELL = [
   './mascotte-cartoon/pinguino.svg',
   './mascotte-cartoon/orsetto.svg',
   './mascotte-cartoon/gufo.svg',
-  './mascotte-cartoon/alieno.svg'
+  './mascotte-cartoon/alieno.svg',
+  './mascotte-cartoon/riccio.svg'
 ];
 
 self.addEventListener('install', event => {
