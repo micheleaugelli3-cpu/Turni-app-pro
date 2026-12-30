@@ -7,6 +7,7 @@ for(const id of ['view-home','view-calendar','view-stats','view-settings','filte
 assert.ok(index.indexOf('turni-core.js')<index.indexOf('prova-tutto.js'),'core deve caricarsi prima delle funzioni avanzate');
 for(const mod of ['turni-payslip.js','turni-storage.js'])assert.ok(index.indexOf(mod)>-1&&index.indexOf(mod)<index.indexOf('prova-tutto.js'),mod+' deve caricarsi prima delle funzioni avanzate');
 assert.ok(!/Prova completa|Versione di prova|6\.4 Beta/.test(index),'diciture di prova residue');
+assert.ok(!index.includes('>Ferroviario Pro'),'scritta Ferroviario Pro ancora visibile');
 assert.ok(/SpeechRecognition|webkitSpeechRecognition/.test(index),'comandi vocali non trovati');
 for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(file)assert.ok(fs.existsSync(path.join(root,file)),'file shell mancante: '+file);}
 console.log('app-structure: test superati');
