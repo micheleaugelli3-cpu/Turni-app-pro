@@ -480,7 +480,28 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                 <h2 class="font-semibold text-sm">Pianificazione e promemoria</h2>
                 <div class="grid grid-cols-2 gap-2"><input id="planDate" type="date" class="border rounded-lg p-2 text-sm"><select id="planType" class="border rounded-lg p-2 text-sm"><option>Giorno</option><option>Notte</option><option>Pioggia</option></select></div>
                 <input id="planNote" placeholder="Luogo o nota (facoltativo)" class="w-full border rounded-lg p-2 text-sm">
-                <button onclick="savePlannedShift()" class="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm">Aggiungi turno pianificato</button><div id="plannedList" class="space-y-2 text-xs"></div>
+                <button onclick="savePlannedShift()" class="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm">Aggiungi turno pianificato</button>
+                <div class="border-t pt-3 space-y-2">
+                    <h3 class="font-semibold text-xs text-slate-600">🔁 Turni ricorrenti</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="recurMode" class="border rounded-lg p-2 text-sm">
+                            <option value="weekly">Ogni settimana</option>
+                            <option value="weekdays">Giorni feriali (lun–ven)</option>
+                            <option value="alternate">Un giorno sì, uno no</option>
+                            <option value="2plus2">2 giorni turno, 2 riposo</option>
+                        </select>
+                        <label class="flex items-center gap-2 text-xs text-slate-500">Turni
+                            <input id="recurCount" type="number" min="2" max="60" value="8" class="w-full border rounded-lg p-2 text-sm">
+                        </label>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Usa data, tipo e nota qui sopra come primo turno. I duplicati vengono saltati.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="generateRecurringShifts()" class="bg-indigo-50 text-indigo-700 rounded-lg py-2 text-xs font-semibold">Genera ricorrenti</button>
+                        <button onclick="copyPreviousWeek()" class="bg-slate-100 text-slate-700 rounded-lg py-2 text-xs font-semibold">Copia settimana scorsa</button>
+                    </div>
+                    <p id="recurFeedback" class="text-xs text-slate-500" aria-live="polite"></p>
+                </div>
+                <div id="plannedList" class="space-y-2 text-xs"></div>
                 <div class="flex gap-2"><button onclick="requestNotifications()" class="flex-1 bg-amber-50 text-amber-800 rounded-lg p-2 text-xs">🔔 Attiva notifiche</button><button onclick="notifyUpcoming()" class="flex-1 bg-slate-100 rounded-lg p-2 text-xs">Verifica promemoria</button></div>
                 <p class="text-[10px] text-slate-400">Le notifiche richiedono il permesso del browser e funzionano quando l'app è aperta; per notifiche affidabili a telefono bloccato serve una versione installata con servizio push.</p>
             </section>
@@ -1055,6 +1076,56 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         const date=document.getElementById('planDate').value,type=document.getElementById('planType').value,note=document.getElementById('planNote').value.trim();
         if(!date){alert('Seleziona una data.');return;}
         plannedShifts.push({id:Date.now(),date,type,note});localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));document.getElementById('planNote').value='';renderPlanned();
+    }
+    function parseLocalDate(value){const [y,m,d]=String(value).split('-').map(Number);return new Date(y,m-1,d);}
+    function formatLocalDate(date){const p=n=>String(n).padStart(2,'0');return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}`;}
+    function addDays(date,days){const d=new Date(date);d.setDate(d.getDate()+days);return d;}
+    function addPlannedUnique(date,type,note){
+        if(plannedShifts.some(p=>p.date===date&&p.type===type))return false;
+        plannedShifts.push({id:Date.now()+plannedShifts.length+Math.floor(Math.random()*1000),date,type,note});
+        return true;
+    }
+    function savePlanned(){localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));renderPlanned();}
+    function recurFeedback(message){const el=document.getElementById('recurFeedback');if(el)el.textContent=message;}
+    function generateRecurringShifts(){
+        const startValue=document.getElementById('planDate').value,type=document.getElementById('planType').value,note=document.getElementById('planNote').value.trim();
+        const mode=document.getElementById('recurMode').value;
+        const count=Math.min(60,Math.max(2,Number(document.getElementById('recurCount').value)||8));
+        if(!startValue){alert('Seleziona la data del primo turno.');return;}
+        let cursor=parseLocalDate(startValue),created=0,skipped=0,guard=0;
+        while(created+skipped<count&&guard<400){
+            guard++;
+            const day=cursor.getDay();
+            const isWorkDay=mode!=='weekdays'||(day>=1&&day<=5);
+            if(isWorkDay){
+                if(addPlannedUnique(formatLocalDate(cursor),type,note))created++;else skipped++;
+            }
+            if(mode==='weekly')cursor=addDays(cursor,7);
+            else if(mode==='alternate')cursor=addDays(cursor,2);
+            else if(mode==='2plus2'){
+                // Dopo due giorni di turno consecutivi, salta due giorni di riposo.
+                const done=created+skipped;
+                cursor=addDays(cursor,done%2===0?3:1);
+            }
+            else cursor=addDays(cursor,1);
+        }
+        savePlanned();
+        recurFeedback(`Creati ${created} turni ricorrenti${skipped?`, ${skipped} duplicati saltati`:''}.`);
+    }
+    function copyPreviousWeek(){
+        const baseValue=document.getElementById('planDate').value||formatLocalDate(new Date());
+        const base=parseLocalDate(baseValue);
+        const weekStart=addDays(base,-((base.getDay()+6)%7));
+        const previousStart=addDays(weekStart,-7),previousEnd=addDays(weekStart,-1);
+        const source=plannedShifts.filter(p=>{const d=parseLocalDate(p.date);return d>=previousStart&&d<=previousEnd;});
+        if(!source.length){recurFeedback('Nessun turno pianificato nella settimana scorsa da copiare.');return;}
+        let created=0,skipped=0;
+        source.forEach(p=>{
+            const target=formatLocalDate(addDays(parseLocalDate(p.date),7));
+            if(addPlannedUnique(target,p.type,p.note||''))created++;else skipped++;
+        });
+        savePlanned();
+        recurFeedback(`Copiati ${created} turni dalla settimana scorsa${skipped?`, ${skipped} duplicati saltati`:''}.`);
     }
     function deletePlanned(id){plannedShifts=plannedShifts.filter(x=>x.id!==id);localStorage.setItem('plannedShifts',JSON.stringify(plannedShifts));renderPlanned();}
     function promotePlanned(id){const p=plannedShifts.find(x=>x.id===id);if(!p)return;document.getElementById('shiftDate').value=p.date;document.getElementById('shiftType').value=p.type;document.getElementById('shiftCantiere').value=p.note||'';switchTab('calendar');}
