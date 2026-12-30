@@ -401,7 +401,7 @@ function dynamicMascots(){
     const st=stage(),base=img();if(!st||!base||st.dataset.ptArticulated)return;
     st.dataset.ptArticulated='yes';
     const slug=slugList[Number(localStorage.getItem('ta-character')||0)]||'tino';
-    const eyes=eyeMap[slug]||[43,57,34];
+    const eyes=eyeMap[slug]||[43,57,34];const seated=['riccio','ranocchio','pinguino','orsetto','panda','gattino','cagnolino'].includes(slug);const shoulderY=seated?.63:.49,hipY=seated?.80:.74,armIn=seated?.46:.40,armOut=seated?.54:.60;
     const canvas=document.createElement('canvas');canvas.className='pt-puppet';
     canvas.width=268;canvas.height=352;st.insertBefore(canvas,st.querySelector('.ta-mascot-mouth'));
     const ctx=canvas.getContext('2d');const source=new Image();let ready=false;
@@ -423,24 +423,24 @@ function dynamicMascots(){
       [x,y]=rotate(x,y,.5,.5,(Math.sin(t*.0016)*.085+puppet.x*.06)*w,1);
       // Arms: original side pixels rotate around shoulders
       const waving=t<puppet.waveUntil;
-      w=smooth(.40,.24,nx)*smooth(.38,.48,ny)*smooth(.88,.74,ny);
-      [x,y]=rotate(x,y,.34,.49,swing*.42*amp,w);
-      w=smooth(.60,.76,nx)*smooth(.38,.48,ny)*smooth(.88,.74,ny);
-      const rightAng=waving?(-1.25+Math.sin(t*.018)*.45):swing2*.42*amp;
-      [x,y]=rotate(x,y,.66,.49,rightAng,w);
+      w=smooth(armIn,.16,nx)*smooth(shoulderY-.12,shoulderY,ny)*smooth(.97,.82,ny);
+      [x,y]=rotate(x,y,.34,shoulderY,swing*.42*amp,w);
+      w=smooth(armOut,.84,nx)*smooth(shoulderY-.12,shoulderY,ny)*smooth(.97,.82,ny);
+      const rightAng=waving?(-.88+Math.sin(t*.018)*.34):swing2*.42*amp;
+      [x,y]=rotate(x,y,.66,shoulderY,rightAng,w);
       // Legs/feet: lower halves alternate around hips
-      w=smooth(.52,.34,nx)*smooth(.66,.78,ny);
-      [x,y]=rotate(x,y,.42,.74,swing2*.32*amp,w);
-      w=smooth(.48,.66,nx)*smooth(.66,.78,ny);
-      [x,y]=rotate(x,y,.58,.74,swing*.32*amp,w);
+      w=smooth(.52,.30,nx)*smooth(hipY-.10,hipY+.04,ny);
+      [x,y]=rotate(x,y,.42,hipY,swing2*.34*amp,w);
+      w=smooth(.48,.70,nx)*smooth(hipY-.10,hipY+.04,ny);
+      [x,y]=rotate(x,y,.58,hipY,swing*.34*amp,w);
       // Eyes: move original eye pixels toward pointer + blink squash
-      const blinkPhase=(t%4600)/4600;
-      const blink=(blinkPhase>.925&&blinkPhase<.965)?Math.sin((blinkPhase-.925)/.04*Math.PI):0;
+      const gazeX=puppet.x||Math.sin(t*.00085)*.8,gazeY=puppet.y||Math.cos(t*.0011)*.55;const blinkPhase=(t%3400)/3400;
+      const blink=(blinkPhase>.90&&blinkPhase<.955)?Math.sin((blinkPhase-.90)/.055*Math.PI):0;
       [eyes[0]/100,eyes[1]/100].forEach(ex=>{
         const ey=(2.4+eyes[2]*.952)/100;
         const dx=x-ex,dy=y-ey,d=Math.sqrt(dx*dx+dy*dy);
-        const ew=Math.exp(-(d*d)/(.055*.055));
-        x+=puppet.x*.022*ew;y+=puppet.y*.018*ew;
+        const ew=Math.exp(-(d*d)/(.075*.075));
+        x+=gazeX*.026*ew;y+=gazeY*.020*ew;
         y=ey+(y-ey)*(1-.82*blink*ew);
       });
       return [x*W,y*H];
