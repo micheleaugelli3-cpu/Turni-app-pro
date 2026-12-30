@@ -1,4 +1,4 @@
-/* TurniApp Pro 6.5 — traguardi, livelli, storico stipendi e promemoria.
+/* TurniApp Pro 6.5 — medaglie, storico stipendi e promemoria.
    Additive module: does not modify the existing calendar or shift data schema. */
 (function(){
  'use strict';
@@ -65,20 +65,10 @@
   const cond={first:a.length>=1,ten:a.length>=10,fifty:a.length>=50,hundred:a.length>=100,hours100:hours>=100,night:a.filter(s=>s.type==='Notte').length>=10,rain:a.filter(s=>s.type==='Pioggia').length>=5,payslip:getPayslips().length>0,streak:month.dates.length>=5};
   return awards.map(x=>({...{id:x[0],icon:x[1],name:x[2],desc:x[3]},done:!!cond[x[0]]}));
  }
- function calcLevel(){
-  const a=shifts(),hours=a.reduce((n,s)=>n+Number(s.hours||0),0),points=a.length*10+Math.floor(hours)+getPayslips().length*20+earnedAwards().filter(x=>x.done).length*25;
-  const levels=[['Apprendista',0],['Operativo',100],['Esperto',300],['Veterano',650],['Maestro',1100],['Leggenda',1800]];
-  let i=0;levels.forEach((x,n)=>{if(points>=x[1])i=n;});
-  const next=levels[Math.min(i+1,levels.length-1)];
-  const current=levels[i],pct=i===levels.length-1?100:Math.min(100,(points-current[1])/(next[1]-current[1])*100);
-  return{points,name:current[0],next:next[0],pct,remain:Math.max(0,next[1]-points),max:i===levels.length-1};
- }
  function renderProgress(){
   const host=$('ta65-progress');if(!host)return;
-  const p=progressData(),l=calcLevel(),badges=earnedAwards(),unlocked=badges.filter(x=>x.done).length;
-  host.innerHTML='<div class="ta65-row" style="justify-content:space-between"><span class="ta65-pill">Livello '+l.name+'</span><b>'+l.points+' XP</b></div>'+
-   '<div class="ta65-row" style="margin:9px 0"><div class="ta65-bar"><div class="ta65-fill" style="width:'+l.pct+'%"></div></div><span class="ta65-muted">'+(l.max?'Livello massimo':l.remain+' XP al prossimo')+'</span></div>'+
-   '<div class="ta65-row" style="justify-content:space-between;margin-top:12px"><b>🏆 Medaglie</b><span class="ta65-pill">'+unlocked+'/'+badges.length+' sbloccate</span></div>'+
+  const badges=earnedAwards(),unlocked=badges.filter(x=>x.done).length;
+  host.innerHTML=   '<div class="ta65-row" style="justify-content:space-between;margin-top:12px"><b>🏆 Medaglie</b><span class="ta65-pill">'+unlocked+'/'+badges.length+' sbloccate</span></div>'+
    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px">'+badges.map(b=>'<div class="ta65-badge '+(b.done?'':'locked')+'"><span style="font-size:20px">'+b.icon+'</span><span><b>'+esc(b.name)+'</b><br><span class="ta65-muted">'+esc(b.desc)+'</span></span></div>').join('')+'</div>';
  }
  function renderSalaryHistory(){
@@ -120,17 +110,16 @@
  }
  function inject(){
   const stats=$('view-stats'),home=$('view-home');
-  if(stats&&!$('ta65-progress')){const p=card('ta65-progress','🏆 I tuoi progressi e traguardi','');const salary=card('ta65-salary-history','💶 Storico guadagni e stipendi','');const target=$('payComparison');if(target){target.insertAdjacentElement('afterend',p);p.insertAdjacentElement('afterend',salary);}else stats.append(p,salary);}
-  if(home&&!$('ta65-reminders')){const r=card('ta65-reminders','📅 Promemoria e prossimi turni','');const progress=card('ta65-home-progress','⭐ Il tuo livello','<div id="ta65-home-level"></div>');const anchor=home.querySelector('#aiChatBox')?.parentElement||home.lastElementChild;anchor.insertAdjacentElement('afterend',r);r.insertAdjacentElement('afterend',progress);}
+  if(stats&&!$('ta65-progress')){const p=card('ta65-progress','🏆 Medaglie','');const salary=card('ta65-salary-history','💶 Storico guadagni e stipendi','');const target=$('payComparison');if(target){target.insertAdjacentElement('afterend',p);p.insertAdjacentElement('afterend',salary);}else stats.append(p,salary);}
+  if(home&&!$('ta65-reminders')){const r=card('ta65-reminders','📅 Promemoria e prossimi turni','');const anchor=home.querySelector('#aiChatBox')?.parentElement||home.lastElementChild;anchor.insertAdjacentElement('afterend',r);}
   renderAll();
  }
  function renderAll(){
   renderProgress();renderSalaryHistory();renderReminders();
-  const l=calcLevel(),el=$('ta65-home-level');if(el)el.innerHTML='<div class="ta65-row" style="justify-content:space-between"><b>'+esc(l.name)+'</b><span class="ta65-pill">'+l.points+' XP</span></div><div class="ta65-bar" style="margin:8px 0"><div class="ta65-fill" style="width:'+l.pct+'%"></div></div><p class="ta65-muted">'+(l.max?'Hai raggiunto il livello massimo!':l.remain+' XP al prossimo livello')+'</p>';
  }
  function bindEvents(){
   const originalSave=window.savePayslip;
-  if(typeof originalSave==='function'&&!originalSave.__ta65){const f=function(){const before=getPayslips().length;const r=originalSave.apply(this,arguments);setTimeout(()=>{renderAll();if(getPayslips().length>=before)mascot('Busta paga salvata! Hai guadagnato punti esperienza.','goal');},80);return r;};f.__ta65=true;window.savePayslip=f;}
+  if(typeof originalSave==='function'&&!originalSave.__ta65){const f=function(){const before=getPayslips().length;const r=originalSave.apply(this,arguments);setTimeout(()=>{renderAll();if(getPayslips().length>=before)mascot('Busta paga salvata!','goal');},80);return r;};f.__ta65=true;window.savePayslip=f;}
   const originalPlan=window.savePlannedShift;
   if(typeof originalPlan==='function'&&!originalPlan.__ta65){const f=function(){const r=originalPlan.apply(this,arguments);setTimeout(()=>{renderAll();mascot('Turno aggiunto al programma. Te lo ricorderò quando apri l’app!','hello');},50);return r;};f.__ta65=true;window.savePlannedShift=f;}
   const originalRender=window.renderApp;
@@ -141,5 +130,5 @@
  function init(){inject();bindEvents();renderAll();if('Notification'in window&&Notification.permission==='granted')checkReminders(false);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll();});
- window.TurniApp65={refresh:renderAll,checkReminders,level:calcLevel};
+ window.TurniApp65={refresh:renderAll,checkReminders};
 })();

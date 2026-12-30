@@ -443,7 +443,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
             <!-- Impostazioni Tariffe -->
             <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
                 <h2 class="text-base font-semibold mb-1 text-slate-700">Tariffe Orarie (€/h)</h2>
-                <p class="text-[11px] text-slate-500 mb-3">Calcolo senza straordinari: ogni ora viene conteggiata alla tariffa del relativo turno.</p>
+                <p class="text-[11px] text-slate-500 mb-3">Tariffe base per tipo di turno, più maggiorazioni configurabili qui sotto.</p>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[10px] font-medium text-slate-500 mb-1">Giorno</label>
@@ -458,6 +458,15 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                         <input type="number" id="rainHourlyRate" step="0.5" value="14" class="w-full px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold" onchange="updateSettings()">
                     </div>
                 </div>
+                <h3 class="text-xs font-semibold text-slate-600 mt-4 mb-2">Maggiorazioni (%)</h3>
+                <div class="grid grid-cols-4 gap-2">
+                    <div><label class="block text-[10px] font-medium text-slate-500 mb-1">Soglia straord. (h)</label><input type="number" id="overtimeThreshold" step="0.5" min="0" value="8" class="w-full px-2 py-2 border rounded-lg text-sm font-semibold" onchange="updateSettings()"></div>
+                    <div><label class="block text-[10px] font-medium text-slate-500 mb-1">Straordinario %</label><input type="number" id="overtimePct" step="1" min="0" value="25" class="w-full px-2 py-2 border rounded-lg text-sm font-semibold" onchange="updateSettings()"></div>
+                    <div><label class="block text-[10px] font-medium text-slate-500 mb-1">Domenica %</label><input type="number" id="sundayPct" step="1" min="0" value="0" class="w-full px-2 py-2 border rounded-lg text-sm font-semibold" onchange="updateSettings()"></div>
+                    <div><label class="block text-[10px] font-medium text-slate-500 mb-1">Festivo %</label><input type="number" id="holidayPct" step="1" min="0" value="0" class="w-full px-2 py-2 border rounded-lg text-sm font-semibold" onchange="updateSettings()"></div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2">Imposta le percentuali del tuo contratto: domenica e festivo non si sommano, vale la più alta. I festivi italiani sono riconosciuti in automatico.</p>
+                <p id="payBreakdown" class="text-xs text-slate-600 mt-2"></p>
             </section>
 
             <!-- Backup & Esportazione -->
@@ -499,7 +508,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                         <button onclick="generateRecurringShifts()" class="bg-indigo-50 text-indigo-700 rounded-lg py-2 text-xs font-semibold">Genera ricorrenti</button>
                         <button onclick="copyPreviousWeek()" class="bg-slate-100 text-slate-700 rounded-lg py-2 text-xs font-semibold">Copia settimana scorsa</button>
                     </div>
-                    <p id="recurFeedback" class="text-xs text-slate-500" aria-live="polite"></p>
+                    <p id="recurFeedback" class="text-xs text-slate-500" aria-live="polite"></p><button onclick="exportICS()" class="w-full bg-emerald-50 text-emerald-700 rounded-lg py-2 text-xs font-semibold">📅 Esporta turni pianificati in calendario (.ics)</button>
                 </div>
                 <div id="plannedList" class="space-y-2 text-xs"></div>
                 <div class="flex gap-2"><button onclick="requestNotifications()" class="flex-1 bg-amber-50 text-amber-800 rounded-lg p-2 text-xs">🔔 Attiva notifiche</button><button onclick="notifyUpcoming()" class="flex-1 bg-slate-100 rounded-lg p-2 text-xs">Verifica promemoria</button></div>
@@ -511,8 +520,8 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                 <button onclick="saveDocument()" class="w-full bg-slate-100 rounded-lg p-2 text-xs">Salva documento</button><div id="documentList" class="space-y-2 text-xs"></div>
             </section>
             <section class="bg-white p-4 rounded-xl border space-y-2">
-                <h2 class="font-semibold text-sm">Backup automatico</h2><p class="text-xs text-slate-500">I dati vengono salvati automaticamente nella memoria del browser ad ogni modifica. Esporta periodicamente un backup JSON per non perderli se cambi telefono o browser.</p>
-                <button onclick="exportJSON()" class="w-full bg-indigo-50 text-indigo-700 rounded-lg p-2 text-xs font-semibold">Esporta backup completo</button>
+                <h2 class="font-semibold text-sm">Backup automatico</h2><p class="text-xs text-slate-500">Ogni giorno l'app salva uno snapshot locale (ultimi 7). Esporta anche un backup JSON per non perdere i dati se cambi telefono o browser.</p><p id="backupStatus" class="text-xs font-semibold text-slate-600"></p>
+                <button onclick="exportJSON()" class="w-full bg-indigo-50 text-indigo-700 rounded-lg p-2 text-xs font-semibold">Esporta backup completo</button><button onclick="restoreSnapshot()" class="w-full bg-slate-100 rounded-lg p-2 text-xs font-semibold">Ripristina ultimo snapshot locale</button>
             </section>
         </div>
 
@@ -574,6 +583,9 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         let nightHourlyRate = parseFloat(localStorage.getItem('nightHourlyRate')) || 15.0;
         let rainHourlyRate = parseFloat(localStorage.getItem('rainHourlyRate')) || 14.0;
         let editingShiftId = null;
+        let payRules = {overtimeThreshold:8, overtimePct:25, sundayPct:0, holidayPct:0};
+        try { const savedRules = JSON.parse(localStorage.getItem('payRules') || 'null'); if (savedRules) payRules = {...payRules, ...savedRules}; } catch(e) {}
+        ['overtimeThreshold','overtimePct','sundayPct','holidayPct'].forEach(k => { const el=document.getElementById(k); if(el) el.value = payRules[k]; });
 
         document.getElementById('hourlyRate').value = hourlyRate;
         document.getElementById('nightHourlyRate').value = nightHourlyRate;
@@ -590,6 +602,38 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
             if (type === 'Giorno') return hourlyRate;
             if (type === 'Notte') return nightHourlyRate;
             return rainHourlyRate;
+        }
+
+        function isItalianHoliday(dateStr) {
+            const d = new Date(dateStr + 'T12:00:00'); if (isNaN(d)) return false;
+            const fixed = ['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'];
+            if (fixed.includes(dateStr.slice(5))) return true;
+            // Lunedì di Pasqua (algoritmo di Gauss)
+            const y = d.getFullYear(), a=y%19, b=Math.floor(y/100), c=y%100, dd=Math.floor(b/4), e=b%4,
+                  f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-dd-g+15)%30,
+                  i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451),
+                  month=Math.floor((h+l-7*m+114)/31), day=((h+l-7*m+114)%31)+1;
+            const easterMonday = new Date(y, month-1, day+1);
+            return d.getFullYear()===easterMonday.getFullYear() && d.getMonth()===easterMonday.getMonth() && d.getDate()===easterMonday.getDate();
+        }
+        function shiftPay(shift) {
+            const hours = Number(shift.hours || 0), rate = getRate(shift.type), base = hours * rate;
+            const overtimeHours = Math.max(0, hours - Number(payRules.overtimeThreshold || 0));
+            let premium = overtimeHours * rate * Number(payRules.overtimePct || 0) / 100;
+            const d = new Date((shift.date || '') + 'T12:00:00');
+            const dayPct = Math.max(d.getDay() === 0 ? Number(payRules.sundayPct || 0) : 0,
+                                    isItalianHoliday(shift.date || '') ? Number(payRules.holidayPct || 0) : 0);
+            premium += hours * rate * dayPct / 100;
+            return {base, premium, total: base + premium, overtimeHours};
+        }
+        window.shiftPay = shiftPay;
+        function renderPayBreakdown() {
+            const el = document.getElementById('payBreakdown'); if (!el) return;
+            const month = document.getElementById('filterMonthHome')?.value || '';
+            const rows = shifts.filter(x => x.date && x.date.startsWith(month));
+            const base = rows.reduce((a,x)=>a+shiftPay(x).base,0), premium = rows.reduce((a,x)=>a+shiftPay(x).premium,0);
+            const fmt = n => '€ ' + n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+            el.textContent = 'Mese selezionato: base ' + fmt(base) + ' + maggiorazioni ' + fmt(premium) + ' = ' + fmt(base+premium);
         }
 
         function syncMonth(monthValue) {
@@ -617,7 +661,9 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
             localStorage.setItem('hourlyRate', hourlyRate);
             localStorage.setItem('nightHourlyRate', nightHourlyRate);
             localStorage.setItem('rainHourlyRate', rainHourlyRate);
-            renderApp();
+            ['overtimeThreshold','overtimePct','sundayPct','holidayPct'].forEach(k => { const el=document.getElementById(k); if(el) payRules[k] = parseFloat(el.value) || 0; });
+            localStorage.setItem('payRules', JSON.stringify(payRules));
+            renderApp(); renderPayBreakdown();
         }
 
         // Protegge i testi inseriti dall'utente quando vengono mostrati nella pagina.
@@ -859,7 +905,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                     setTimeout(() => addAIMessage("Nel mese selezionato non ci sono turni registrati."), 400);
                 } else {
                     let totalH = filteredShifts.reduce((acc, s) => acc + s.hours, 0);
-                    let totalE = filteredShifts.reduce((acc, s) => acc + (s.hours * getRate(s.type)), 0);
+                    let totalE = filteredShifts.reduce((acc, s) => acc + shiftPay(s).total, 0);
                     setTimeout(() => addAIMessage(`Per il mese di ${selectedMonth} hai registrato ${filteredShifts.length} turni, per un totale di ${totalH} ore e un guadagno stimato di € ${totalE.toLocaleString('it-IT', {minimumFractionDigits: 2})}.`), 400);
                 }
             } else if (command === 'notturni') {
@@ -910,7 +956,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
 
             setTimeout(() => {
                 if (qLower.includes('guadagno') || qLower.includes('soldi') || qLower.includes('euro') || qLower.includes('stipendio')) {
-                    let totalE = filteredShifts.reduce((acc, s) => acc + (s.hours * getRate(s.type)), 0);
+                    let totalE = filteredShifts.reduce((acc, s) => acc + shiftPay(s).total, 0);
                     addAIMessage(`Il guadagno stimato per il mese selezionato è di € ${totalE.toLocaleString('it-IT', {minimumFractionDigits: 2})}.`);
                 } else if (qLower.includes('cantiere') || qLower.includes('cantieri')) {
                     const cantieriList = [...new Set(filteredShifts.map(s => s.cantiere).filter(Boolean))];
@@ -960,7 +1006,8 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                 rainHourlyRate: rainHourlyRate,
                 plannedShifts: loadArray('plannedShifts'),
                 savedDocuments: loadArray('savedDocuments'),
-                savedPayslips: loadArray('savedPayslips')
+                savedPayslips: loadArray('savedPayslips'),
+                payRules: payRules
             };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
             const downloadAnchor = document.createElement('a');
@@ -969,6 +1016,8 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
+            localStorage.setItem('lastBackupAt', new Date().toISOString());
+            if (typeof updateBackupStatus === 'function') updateBackupStatus();
         }
 
         function importJSON(event) {
@@ -1001,6 +1050,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                         if (Array.isArray(imported.plannedShifts)) { plannedShifts = imported.plannedShifts; localStorage.setItem('plannedShifts', JSON.stringify(plannedShifts)); }
                         if (Array.isArray(imported.savedDocuments)) { savedDocuments = imported.savedDocuments; localStorage.setItem('savedDocuments', JSON.stringify(savedDocuments)); }
                         if (Array.isArray(imported.savedPayslips)) { localStorage.setItem('savedPayslips', JSON.stringify(imported.savedPayslips)); }
+                        if (imported.payRules) { payRules = {...payRules, ...imported.payRules}; localStorage.setItem('payRules', JSON.stringify(payRules)); ['overtimeThreshold','overtimePct','sundayPct','holidayPct'].forEach(k => { const el=document.getElementById(k); if(el) el.value = payRules[k]; }); }
                         saveAndRender();
                         if (typeof renderPlanned === 'function') renderPlanned();
                         if (typeof renderDocuments === 'function') renderDocuments();
@@ -1023,6 +1073,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
     const loadArray = (key) => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
     let plannedShifts = loadArray('plannedShifts');
     let savedDocuments = loadArray('savedDocuments');
+    setTimeout(()=>{ autoSnapshot(); updateBackupStatus(); if(typeof renderPayBreakdown==='function') renderPayBreakdown(); }, 300);
     function money(n){ return '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function selectedMonth(){ return document.getElementById('filterMonthHome').value || new Date().toISOString().slice(0,7); }
     function switchTab(tab){
@@ -1041,7 +1092,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         const totalHours=current.reduce((a,x)=>a+Number(x.hours||0),0);
         const nightHours=current.filter(x=>x.type==='Notte').reduce((a,x)=>a+Number(x.hours||0),0);
         const rainHours=current.filter(x=>x.type==='Pioggia').reduce((a,x)=>a+Number(x.hours||0),0);
-        const estimated=current.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
+        const estimated=current.reduce((a,x)=>a+shiftPay(x).total,0);
         const monthLabel=new Date(month+'-01T00:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
         document.getElementById('balanceMonth').textContent=monthLabel;
         document.getElementById('balanceHours').textContent=totalHours.toLocaleString('it-IT',{maximumFractionDigits:2})+' h';
@@ -1052,14 +1103,14 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         const yearSel=document.getElementById('statsYear'), year=new Date().getFullYear();
         if(!yearSel.options.length){ for(let y=year-3;y<=year+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===year)o.selected=true;yearSel.appendChild(o);} }
         const y=Number(yearSel.value||year), ys=shifts.filter(x=>x.date&&x.date.startsWith(String(y)));
-        const yHours=ys.reduce((a,x)=>a+Number(x.hours||0),0), yMoney=ys.reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);
+        const yHours=ys.reduce((a,x)=>a+Number(x.hours||0),0), yMoney=ys.reduce((a,x)=>a+shiftPay(x).total,0);
         document.getElementById('yearHours').textContent=yHours.toLocaleString('it-IT')+' h';
         document.getElementById('yearEarnings').textContent=money(yMoney);
-        const months=Array.from({length:12},(_,i)=>{const key=`${y}-${String(i+1).padStart(2,'0')}`;return {name:new Date(y,i,1).toLocaleDateString('it-IT',{month:'short'}),value:ys.filter(x=>x.date.startsWith(key)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0)};});
+        const months=Array.from({length:12},(_,i)=>{const key=`${y}-${String(i+1).padStart(2,'0')}`;return {name:new Date(y,i,1).toLocaleDateString('it-IT',{month:'short'}),value:ys.filter(x=>x.date.startsWith(key)).reduce((a,x)=>a+shiftPay(x).total,0)};});
         const max=Math.max(1,...months.map(m=>m.value));
         document.getElementById('yearChart').innerHTML=months.map(m=>`<div class="flex items-center gap-2 text-xs"><span class="w-8 text-slate-500">${m.name}</span><div class="flex-1 h-3 bg-slate-100 rounded overflow-hidden"><div class="h-full bg-indigo-500 rounded" style="width:${m.value/max*100}%"></div></div><span class="w-20 text-right font-medium">${money(m.value)}</span></div>`).join('');
         const types=['Giorno','Notte','Pioggia'];
-        document.getElementById('typeStats').innerHTML=types.map(t=>{const a=ys.filter(x=>x.type===t),h=a.reduce((z,x)=>z+Number(x.hours||0),0);return `<div class="flex justify-between"><span>${t}: ${a.length} turni</span><b>${h} h · ${money(h*getRate(t))}</b></div>`}).join('');
+        document.getElementById('typeStats').innerHTML=types.map(t=>{const a=ys.filter(x=>x.type===t),h=a.reduce((z,x)=>z+Number(x.hours||0),0);return `<div class="flex justify-between"><span>${t}: ${a.length} turni</span><b>${h} h · ${money(ys.filter(x=>x.type===t).reduce((a,x)=>a+shiftPay(x).total,0))}</b></div>`}).join('');
     }
     function printMonthlyReport(){
         const m=selectedMonth(), rows=shifts.filter(x=>x.date&&x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1067,6 +1118,56 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         const w=window.open('','_blank'); if(!w){alert('Consenti i popup per generare il report.');return;}
         const body=rows.map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${escapeHTML(x.type)}</td><td>${Number(x.hours)}</td><td>${escapeHTML(x.cantiere||'')}</td><td>${escapeHTML(x.notes||'')}</td></tr>`).join('');
         w.document.write(`<!doctype html><html lang="it"><meta charset="utf-8"><title>Report Turni ${m}</title><style>body{font:14px Arial;padding:24px;color:#222}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#eee}.sum{margin-top:18px;font-weight:bold}</style><h1>TurniApp Pro - Report ${m}</h1><p>Riepilogo dei turni registrati</p><table><thead><tr><th>Data</th><th>Tipo</th><th>Ore</th><th>Cantiere</th><th>Note</th></tr></thead><tbody>${body}</tbody></table><p class="sum">Turni: ${rows.length} · Ore totali: ${hours}</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();
+    }
+    function updateBackupStatus(){
+        const el=document.getElementById('backupStatus'); if(!el) return;
+        const last=localStorage.getItem('lastBackupAt');
+        if(!last){ el.textContent='⚠️ Nessun backup esportato finora: fanne uno ora.'; el.style.color='#b45309'; return; }
+        const days=Math.floor((Date.now()-new Date(last).getTime())/86400000);
+        el.textContent = days===0 ? '✅ Ultimo backup esportato: oggi.' : 'Ultimo backup esportato: '+days+' giorno/i fa.' + (days>=30?' ⚠️ È passato più di un mese: esportane uno nuovo.':'');
+        el.style.color = days>=30 ? '#b45309' : '';
+    }
+    function autoSnapshot(){
+        try{
+            const today=new Date().toISOString().slice(0,10);
+            let snaps=loadArray('autoSnapshots');
+            if(snaps.length && snaps[snaps.length-1].date===today) return;
+            snaps.push({date:today, data:{shifts:shifts, plannedShifts:plannedShifts, savedPayslips:loadArray('savedPayslips'),
+                hourlyRate:localStorage.getItem('hourlyRate'), nightHourlyRate:localStorage.getItem('nightHourlyRate'),
+                rainHourlyRate:localStorage.getItem('rainHourlyRate'), payRules:localStorage.getItem('payRules')}});
+            localStorage.setItem('autoSnapshots', JSON.stringify(snaps.slice(-7)));
+        }catch(e){}
+    }
+    function restoreSnapshot(){
+        const snaps=loadArray('autoSnapshots');
+        if(!snaps.length){ alert('Nessuno snapshot locale disponibile.'); return; }
+        const snap=snaps[snaps.length-1];
+        if(!confirm('Ripristinare lo snapshot del '+snap.date+'? I dati attuali verranno sostituiti.')) return;
+        const d=snap.data||{};
+        if(Array.isArray(d.shifts)){ shifts=d.shifts; localStorage.setItem('shifts', JSON.stringify(shifts)); }
+        if(Array.isArray(d.plannedShifts)){ plannedShifts=d.plannedShifts; localStorage.setItem('plannedShifts', JSON.stringify(plannedShifts)); }
+        if(Array.isArray(d.savedPayslips)) localStorage.setItem('savedPayslips', JSON.stringify(d.savedPayslips));
+        ['hourlyRate','nightHourlyRate','rainHourlyRate','payRules'].forEach(k=>{ if(d[k]!=null) localStorage.setItem(k,d[k]); });
+        alert('Snapshot ripristinato. Ricarico l\'app.'); location.reload();
+    }
+    function exportICS(){
+        const rows=plannedShifts.filter(p=>p.date).sort((a,b)=>a.date.localeCompare(b.date));
+        if(!rows.length){ alert('Nessun turno pianificato da esportare.'); return; }
+        const esc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+        const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+        const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TurniApp Pro//Demo 7.0//IT'];
+        rows.forEach(p=>{
+            const start=p.date.replace(/-/g,'');
+            const endDate=new Date(p.date+'T12:00:00'); endDate.setDate(endDate.getDate()+1);
+            const end=endDate.getFullYear()+String(endDate.getMonth()+1).padStart(2,'0')+String(endDate.getDate()).padStart(2,'0');
+            lines.push('BEGIN:VEVENT','UID:turno-'+p.id+'@turniapp-pro','DTSTAMP:'+stamp,
+                'DTSTART;VALUE=DATE:'+start,'DTEND;VALUE=DATE:'+end,
+                'SUMMARY:'+esc('Turno '+p.type+(p.note?' · '+p.note:'')),'END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+        const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='turni-pianificati.ics';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
     }
     function savePlannedShift(){
         const date=document.getElementById('planDate').value,type=document.getElementById('planType').value,note=document.getElementById('planNote').value.trim();
@@ -1237,7 +1338,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
     function comparisonForMonth(month){
         const monthShifts = shifts.filter(s => s.date && s.date.startsWith(month));
         const workedHours = monthShifts.reduce((a,s) => a + Number(s.hours || 0), 0);
-        const estimated = monthShifts.reduce((a,s) => a + Number(s.hours || 0) * getRate(s.type), 0);
+        const estimated = monthShifts.reduce((a,s) => a + shiftPay(s).total, 0);
         const slip = savedPayslips.find(p => p.month === month) || null;
         const hasSlipHours = slip && (slip.ordinary != null || slip.night != null);
         const slipHours = hasSlipHours ? Number(slip.ordinary || 0) + Number(slip.night || 0) : null;
@@ -1355,7 +1456,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
  function getShifts(){try{return JSON.parse(localStorage.getItem('shifts')||'[]').filter(x=>x&&x.date)}catch(e){return []}}
  function rate(type){const k=type==='Notte'?'nightHourlyRate':type==='Pioggia'?'rainHourlyRate':'hourlyRate';return Number(localStorage.getItem(k))||({Notte:15,Pioggia:14}[type]||12)}
  function total(items){return items.reduce((a,x)=>a+Number(x.hours||0),0)}
- function renderOverview(){const a=getShifts(),h=total(a),sites=new Set(a.map(x=>String(x.cantiere||'').trim()).filter(Boolean));$('v7-total-hours').textContent=h.toLocaleString('it-IT',{maximumFractionDigits:1})+' h';$('v7-total-shifts').textContent=a.length;$('v7-total-estimate').textContent=euro(a.reduce((n,x)=>n+Number(x.hours||0)*rate(x.type),0));$('v7-sites').textContent=sites.size}
+ function renderOverview(){const a=getShifts(),h=total(a),sites=new Set(a.map(x=>String(x.cantiere||'').trim()).filter(Boolean));$('v7-total-hours').textContent=h.toLocaleString('it-IT',{maximumFractionDigits:1})+' h';$('v7-total-shifts').textContent=a.length;$('v7-total-estimate').textContent=euro(a.reduce((n,x)=>n+(window.shiftPay?window.shiftPay(x).total:Number(x.hours||0)*rate(x.type)),0));$('v7-sites').textContent=sites.size}
  function audit(){const m=$('v7-audit-month').value,actual=total(getShifts().filter(x=>x.date.startsWith(m))),decl=Number($('v7-payslip-hours').value);if(!m||!Number.isFinite(decl)||decl<0){$('v7-audit-result').textContent='Inserisci il mese e le ore del cedolino.';return}const d=actual-decl,abs=Math.abs(d);$('v7-audit-result').innerHTML='<div class="v7-grid"><div class="v7-stat"><span class="v7-muted">Ore registrate</span><b>'+actual.toLocaleString('it-IT')+'</b></div><div class="v7-stat"><span class="v7-muted">Ore cedolino</span><b>'+decl.toLocaleString('it-IT')+'</b></div></div><p style="margin-top:10px;font-weight:750" class="'+(abs<.01?'v7-good':'v7-warn')+'">'+(abs<.01?'✓ Le ore coincidono.':(d>0?'⚠️ Hai registrato ':'⚠️ Il cedolino riporta ')+abs.toLocaleString('it-IT')+' ore di differenza.')+'</p><p class="v7-muted">È un confronto numerico: alcune voci possono essere esposte in modo diverso nel cedolino (trasferta, permessi, maggiorazioni o banca ore).</p>'}
  function salary(){const n=Number($('v7-normal-hours').value)*Number($('v7-normal-rate').value),q=Number($('v7-night-hours').value)*Number($('v7-night-rate').value),r=Number($('v7-rain-hours').value)*Number($('v7-rain-rate').value),ex=Number($('v7-extras').value),ded=Number($('v7-deductions').value),gross=n+q+r+ex,net=gross-ded;$('v7-salary-result').innerHTML='<span class="v7-muted">Lordo stimato</span><b>'+euro(gross)+'</b><span class="v7-muted">Dopo le trattenute inserite (non è il netto fiscale ufficiale)</span><b>'+euro(net)+'</b>'}
  function calendar(){const m=$('v7-calendar-month').value;if(!m)return;const a=getShifts().filter(x=>x.date.startsWith(m)).sort((x,y)=>x.date.localeCompare(y.date));$('v7-calendar-result').innerHTML=a.length?a.map(x=>'<div class="v7-row"><span><b>'+x.date.split('-').reverse().join('/')+'</b><br><span class="v7-muted">'+(x.cantiere||'Cantiere non indicato')+'</span></span><span style="text-align:right">'+(x.type||'Turno')+'<br><b>'+Number(x.hours||0)+' h</b></span></div>').join(''):'<p class="v7-muted">Nessun turno registrato in questo mese.</p>'}
@@ -1364,7 +1465,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
  $('v7-doc-list').addEventListener('click',e=>{const b=e.target.closest('[data-del-doc]');if(!b)return;let a=JSON.parse(localStorage.getItem('v7Documents')||'[]').filter(x=>String(x.id)!==b.dataset.delDoc);localStorage.setItem('v7Documents',JSON.stringify(a));docs()});
  $('v7-save-doc').onclick=()=>{const f=$('v7-doc-file').files[0];if(!f)return alert('Scegli un documento.');if(f.size>1500000)return alert('File troppo grande: massimo 1,5 MB.');const rd=new FileReader();rd.onload=()=>{try{const a=JSON.parse(localStorage.getItem('v7Documents')||'[]');a.push({id:Date.now(),name:f.name,date:new Date().toLocaleDateString('it-IT'),data:rd.result});localStorage.setItem('v7Documents',JSON.stringify(a));$('v7-doc-file').value='';docs()}catch(e){alert('Memoria locale piena: elimina qualche documento.')}};rd.readAsDataURL(f)};
  $('v7-run-ocr').onclick=async()=>{const f=$('v7-ocr-file').files[0];if(!f)return alert('Scegli una foto o un PDF.');$('v7-ocr-status').textContent='Preparazione del riconoscimento…';try{let src=f;if(f.type==='application/pdf'){if(!window.pdfjsLib)throw Error('Lettore PDF non disponibile: verifica la connessione.');const buf=await f.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise,page=await pdf.getPage(1),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:ctx,viewport:vp}).promise;src=canvas}if(!window.Tesseract)throw Error('OCR non disponibile: verifica la connessione.');const res=await Tesseract.recognize(src,'ita+eng',{logger:m=>{if(m.status)$('v7-ocr-status').textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});$('v7-ocr-text').value=res.data.text;$('v7-ocr-status').textContent='Lettura completata. Verifica manualmente ore, importi e voci.'}catch(e){$('v7-ocr-status').textContent='Errore: '+e.message}};
- $('v7-chat-send').onclick=()=>{const q=$('v7-chat-input').value.trim().toLowerCase();if(!q)return;const a=getShifts(),month=ym,cur=a.filter(x=>x.date.startsWith(month)),hours=total(cur);let answer='Posso aiutarti con ore, turni e stime. Prova a chiedermi “quante ore questo mese?”';if(q.includes('ora')||q.includes('ore'))answer='Questo mese risultano '+hours+' ore registrate in '+cur.length+' turni.';else if(q.includes('turn'))answer='Questo mese hai registrato '+cur.length+' turni.';else if(q.includes('cantiere'))answer='Hai registrato '+new Set(cur.map(x=>x.cantiere).filter(Boolean)).size+' cantieri diversi questo mese.';else if(q.includes('stipend')||q.includes('guadagn'))answer='La stima lorda basata sulle tariffe salvate è '+euro(cur.reduce((n,x)=>n+Number(x.hours||0)*rate(x.type),0))+'. Non è il netto ufficiale.';const log=$('v7-chat-log');log.innerHTML='<div><b>Tu:</b> '+q.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div><div style="margin-top:9px"><b>🤖 Tino:</b> '+answer+'</div>'; $('v7-chat-input').value=''};
+ $('v7-chat-send').onclick=()=>{const q=$('v7-chat-input').value.trim().toLowerCase();if(!q)return;const a=getShifts(),month=ym,cur=a.filter(x=>x.date.startsWith(month)),hours=total(cur);let answer='Posso aiutarti con ore, turni e stime. Prova a chiedermi “quante ore questo mese?”';if(q.includes('ora')||q.includes('ore'))answer='Questo mese risultano '+hours+' ore registrate in '+cur.length+' turni.';else if(q.includes('turn'))answer='Questo mese hai registrato '+cur.length+' turni.';else if(q.includes('cantiere'))answer='Hai registrato '+new Set(cur.map(x=>x.cantiere).filter(Boolean)).size+' cantieri diversi questo mese.';else if(q.includes('stipend')||q.includes('guadagn'))answer='La stima lorda basata sulle tariffe salvate è '+euro(cur.reduce((n,x)=>n+(window.shiftPay?window.shiftPay(x).total:Number(x.hours||0)*rate(x.type)),0))+'. Non è il netto ufficiale.';const log=$('v7-chat-log');log.innerHTML='<div><b>Tu:</b> '+q.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div><div style="margin-top:9px"><b>🤖 Tino:</b> '+answer+'</div>'; $('v7-chat-input').value=''};
  document.querySelectorAll('#v7-suite .v7-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v7-suite .v7-tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#v7-suite .v7-panel').forEach(x=>x.classList.toggle('active',x.id==='v7-tab-'+b.dataset.tab));if(b.dataset.tab==='calendar')calendar();if(b.dataset.tab==='stats')stats();if(b.dataset.tab==='documents')docs();if(b.dataset.tab==='overview')renderOverview()});
  $('v7-suite-launch').onclick=()=>{$('v7-suite').hidden=false;renderOverview()};
  $('v7-suite-close').onclick=()=>$('v7-suite').hidden=true;
