@@ -147,8 +147,139 @@
     $('ta-quick-backup').onclick=()=>{saveSnapshot(true);refreshBackupUI();alert('Copia locale creata. Per sicurezza usa anche “Salva Backup” nelle impostazioni.');};
   }
 
+  /* Tino AI locale migliorata (prova): capisce mesi, confronti e domande sui dati.
+     Non cambia i comandi vocali né il calendario: sostituisce solo le risposte testuali. */
+  let tinoContext={month:null,intent:null};
+  const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  const monthKey=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+  const shiftMonth=(key,delta)=>{const [y,m]=key.split('-').map(Number);const d=new Date(y,m-1+delta,1);return monthKey(d.getFullYear(),d.getMonth());};
+  const monthLabel=key=>{const [y,m]=key.split('-').map(Number);return monthNames[m-1]+' '+y;};
+  function detectMonth(q){
+    const now=new Date(),current=monthKey(now.getFullYear(),now.getMonth());
+    const named=monthNames.findIndex(name=>q.includes(name));
+    if(named<0&&/questo mese|mese corrente|mese attuale/.test(q))return current;
+    if(named<0&&/mese scorso|mese precedente|scorso mese/.test(q))return shiftMonth(current,-1);
+    if(named<0&&/mese prossimo|prossimo mese/.test(q))return shiftMonth(current,1);
+    if(named>=0){
+      const yearMatch=q.match(/\b(20\d{2})\b/);
+      let year=yearMatch?Number(yearMatch[1]):now.getFullYear();
+      if(!yearMatch&&named>now.getMonth())year-=1;
+      return monthKey(year,named);
+    }
+    const numeric=q.match(/\b(0?[1-9]|1[0-2])[\/-](20\d{2})\b/);
+    if(numeric)return monthKey(Number(numeric[2]),Number(numeric[1])-1);
+    return null;
+  }
+  function monthStats(key){
+    const list=getShifts().filter(s=>s.date&&s.date.startsWith(key));
+    const hours=list.reduce((a,s)=>a+Number(s.hours||0),0);
+    const earnings=list.reduce((a,s)=>a+Number(s.hours||0)*getRateSafe(s.type),0);
+    const byType={};
+    list.forEach(s=>{byType[s.type]=(byType[s.type]||0)+Number(s.hours||0);});
+    const sites={};
+    list.forEach(s=>{if(s.cantiere){sites[s.cantiere]=sites[s.cantiere]||{count:0,hours:0,earnings:0};sites[s.cantiere].count++;sites[s.cantiere].hours+=Number(s.hours||0);sites[s.cantiere].earnings+=Number(s.hours||0)*getRateSafe(s.type);}});
+    const days=[...new Set(list.map(s=>s.date))].sort();
+    let longest=0,run=0,previous=null;
+    days.forEach(day=>{const d=parseDate(day);run=previous&&(d-previous)===86400000?run+1:1;longest=Math.max(longest,run);previous=d;});
+    return {key,list,count:list.length,hours,earnings,byType,sites,days:days.length,longest,average:list.length?hours/list.length:0};
+  }
+  function signedMoney(n){return (n>0?'+':'')+fmtMoney(n);}
+  function signedHours(n){return (n>0?'+':'')+Number(n).toLocaleString('it-IT',{maximumFractionDigits:1})+' h';}
+  function tinoAnswer(raw){
+    const q=' '+String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';
+    const selected=getMonth();
+    let month=detectMonth(q)||tinoContext.month||selected;
+    if(/^( e |e )?(il )?mese scorso/.test(q.trim()))month=shiftMonth(tinoContext.month||selected,-1);
+    const st=monthStats(month);
+    const remember=intent=>{tinoContext={month,intent};};
+    if(/ciao|buongiorno|buonasera/.test(q)&&q.trim().split(/\s+/).length<=3){remember('hello');return 'Ciao Michele! Posso analizzare ore, guadagni, cantieri, buste paga e backup. Prova: “Confronta questo mese con il mese scorso”.';}
+    if(/aiuto|cosa sai fare|cosa puoi fare|comandi/.test(q)){remember('help');return 'Posso rispondere sui dati salvati: riassunto di un mese, confronto tra mesi, ore notturne o di pioggia, cantiere più frequente, media ore, giorni consecutivi, prossimo turno pianificato, controllo busta paga e stato del backup. Esempio: “Quante ore di notte ho fatto a novembre?”';}
+    if(/backup|salvataggio|copia dei dati/.test(q)){
+      remember('backup');const age=backupAgeDays(),copies=getSnapshots().length;
+      return 'Hai '+copies+' copie locali conservate. '+(age===null?'Non risulta ancora un backup JSON esportato da questa versione: ti consiglio di esportarlo.':age===0?'Hai esportato il backup JSON oggi.':'L’ultimo backup JSON è di '+age+(age===1?' giorno fa.':' giorni fa.')+(age>30?' È passato più di un mese: meglio esportarne uno nuovo.':''));
+    }
+    if(/prossimo turno|turno pianificato|quando lavoro|domani lavoro/.test(q)){
+      remember('next');
+      let planned=[];try{planned=JSON.parse(localStorage.getItem('plannedShifts')||'[]');}catch(e){}
+      const upcoming=planned.filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+      return upcoming?'Il prossimo turno pianificato è il '+parseDate(upcoming.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+', tipo '+upcoming.type+(upcoming.note?' · '+upcoming.note:'')+'.':'Non vedo turni pianificati da oggi in poi.';
+    }
+    if(/ultimo turno|turno piu recente/.test(q)){
+      remember('last');const last=[...getShifts()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+      return last?'L’ultimo turno registrato è del '+parseDate(last.date).toLocaleDateString('it-IT')+': '+last.type+', '+Number(last.hours||0).toLocaleString('it-IT')+' ore'+(last.cantiere?' a '+last.cantiere:'')+'.':'Non ci sono ancora turni registrati.';
+    }
+    if(/busta paga|cedolino|netto/.test(q)){
+      remember('payslip');let slips=[];try{slips=JSON.parse(localStorage.getItem('savedPayslips')||'[]');}catch(e){}
+      const slip=slips.find(x=>x.month===month)||[...slips].sort((a,b)=>String(b.month).localeCompare(String(a.month)))[0];
+      if(!slip)return 'Non ho buste paga salvate da controllare.';
+      const slipStats=monthStats(slip.month),diff=slip.net==null?null:slipStats.earnings-Number(slip.net);
+      return 'Busta paga di '+monthLabel(slip.month)+': netto '+(slip.net==null?'non letto':fmtMoney(slip.net))+', competenze '+(slip.gross==null?'non lette':fmtMoney(slip.gross))+', trattenute '+(slip.deduct==null?'non lette':fmtMoney(slip.deduct))+'. Dai turni registrati stimo '+fmtMoney(slipStats.earnings)+(diff===null?'.':', con una differenza di '+signedMoney(diff)+' rispetto al netto. Ricorda che è una stima basata sulle tariffe impostate.');
+    }
+    if(/confront|differenza|rispetto|piu o meno/.test(q)){
+      remember('compare');const previous=monthStats(shiftMonth(month,-1));
+      return 'Confronto '+monthLabel(month)+' / '+monthLabel(previous.key)+': turni '+st.count+' contro '+previous.count+', ore '+st.hours.toLocaleString('it-IT')+' contro '+previous.hours.toLocaleString('it-IT')+' ('+signedHours(st.hours-previous.hours)+'), guadagno stimato '+fmtMoney(st.earnings)+' contro '+fmtMoney(previous.earnings)+' ('+signedMoney(st.earnings-previous.earnings)+').';
+    }
+    if(/previsione|fine mese|quanto prendero|quanto guadagnero/.test(q)){
+      remember('forecast');const now=new Date(),isCurrent=month===monthKey(now.getFullYear(),now.getMonth());
+      const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),elapsed=isCurrent?now.getDate():days;
+      const forecast=elapsed?st.earnings/elapsed*days:0;
+      return 'Per '+monthLabel(month)+' hai registrato finora '+fmtMoney(st.earnings)+'. Proiezione lineare a fine mese: circa '+fmtMoney(forecast)+'. Può cambiare in base ai turni dei prossimi giorni.';
+    }
+    if(/cantiere|cantieri|dove ho lavorato/.test(q)){
+      remember('sites');const entries=Object.entries(st.sites).sort((a,b)=>b[1].hours-a[1].hours);
+      if(!entries.length)return 'In '+monthLabel(month)+' non ci sono cantieri specificati nei turni.';
+      return 'Cantieri di '+monthLabel(month)+':\n'+entries.map(([name,v])=>'- '+name+': '+v.count+' turni, '+v.hours.toLocaleString('it-IT')+' ore, '+fmtMoney(v.earnings)).join('\n')+'\nIl più frequente è '+entries[0][0]+'.';
+    }
+    if(/notte|notturn/.test(q)){remember('night');const h=st.byType['Notte']||0;return 'In '+monthLabel(month)+' hai fatto '+h.toLocaleString('it-IT')+' ore di notte, per circa '+fmtMoney(h*getRateSafe('Notte'))+'.';}
+    if(/pioggia/.test(q)){remember('rain');const h=st.byType['Pioggia']||0;return 'In '+monthLabel(month)+' hai fatto '+h.toLocaleString('it-IT')+' ore con tariffa pioggia, per circa '+fmtMoney(h*getRateSafe('Pioggia'))+'.';}
+    if(/giorno|diurni/.test(q)&&/ore|turni/.test(q)){remember('day');const h=st.byType['Giorno']||0;return 'In '+monthLabel(month)+' hai fatto '+h.toLocaleString('it-IT')+' ore di giorno, per circa '+fmtMoney(h*getRateSafe('Giorno'))+'.';}
+    if(/media/.test(q)){remember('average');return st.count?'In '+monthLabel(month)+' la media è '+st.average.toLocaleString('it-IT',{maximumFractionDigits:1})+' ore per turno, su '+st.count+' turni e '+st.days+' giornate lavorate.':'In '+monthLabel(month)+' non ci sono turni registrati.';}
+    if(/consecutiv|riposo|stanco|carico/.test(q)){
+      remember('rest');
+      return 'In '+monthLabel(month)+' hai lavorato '+st.days+' giornate, con una serie massima di '+st.longest+' giorni consecutivi e '+st.hours.toLocaleString('it-IT')+' ore totali.'+(st.longest>=6?' Attenzione al recupero: la serie è lunga.':st.hours>160?' Hai superato 160 ore: cerca di proteggere il riposo.':' Il carico sembra gestibile, ma ascolta sempre la stanchezza reale.');
+    }
+    if(/tariff|quanto prendo all ora|pagato all ora/.test(q)){remember('rates');return 'Tariffe impostate: giorno '+fmtMoney(getRateSafe('Giorno'))+'/h, notte '+fmtMoney(getRateSafe('Notte'))+'/h, pioggia '+fmtMoney(getRateSafe('Pioggia'))+'/h.';}
+    if(/guadagn|soldi|euro|stipendio|quanto ho preso/.test(q)){remember('earnings');return 'Guadagno stimato di '+monthLabel(month)+': '+fmtMoney(st.earnings)+', con '+st.hours.toLocaleString('it-IT')+' ore in '+st.count+' turni.';}
+    if(/ore|quante|turni|giornate/.test(q)){remember('hours');return 'In '+monthLabel(month)+' hai registrato '+st.count+' turni, '+st.hours.toLocaleString('it-IT')+' ore e '+st.days+' giornate lavorate. Media: '+st.average.toLocaleString('it-IT',{maximumFractionDigits:1})+' ore per turno.';}
+    if(/riassunto|riepilogo|consiglio|come va|situazione/.test(q)){
+      remember('summary');
+      if(!st.count)return 'In '+monthLabel(month)+' non ci sono ancora turni registrati.';
+      const topSite=Object.entries(st.sites).sort((a,b)=>b[1].hours-a[1].hours)[0];
+      return 'Riassunto di '+monthLabel(month)+': '+st.count+' turni, '+st.hours.toLocaleString('it-IT')+' ore, guadagno stimato '+fmtMoney(st.earnings)+'. Giorno '+(st.byType['Giorno']||0)+' h, notte '+(st.byType['Notte']||0)+' h, pioggia '+(st.byType['Pioggia']||0)+' h.'+(topSite?' Cantiere principale: '+topSite[0]+' ('+topSite[1].hours+' h).':'')+(st.longest>=6?' Serie massima: '+st.longest+' giorni consecutivi, occhio al riposo.':'');
+    }
+    remember('unknown');
+    return 'Non ho capito bene, ma posso aiutarti con i tuoi dati. Prova: “Riassunto di '+monthLabel(month)+'”, “Confronta con il mese scorso”, “Cantiere più frequente” oppure “Controlla la busta paga”.';
+  }
+  function addTinoAI(){
+    if(window.__tinoAiProva)return;window.__tinoAiProva=true;
+    const originalAdd=window.addAIMessage;
+    const add=(text,sender)=>{if(typeof originalAdd==='function')originalAdd(text,sender);};
+    window.sendAIQuery=function(){
+      const input=$('aiInput');if(!input)return;
+      const query=input.value.trim();if(!query)return;
+      add(query,'user');input.value='';
+      setTimeout(()=>{add(tinoAnswer(query));mascotSay('Ho analizzato i tuoi dati.','hello');},350);
+    };
+    window.askAICommand=function(command){
+      const prompts={riassunto:'Dammi un riassunto del mese selezionato',notturni:'Quante ore di notte ho fatto nel mese selezionato?',cantieri:'Mostrami i cantieri del mese selezionato',consiglio:'Dammi un consiglio sul carico di lavoro',confronto:'Confronta il mese selezionato con il mese scorso',prossimo:'Qual è il prossimo turno pianificato?',bustapaga:'Controlla la busta paga'};
+      const prompt=prompts[command]||command;
+      tinoContext.month=getMonth();
+      add(prompt,'user');
+      setTimeout(()=>add(tinoAnswer(prompt)),350);
+    };
+    const input=$('aiInput');
+    if(input)input.placeholder='Es. Confronta questo mese con il mese scorso';
+    const firstButton=document.querySelector('button[onclick^="askAICommand"]');
+    if(firstButton&&!$('ta-ai-extra')){
+      const row=firstButton.parentElement;
+      const extra=document.createElement('span');extra.id='ta-ai-extra';extra.style.display='contents';
+      extra.innerHTML='<button onclick="askAICommand(\'confronto\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">↔️ Confronta mesi</button><button onclick="askAICommand(\'prossimo\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">🗓️ Prossimo turno</button><button onclick="askAICommand(\'bustapaga\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg whitespace-nowrap transition">🧾 Busta paga</button>';
+      row.appendChild(extra);
+    }
+  }
+
   function init(){
-    addSettings();addSalaryTools();addHomeShortcuts();applyTheme();
+    addSettings();addSalaryTools();addHomeShortcuts();addTinoAI();applyTheme();
     saveSnapshot(false);refreshBackupUI();
     if(typeof window.exportJSON==='function'&&!window.exportJSON.__taBackupWrapped){
       const originalExport=window.exportJSON;
