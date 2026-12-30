@@ -16,7 +16,7 @@ const Pure={
     if(shift.type==='Pioggia')add('Pioggia extra',hours*safeRate*cfg.rain/100);
     return {base,extra,total:base+extra,parts};
   },
-  backupKeys:['shifts','plannedShifts','savedPayslips','savedDocuments','hourlyRate','nightHourlyRate','rainHourlyRate','ta-premium-config','ta-shift-templates','ta-theme','ta-accent','ta-character','ta-animations','ta-movement','ta-visible','ta-field-mode','ta-large-text','ta-auto-theme','ta-backup-reminder','ta-last-export'],
+  backupKeys:['shifts','plannedShifts','savedPayslips','savedDocuments','hourlyRate','nightHourlyRate','rainHourlyRate','ta-premium-config','ta-shift-templates','ta-theme','ta-accent','ta-character','ta-animations','ta-movement','ta-visible','ta-field-mode','ta-large-text','ta-auto-theme','ta-backup-reminder','ta-last-export','ta-user-name'],
   validDateKey(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&Pure.dateKey(Pure.parseDate(v))===v;},
   normalizeBackup(obj){
     if(!obj||typeof obj!=='object'||Array.isArray(obj))return {ok:false,error:'Il file non contiene un oggetto backup valido.'};
@@ -40,6 +40,8 @@ const Pure={
         data[key]=JSON.stringify(v);
       }else if(['hourlyRate','nightHourlyRate','rainHourlyRate'].includes(key)){
         const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)return {ok:false,error:'Tariffa non valida nel backup.'};data[key]=String(n);
+      }else if(key==='ta-user-name'){
+        if(typeof v!=='string')return {ok:false,error:'Nome non valido nel backup.'};data[key]=v.trim().slice(0,40);
       }else{
         if(typeof v!=='string')return {ok:false,error:'Valore '+key+' non valido.'};data[key]=v;
       }

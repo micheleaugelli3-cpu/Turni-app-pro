@@ -19,4 +19,5 @@ assert.equal(Pure.validDateKey('2026-04-06'),true);
 
 assert.equal(Pure.validatePayslip({month:'2026-12',gross:2000,deduct:500,net:1500}).ok,true);
 assert.equal(Pure.validatePayslip({month:'2026-12',gross:2000,deduct:500,net:1700}).ok,false);
+assert.equal(Pure.normalizeBackup({shifts:[], 'ta-user-name':'  Luca  '}).data['ta-user-name'],'Luca');
 console.log('prova-tutto: test superati');

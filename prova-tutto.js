@@ -21,6 +21,10 @@ const payslips=()=>loadArray('savedPayslips');
 const cfg=()=>Object.assign({threshold:8,overtime:25,sunday:0,holiday:0,night:0,rain:0},loadObject('ta-premium-config'));
 const monthShifts=m=>getShifts().filter(s=>s.date&&s.date.startsWith(m));
 const monthCalc=m=>monthShifts(m).reduce((a,s)=>{const p=Pure.premium(s,rate(s.type),cfg());a.hours+=Number(s.hours||0);a.base+=p.base;a.extra+=p.extra;a.total+=p.total;a.count++;return a;},{hours:0,base:0,extra:0,total:0,count:0});
+const userName=()=>String(localStorage.getItem('ta-user-name')||'').trim().slice(0,40);
+const nameSuffix=()=>userName()?', '+userName():'';
+function applyUserName(){const h=$('homeGreeting');if(h)h.textContent='Bentornato'+nameSuffix()+'! 👋';const input=$('pt-user-name');if(input&&document.activeElement!==input)input.value=userName();}
+function saveUserName(value){const name=String(value||'').trim().slice(0,40);if(name)localStorage.setItem('ta-user-name',name);else localStorage.removeItem('ta-user-name');applyUserName();say(name?'Piacere, '+name+'! 👋':'Va bene, nessun nome impostato.');}
 function say(msg){const b=$('ta-message');if(b)b.textContent=msg;}
 function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function capture(keys){return storage.capture(keys||Pure.backupKeys);}
@@ -121,7 +125,7 @@ function addHub(){
 
   '<h4>🎭 Reazioni mascotte</h4><div class="pt-row"><button class="pt-btn" data-react="hello">Saluto</button><button class="pt-btn" data-react="goal">Celebrazione</button><button class="pt-btn" data-react="night">Notte</button><button class="pt-btn" id="pt-rain">Pioggia</button></div>');
   view.appendChild(hub);
-  const guideBtn=$('pt-guide');if(guideBtn)guideBtn.onclick=()=>showGuide(true);
+  const guideBtn=$('pt-guide');if(guideBtn)guideBtn.onclick=()=>showGuide(true);const nameSave=$('pt-user-name-save');if(nameSave)nameSave.onclick=()=>saveUserName($('pt-user-name')?.value);applyUserName();
   bindHub();refreshPremium();refreshTemplates();runSearch();refreshUndo();
   $('pt-backup-reminder').checked=localStorage.getItem('ta-backup-reminder')==='on';
 }
@@ -225,7 +229,7 @@ function bindHub(){
   $('pt-field').onclick=()=>toggle('ta-field-mode','Modalità cantiere');
   $('pt-auto-theme').onclick=()=>toggle('ta-auto-theme','Tema automatico');
   $('pt-large').onclick=()=>toggle('ta-large-text','Testo grande');
-  document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{if(window.TurniMascotDynamics){const a=window.TurniMascotDynamics.actions;if(b.dataset.react==='goal')a.celebrate();else if(b.dataset.react==='night')a.sleep();else a.wave();}say(b.dataset.react==='goal'?'Grande lavoro, Michele! 🎉':b.dataset.react==='night'?'Turno notturno: riposa appena puoi. 🌙':'Ciao Michele! 👋',b.dataset.react);});
+  document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{if(window.TurniMascotDynamics){const a=window.TurniMascotDynamics.actions;if(b.dataset.react==='goal')a.celebrate();else if(b.dataset.react==='night')a.sleep();else a.wave();}say(b.dataset.react==='goal'?'Grande lavoro'+nameSuffix()+'! 🎉':b.dataset.react==='night'?'Turno notturno: riposa appena puoi. 🌙':'Ciao'+nameSuffix()+'! 👋',b.dataset.react);});
   $('pt-rain').onclick=()=>{const r=document.createElement('div');r.className='pt-rain';document.body.appendChild(r);say('Pioggia in cantiere: attenzione a scivolare! 🌧️','rain');setTimeout(()=>r.remove(),3500);};
 }
 
@@ -325,7 +329,7 @@ function dynamicMascots(){
     tapTimer=setTimeout(()=>{
       if(taps>=3){actions.celebrate();say('Festa in cantiere! 🎉','goal');}
       else if(taps===2){actions.spin();say('Giro completo! ⭐','hello');}
-      else{actions.hop();particles(['💛','✨'],6);say(['Eccomi! 👋','Pronto per il prossimo turno! 🚂','Bel lavoro, Michele! 💪','Tocca due volte per farmi girare! ⭐'][Math.floor(Math.random()*4)],'hello');}
+      else{actions.hop();particles(['💛','✨'],6);say(['Eccomi! 👋','Pronto per il prossimo turno! 🚂','Bel lavoro'+nameSuffix()+'! 💪','Tocca due volte per farmi girare! ⭐'][Math.floor(Math.random()*4)],'hello');}
       taps=0;
     },280);
   },{passive:true});
@@ -364,9 +368,9 @@ function showGuide(force){
   modal.innerHTML='<div class="pt-modal-box"><h2 style="font-size:20px;font-weight:800">🚂 Benvenuto in TurniApp Pro</h2>'+
   '<ol style="font-size:13px;line-height:1.7;margin:12px 0 12px 18px"><li><b>Registra il turno</b> dalla Home: data, tipo, ore e cantiere.</li><li><b>Pianifica</b> i prossimi turni in Altro, anche ricorrenti.</li><li><b>Controlla paga e statistiche</b> con maggiorazioni configurabili.</li><li><b>Carica la busta paga</b> PDF o foto e verifica i campi letti.</li><li><b>Esporta un backup</b> fuori dal telefono almeno una volta al mese.</li></ol>'+
   '<p style="font-size:12px;line-height:1.5">Tino può rispondere a domande sui tuoi dati. Calendario e comandi vocali restano quelli di sempre.</p>'+
-  '<button class="pt-btn primary" id="pt-guide-close" style="width:100%;margin-top:12px">Iniziamo</button></div>';
+   '<label style="display:block;font-size:12px;font-weight:700;margin-top:12px">Il tuo nome (facoltativo)<input class="pt-input" id="pt-guide-name" maxlength="40" placeholder="Come deve chiamarti Tino?" style="width:100%;margin-top:4px"></label>'+'<button class="pt-btn primary" id="pt-guide-close" style="width:100%;margin-top:12px">Iniziamo</button></div>';
   document.body.appendChild(modal);
-  $('pt-guide-close').onclick=()=>{localStorage.setItem('ta-guide-1','seen');modal.remove();};
+  const guideName=$('pt-guide-name');if(guideName)guideName.value=userName();$('pt-guide-close').onclick=()=>{if(guideName&&guideName.value.trim())saveUserName(guideName.value);localStorage.setItem('ta-guide-1','seen');modal.remove();};
 }
 async function notifyOnce(key,title,body){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -419,7 +423,7 @@ function updateBanner(){
 }
 function refreshAll(){hideXpAndGoal();refreshStats();refreshPremium();runSearch();}
 function init(){
-  addStats();addHub();organizeUI();dynamicMascots();applyPrefs();hideXpAndGoal();showWhatsNew(false);updateBanner();watchPayslipQuality();checkReminders();if(!getShifts().length)setTimeout(()=>showGuide(false),700);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders();});
+  addStats();addHub();organizeUI();dynamicMascots();applyPrefs();hideXpAndGoal();showWhatsNew(false);updateBanner();watchPayslipQuality();checkReminders();applyUserName();if(!getShifts().length)setTimeout(()=>showGuide(false),700);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders();});
   const last=[...getShifts()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   if(last?.type==='Pioggia')say('Ultimo turno sotto la pioggia: spero tu ti sia asciugato! 🌧️','rain');
   if(localStorage.getItem('ta-backup-reminder')==='on'){
