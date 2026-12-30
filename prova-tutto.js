@@ -108,7 +108,7 @@ function addHub(){
   const view=$('view-settings');if(!view||$('pt-hub'))return;
   const c=cfg();
   const hub=card('pt-hub','🧰 Funzioni avanzate',
-   '<p>Paga, pianificazione, ricerca, backup, cantiere e mascotte. Calendario e comandi vocali restano invariati.</p><div class="pt-row"><button class="pt-btn" id="pt-guide">📖 Guida rapida</button></div>'+
+   '<p>Paga, pianificazione, ricerca, backup, cantiere e mascotte. Calendario e comandi vocali restano invariati.</p><div class="pt-row"><button class="pt-btn" id="pt-guide">📖 Guida rapida</button></div><div class="pt-row"><label style="flex:1;font-size:12px;font-weight:700">Il tuo nome<input class="pt-input" id="pt-user-name" maxlength="40" placeholder="Come deve chiamarti Tino?" style="width:100%;margin-top:4px"></label><button class="pt-btn primary" id="pt-user-name-save">Salva nome</button></div>'+
   '<h4>💶 Maggiorazioni paga configurabili</h4><div class="pt-grid">'+
   [['threshold','Soglia straordinario (h)'],['overtime','Straordinario %'],['sunday','Domenica %'],['holiday','Festivo %'],['night','Notte extra %'],['rain','Pioggia extra %']].map(([k,l])=>'<label>'+l+'<input class="pt-input" style="width:100%" type="number" min="0" max="200" step="0.5" id="pt-prem-'+k+'" value="'+esc(c[k])+'"></label>').join('')+
   '</div><div class="pt-row" style="margin-top:8px"><button class="pt-btn primary" id="pt-save-premium">Salva maggiorazioni</button></div><div id="pt-premium-detail" class="pt-result"></div>'+
