@@ -1,10 +1,10 @@
-const CACHE_NAME = 'turniapp-pro-shell-v16';
+const CACHE_NAME = 'turniapp-pro-shell-v17';
 const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './',
   './index.html',
   './beta-upgrades-6.4.js?v=18',
-  './prova-tutto.js?v=13',
+  './prova-tutto.js?v=14',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -36,6 +36,7 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
+self.addEventListener('message', event => { if(event.data && event.data.type==='SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))

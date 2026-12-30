@@ -408,11 +408,22 @@ function dynamicMascots(){
 }
 function updateBanner(){
   if(!('serviceWorker' in navigator)||window.__turniUpdateBanner)return;window.__turniUpdateBanner=true;
-  navigator.serviceWorker.getRegistration().then(reg=>{if(!reg)return;reg.addEventListener('updatefound',()=>{
-    if($('pt-update-banner'))return;
-    const banner=document.createElement('div');banner.className='pt-banner';banner.id='pt-update-banner';banner.innerHTML='✨ Nuova versione disponibile. <button class="pt-btn primary" id="pt-update-now">Aggiorna ora</button>';document.body.prepend(banner);
-    $('pt-update-now').onclick=()=>{let done=false;const reload=()=>{if(!done){done=true;location.reload();}};navigator.serviceWorker.addEventListener('controllerchange',reload,{once:true});setTimeout(reload,1500);};
-  });}).catch(()=>{});
+  navigator.serviceWorker.getRegistration().then(reg=>{
+    if(!reg)return;
+    const show=()=>{
+      if(!navigator.serviceWorker.controller||$('pt-update-banner'))return;
+      const banner=document.createElement('div');banner.className='pt-banner';banner.id='pt-update-banner';
+      banner.innerHTML='✨ Nuova versione disponibile. <button class="pt-btn primary" id="pt-update-now">Aggiorna ora</button> <button class="pt-btn" id="pt-update-dismiss">Dopo</button>';
+      document.body.prepend(banner);
+      $('pt-update-dismiss').onclick=()=>banner.remove();
+      $('pt-update-now').onclick=()=>{let done=false;const reload=()=>{if(!done){done=true;location.reload();}};navigator.serviceWorker.addEventListener('controllerchange',reload,{once:true});if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(reload,1500);};
+    };
+    if(reg.waiting)show();
+    reg.addEventListener('updatefound',()=>{
+      const worker=reg.installing;if(!worker)return;
+      worker.addEventListener('statechange',()=>{if(worker.state==='installed')show();});
+    });
+  }).catch(()=>{});
 }
 function refreshAll(){hideXpAndGoal();refreshStats();refreshPremium();runSearch();}
 function init(){
