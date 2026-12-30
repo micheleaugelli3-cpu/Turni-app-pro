@@ -17,3 +17,5 @@ Serve un account Cloudflare gratuito di Michele: non va creato a suo nome senza 
 
 ## Prova attuale
 `invito.html` simula in locale richiesta, approvazione, rifiuto, invito personale e revoca. Non protegge ancora l'app ufficiale e non invia dati fuori dal browser.
+
+<!-- deploy prova Cloudflare -->
