@@ -1,4 +1,4 @@
-const CACHE_NAME = 'turniapp-pro-shell-v8';
+const CACHE_NAME = 'turniapp-pro-shell-v9';
 const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './',
@@ -6,7 +6,27 @@ const APP_SHELL = [
   './beta-upgrades-6.4.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './mascotte-cartoon/tino.svg',
+  './mascotte-cartoon/capocantiere.svg',
+  './mascotte-cartoon/tecnico.svg',
+  './mascotte-cartoon/tecnica.svg',
+  './mascotte-cartoon/cagnolino.svg',
+  './mascotte-cartoon/gattino.svg',
+  './mascotte-cartoon/volpe.svg',
+  './mascotte-cartoon/leone.svg',
+  './mascotte-cartoon/panda.svg',
+  './mascotte-cartoon/dinosauro.svg',
+  './mascotte-cartoon/astronauta.svg',
+  './mascotte-cartoon/supereroe.svg',
+  './mascotte-cartoon/mago.svg',
+  './mascotte-cartoon/pompiere.svg',
+  './mascotte-cartoon/esploratore.svg',
+  './mascotte-cartoon/ranocchio.svg',
+  './mascotte-cartoon/pinguino.svg',
+  './mascotte-cartoon/orsetto.svg',
+  './mascotte-cartoon/gufo.svg',
+  './mascotte-cartoon/alieno.svg'
 ];
 
 self.addEventListener('install', event => {
