@@ -120,6 +120,25 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="./tino-ai-config.js"></script>
 <!-- Tino demo refresh: facial animation build -->
+    <style>
+    /* Tema Ferroviario Pro */
+    body{background:radial-gradient(circle at 85% -5%,#f9731633,transparent 34%),linear-gradient(180deg,#e8eef7 0%,#f6f8fc 42%,#eef2f7 100%)!important;color:#12233d!important}
+    body>.max-w-md{padding-top:18px!important}
+    #view-home header,#view-stats header,#view-more header{background:linear-gradient(135deg,#0b1f3a,#12325e 68%,#7c2d12);color:#fff;border-radius:24px;padding:20px 16px!important;box-shadow:0 16px 34px #0b1f3a33;position:relative;overflow:hidden}
+    #view-home header::after,#view-stats header::after,#view-more header::after{content:'';position:absolute;left:-10%;right:-10%;bottom:9px;height:5px;background:repeating-linear-gradient(90deg,#f97316 0 26px,transparent 26px 42px);opacity:.9;transform:rotate(-1deg)}
+    #view-home header h1,#view-stats header h1,#view-more header h1{color:#fff!important;letter-spacing:-.02em}
+    #view-home header p,#view-stats header p,#view-more header p{color:#cbd5e1!important}
+    #view-home header span{background:#f97316!important;color:#fff!important;box-shadow:0 6px 16px #f9731655}
+    #view-home .bg-white,#view-stats .bg-white,#view-more .bg-white{border:1px solid #dbe5f2!important;border-radius:20px!important;box-shadow:0 10px 26px #0f2a4a14!important}
+    #view-home .from-indigo-900{background:linear-gradient(135deg,#08182f,#12325e 62%,#9a3412)!important;border:1px solid #ffffff22;border-radius:24px!important;box-shadow:0 18px 36px #0b1f3a40!important}
+    #view-home button,#view-stats button,#view-more button{border-radius:13px!important}
+    #view-home .bg-indigo-600,#view-stats .bg-indigo-600,#view-more .bg-indigo-600{background:linear-gradient(135deg,#f97316,#ea580c)!important;box-shadow:0 8px 18px #f9731640}
+    #view-home input,#view-home select,#view-stats input,#view-stats select,#view-more input,#view-more select{border-radius:13px!important;border-color:#cbd5e1!important}
+    nav{background:rgba(8,24,47,.96)!important;border-top:3px solid #f97316!important;box-shadow:0 -12px 30px #0b1f3a38!important;backdrop-filter:blur(14px)}
+    nav button{color:#cbd5e1!important;border-radius:14px!important;padding:7px 10px!important}
+    nav button.text-indigo-600,nav button[class*="text-indigo"]{background:#f97316!important;color:#fff!important;box-shadow:0 8px 18px #f9731655}
+    #turni-assistant .ta-bubble{border:1px solid #fed7aa!important;border-radius:16px 16px 4px 16px!important;box-shadow:0 12px 28px #0b1f3a2b!important}
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
 
@@ -129,7 +148,7 @@
         <div id="view-home" class="space-y-4">
             <!-- Header Home -->
             <header class="pt-2 pb-2 text-center">
-                <span class="inline-block bg-indigo-50 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full mb-1">TurniApp Pro v6.4 Beta</span>
+                <span class="inline-block bg-indigo-50 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full mb-1">TurniApp Pro · Ferroviario Pro</span>
                 <h1 class="text-2xl font-bold text-slate-800">Bentornato! 👋</h1>
                 <p class="text-xs text-slate-500">Panoramica rapida della tua attività lavorativa</p>
             </header>
