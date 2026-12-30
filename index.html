@@ -1606,11 +1606,12 @@
       }
 
       const mascotSlugs=['tino','capocantiere','tecnico','tecnica','cagnolino','gattino','volpe','leone','panda','dinosauro','astronauta','supereroe','mago','pompiere','esploratore','ranocchio','pinguino','orsetto','gufo','alieno','riccio'];
+      // Coordinate calibrate sul canvas 512x640 di ogni mascotte: [centro x %, centro y %, larghezza %].
       const mascotMouths={
-        tino:[50,27,10],capocantiere:[50,25,8],tecnico:[50,25,8],tecnica:[50,25,8],cagnolino:[52,30,10],
-        gattino:[50,31,8],volpe:[50,29,8],leone:[50,31,9],panda:[50,32,8],dinosauro:[52,31,13],
-        astronauta:[50,27,8],supereroe:[50,26,8],mago:[50,31,8],pompiere:[50,27,8],esploratore:[50,27,9],
-        ranocchio:[50,42,25],pinguino:[50,34,10],orsetto:[50,35,9],gufo:[50,36,9],alieno:[50,38,9],riccio:[50,44,10]
+        tino:[49.7,44.8,11],capocantiere:[49.8,39.8,9],tecnico:[49.2,39.2,9],tecnica:[50,39.2,9],cagnolino:[52,48.5,10],
+        gattino:[51,47.5,8],volpe:[49,49,8],leone:[50.4,52,10],panda:[50.5,47,8],dinosauro:[55,44,12],
+        astronauta:[50,37.1,9],supereroe:[50.1,34.8,9],mago:[52,43.5,8],pompiere:[49.6,37.1,9],esploratore:[49.7,38.3,10],
+        ranocchio:[49.8,58,18],pinguino:[49.9,44.5,9],orsetto:[50,50.5,10],gufo:[50.1,44.8,8],alieno:[50.2,54,10],riccio:[52.5,62,10]
       };
       let mascotBlinkTimer=null;
       function scheduleMascotBlink(){
@@ -1643,7 +1644,7 @@
         const mouth=document.createElement('span');mouth.className='ta-mascot-mouth';mouth.setAttribute('aria-hidden','true');
         const pos=mascotMouths[slug]||[50,30,9];
         mouth.style.setProperty('--mouth-x',pos[0]+'%');
-        mouth.style.setProperty('--mouth-y',pos[1]+'%');
+        mouth.style.setProperty('--mouth-y',(2.4+pos[1]*.952).toFixed(2)+'%');
         mouth.style.setProperty('--mouth-w',pos[2]+'%');
         stage.appendChild(img);stage.appendChild(mouth);
         el.innerHTML='';el.appendChild(stage);
