@@ -52,8 +52,8 @@
   function card(id,title,body){const el=document.createElement('section');el.className='ta-beta-card';el.id=id;el.innerHTML='<h3>'+title+'</h3>'+body;return el;}
   function addSettings(){
     const view=$('view-settings'); if(!view||$('ta-beta-settings'))return;
-    const c=card('ta-beta-settings','✨ Personalizzazione 6.4',
-      '<div class="ta-beta-row"><label>Modalità <select id="ta-theme" class="ta-beta-input"><option value="light">Chiara</option><option value="dark">Scura</option><option value="railway-dark">Ferroviario scuro</option></select></label><label>Colore <input id="ta-accent" type="color" value="#4f46e5" class="ta-beta-input"></label><button id="ta-theme-save" class="ta-beta-btn">Applica</button></div><p class="ta-beta-muted">Tema e colore vengono salvati su questo dispositivo. Le scorciatoie rapide sono disponibili dalla Home; i widget Android/iOS nativi non sono inclusi in questa prova.</p>');
+    const c=card('ta-beta-settings','✨ Personalizzazione',
+      '<div class="ta-beta-row"><label>Modalità <select id="ta-theme" class="ta-beta-input"><option value="light">Chiara</option><option value="dark">Scura</option><option value="railway-dark">Ferroviario scuro</option></select></label><label>Colore <input id="ta-accent" type="color" value="#4f46e5" class="ta-beta-input"></label><button id="ta-theme-save" class="ta-beta-btn">Applica</button></div><p class="ta-beta-muted">Tema e colore vengono salvati su questo dispositivo. Le scorciatoie rapide sono disponibili dalla Home; i widget Android/iOS nativi non sono inclusi.</p>');
     const backup=card('ta-beta-backup','🛡️ Backup automatico protetto',
       '<p>Creo una copia locale automatica al giorno e conservo le ultime 7 versioni sul dispositivo.</p><p id="ta-backup-badge" class="ta-beta-result">Controllo backup…</p><div class="ta-beta-row" style="margin-top:8px"><button id="ta-backup-now" class="ta-beta-btn">Crea backup adesso</button><select id="ta-backup-select" class="ta-beta-input" aria-label="Copia da ripristinare"></select><button id="ta-backup-restore" class="ta-beta-btn">Ripristina copia</button></div><p id="ta-backup-status" class="ta-beta-muted">Le copie restano in questo browser: esporta anche il JSON e conservalo altrove per proteggerti in caso di perdita o cambio telefono.</p>');
     view.append(c,backup);
@@ -147,7 +147,7 @@
     $('ta-quick-backup').onclick=()=>{saveSnapshot(true);refreshBackupUI();alert('Copia locale creata. Per sicurezza usa anche “Salva Backup” nelle impostazioni.');};
   }
 
-  /* Tino AI locale migliorata (prova): capisce mesi, confronti e domande sui dati.
+  /* Tino AI locale migliorata — capisce mesi, confronti e domande sui dati.
      Non cambia i comandi vocali né il calendario: sostituisce solo le risposte testuali. */
   let tinoContext={month:null,intent:null};
   const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -251,7 +251,7 @@
     return 'Non ho capito bene, ma posso aiutarti con i tuoi dati. Prova: “Riassunto di '+monthLabel(month)+'”, “Confronta con il mese scorso”, “Cantiere più frequente” oppure “Controlla la busta paga”.';
   }
   function addTinoAI(){
-    if(window.__tinoAiProva)return;window.__tinoAiProva=true;
+    if(window.__tinoAi)return;window.__tinoAi=true;
     const originalAdd=window.addAIMessage;
     const add=(text,sender)=>{if(typeof originalAdd==='function')originalAdd(text,sender);};
     window.sendAIQuery=function(){
@@ -288,7 +288,7 @@
     }
     const original=window.saveAndRender;
     if(typeof original==='function'&&!original.__taBetaWrapped){const wrapped=function(){saveSnapshot();const result=original.apply(this,arguments);updateForecast();return result;};wrapped.__taBetaWrapped=true;window.saveAndRender=wrapped;}
-    if(typeof window.readPayslip==='function'&&!window.readPayslip.__taBetaWrapped){const originalRead=window.readPayslip;const wrappedRead=function(){const r=originalRead.apply(this,arguments);setTimeout(()=>{const s=$('payslipStatus');if(s)s.textContent+=' · Beta 6.4: controlla i campi riconosciuti con il pulsante “Controlla importi e ore”.';},800);return r;};wrappedRead.__taBetaWrapped=true;window.readPayslip=wrappedRead;}
+    if(typeof window.readPayslip==='function'&&!window.readPayslip.__taBetaWrapped){const originalRead=window.readPayslip;const wrappedRead=function(){const r=originalRead.apply(this,arguments);setTimeout(()=>{const s=$('payslipStatus');if(s)s.textContent+=' · Controlla i campi riconosciuti con il pulsante “Controlla importi e ore”.';},800);return r;};wrappedRead.__taBetaWrapped=true;window.readPayslip=wrappedRead;}
     updateForecast();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
