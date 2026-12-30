@@ -68,7 +68,7 @@ body.pt-field button,body.pt-field input,body.pt-field select,body.pt-field text
 body.pt-large-text{font-size:18px}body.pt-large-text p,body.pt-large-text label,body.pt-large-text button{font-size:15px!important}
 .pt-modal{position:fixed;inset:0;background:#020617b8;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}.pt-modal-box{background:#fff;color:#0f172a;border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
 .pt-rain{position:fixed;inset:0;pointer-events:none;z-index:9990;background:repeating-linear-gradient(105deg,transparent 0 18px,#7dd3fc55 19px 20px,transparent 21px 38px);animation:ptRain .45s linear infinite}@keyframes ptRain{to{background-position:-40px 80px}}
-.pt-banner{position:sticky;top:8px;z-index:900;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:13px;padding:11px;font-size:12px;margin:8px}
+.pt-accordion{border:1px solid #dbeafe;border-radius:13px;padding:0 12px;margin:9px 0;background:#f8fbff}.pt-accordion summary{cursor:pointer;font-weight:800;font-size:13px;padding:13px 2px;list-style:none}.pt-accordion summary:after{content:'›';float:right;font-size:20px;color:#f97316}.pt-accordion[open] summary:after{transform:rotate(90deg)}.pt-accordion>div{padding-bottom:12px}body.ta-railway-dark .pt-accordion,body.ta-dark .pt-accordion{background:#0d213d;border-color:#24466e}.pt-menu{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.pt-menu button{text-align:left;padding:12px}.pt-banner{position:sticky;top:8px;z-index:900;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:13px;padding:11px;font-size:12px;margin:8px}
 @media(prefers-reduced-motion:reduce){.pt-rain{animation:none}}
 `;document.head.appendChild(style);
 function card(id,title,body){const el=document.createElement('section');el.className='pt-card';el.id=id;el.innerHTML='<h3>'+title+'</h3>'+body;return el;}
@@ -291,6 +291,56 @@ function bindHub(){
   document.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>say(b.dataset.react==='goal'?'Grande lavoro, Michele! 🎉':b.dataset.react==='night'?'Turno notturno: riposa appena puoi. 🌙':'Ciao Michele! 👋',b.dataset.react));
   $('pt-rain').onclick=()=>{const r=document.createElement('div');r.className='pt-rain';document.body.appendChild(r);say('Pioggia in cantiere: attenzione a scivolare! 🌧️','rain');setTimeout(()=>r.remove(),3500);};
 }
+
+function organizeUI(){
+  const hub=$('pt-hub');
+  if(hub&&!hub.dataset.organized){
+    hub.dataset.organized='yes';
+    const headings=[...hub.querySelectorAll(':scope > h4')];
+    const menu=document.createElement('div');menu.className='pt-menu';
+    const labels=['💶 Paga','🗓️ Pianificazione','🔎 Cerca turni','📷 Foto','☁️ Backup','🦺 Cantiere','🔐 Sicurezza','🎭 Mascotte'];
+    headings.forEach((h,i)=>{
+      const details=document.createElement('details');details.className='pt-accordion';details.id='pt-section-'+i;
+      const summary=document.createElement('summary');summary.textContent=h.textContent;details.appendChild(summary);
+      const body=document.createElement('div');details.appendChild(body);
+      hub.insertBefore(details,h);h.remove();
+      let node=details.nextSibling;
+      while(node&&!(node.tagName==='H4')){const next=node.nextSibling;body.appendChild(node);node=next;}
+      const btn=document.createElement('button');btn.className='pt-btn';btn.textContent=labels[i]||summary.textContent;
+      btn.onclick=()=>{hub.querySelectorAll('.pt-accordion').forEach(x=>x.open=false);details.open=true;details.scrollIntoView({behavior:'smooth',block:'start'});};
+      menu.appendChild(btn);
+    });
+    const intro=hub.querySelector(':scope > p');intro.insertAdjacentElement('afterend',menu);
+    const note=document.createElement('p');note.className='pt-muted';note.textContent='Apri solo la sezione che ti serve: le altre restano chiuse per non affollare lo schermo.';
+    menu.insertAdjacentElement('afterend',note);
+  }
+  const home=$('pt-home');
+  if(home&&!home.dataset.organized){
+    home.dataset.organized='yes';
+    const proactive=$('pt-proactive');
+    if(proactive){
+      const details=document.createElement('details');details.className='pt-accordion';
+      details.innerHTML='<summary>🤖 Consiglio di Tino e domande rapide</summary><div></div>';
+      proactive.parentNode.insertBefore(details,proactive);
+      const body=details.querySelector('div');body.appendChild(proactive);
+      const row=home.querySelector('.pt-row');if(row)body.appendChild(row);
+      const qTitle=[...home.querySelectorAll('h4')].find(x=>x.textContent.includes('Domande suggerite'));
+      if(qTitle)body.appendChild(qTitle);
+      const questions=$('pt-dynamic-questions');if(questions)body.appendChild(questions);
+    }
+  }
+  const stats=$('pt-stats');
+  if(stats&&!stats.dataset.organized){
+    stats.dataset.organized='yes';
+    [...stats.querySelectorAll(':scope > h4')].forEach((h,i)=>{
+      const details=document.createElement('details');details.className='pt-accordion';if(i===0)details.open=true;
+      const summary=document.createElement('summary');summary.textContent=h.textContent;details.appendChild(summary);
+      const body=document.createElement('div');details.appendChild(body);stats.insertBefore(details,h);h.remove();
+      let node=details.nextSibling;
+      while(node&&!(node.tagName==='H4')){const next=node.nextSibling;body.appendChild(node);node=next;}
+    });
+  }
+}
 function updateBanner(){
   if(!('serviceWorker' in navigator))return;
   navigator.serviceWorker.getRegistration().then(reg=>{if(!reg)return;reg.addEventListener('updatefound',()=>{
@@ -300,7 +350,7 @@ function updateBanner(){
 }
 function refreshAll(){hideXpAndGoal();refreshHome();refreshStats();refreshPremium();runSearch();}
 function init(){
-  addHome();addStats();addHub();applyPrefs();hideXpAndGoal();showWhatsNew(false);lockScreen();updateBanner();
+  addHome();addStats();addHub();organizeUI();applyPrefs();hideXpAndGoal();showWhatsNew(false);lockScreen();updateBanner();
   const last=[...getShifts()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   if(last?.type==='Pioggia')say('Ultimo turno sotto la pioggia: spero tu ti sia asciugato! 🌧️','rain');
   if(localStorage.getItem('ta-backup-reminder')==='on'){

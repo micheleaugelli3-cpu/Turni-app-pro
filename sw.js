@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './beta-upgrades-6.4.js?v=17',
-  './prova-tutto.js?v=1',
+  './prova-tutto.js?v=2',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
