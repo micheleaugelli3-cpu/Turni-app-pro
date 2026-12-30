@@ -675,7 +675,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
             document.getElementById('shiftNotes').value = '';
             document.getElementById('shiftCantiere').value = '';
             saveAndRender();
-            if (window.TurniAssistant) { TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved'); const g=Number(localStorage.getItem('monthlyGoal')||0), m=date.slice(0,7), total=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0); if(g>0&&total>=g)TurniAssistant.react('goal'); }
+            if (window.TurniAssistant) TurniAssistant.react(type === 'Notte' ? 'night' : type === 'Pioggia' ? 'rain' : 'saved');
         }
 
         function deleteShift(id) {
@@ -960,8 +960,7 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                 rainHourlyRate: rainHourlyRate,
                 plannedShifts: loadArray('plannedShifts'),
                 savedDocuments: loadArray('savedDocuments'),
-                savedPayslips: loadArray('savedPayslips'),
-                monthlyGoal: Number(localStorage.getItem('monthlyGoal') || 0)
+                savedPayslips: loadArray('savedPayslips')
             };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
             const downloadAnchor = document.createElement('a');
@@ -1002,7 +1001,6 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
                         if (Array.isArray(imported.plannedShifts)) { plannedShifts = imported.plannedShifts; localStorage.setItem('plannedShifts', JSON.stringify(plannedShifts)); }
                         if (Array.isArray(imported.savedDocuments)) { savedDocuments = imported.savedDocuments; localStorage.setItem('savedDocuments', JSON.stringify(savedDocuments)); }
                         if (Array.isArray(imported.savedPayslips)) { localStorage.setItem('savedPayslips', JSON.stringify(imported.savedPayslips)); }
-                        if (Number.isFinite(Number(imported.monthlyGoal))) { monthlyGoal = Number(imported.monthlyGoal); localStorage.setItem('monthlyGoal', monthlyGoal); }
                         saveAndRender();
                         if (typeof renderPlanned === 'function') renderPlanned();
                         if (typeof renderDocuments === 'function') renderDocuments();
@@ -1025,7 +1023,6 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
     const loadArray = (key) => { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch(e){ return []; } };
     let plannedShifts = loadArray('plannedShifts');
     let savedDocuments = loadArray('savedDocuments');
-    let monthlyGoal = Number(localStorage.getItem('monthlyGoal')||0);
     function money(n){ return '€ '+Number(n||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function selectedMonth(){ return document.getElementById('filterMonthHome').value || new Date().toISOString().slice(0,7); }
     function switchTab(tab){
@@ -1064,7 +1061,6 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
         const types=['Giorno','Notte','Pioggia'];
         document.getElementById('typeStats').innerHTML=types.map(t=>{const a=ys.filter(x=>x.type===t),h=a.reduce((z,x)=>z+Number(x.hours||0),0);return `<div class="flex justify-between"><span>${t}: ${a.length} turni</span><b>${h} h · ${money(h*getRate(t))}</b></div>`}).join('');
     }
-    function saveGoal(){ monthlyGoal=Math.max(0,Number(document.getElementById('monthlyGoal').value)||0);localStorage.setItem('monthlyGoal',monthlyGoal);renderStats(); if(monthlyGoal>0){const m=selectedMonth(), earned=shifts.filter(x=>x.date&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.hours||0)*getRate(x.type),0);if(earned>=monthlyGoal&&window.TurniAssistant)TurniAssistant.react('goal');} }
     function printMonthlyReport(){
         const m=selectedMonth(), rows=shifts.filter(x=>x.date&&x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
         const hours=rows.reduce((a,x)=>a+Number(x.hours||0),0);
@@ -1401,7 +1397,6 @@ nav.fixed.bottom-0 button span:last-child{font-size:10px;font-weight:650}
       let movement = localStorage.getItem('ta-movement') !== '0';
       const messages = {
         hello:['Ciao! Sono qui per aiutarti! 👋','Eccomi, pronto per un nuovo turno!'],
-        goal:['Obiettivo raggiunto! Grande lavoro! 🎉'],
         night:['Turno di notte: forza, ci sono! 🌙'],
         rain:['Piove? Non ci ferma nessuno! 🌧️'],
         warning:['Attenzione, controlliamo insieme! ⚠️']
