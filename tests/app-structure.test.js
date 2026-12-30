@@ -12,4 +12,5 @@ const assistant=fs.readFileSync(path.join(root,'turni-assistant.js'),'utf8');ass
 for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(file)assert.ok(fs.existsSync(path.join(root,file)),'file shell mancante: '+file);}
 for(const css of ['turni.css','turni-theme.css']){assert.ok(index.includes(css),css+' non collegato');assert.ok(fs.statSync(path.join(root,css)).size>200,css+' troppo piccolo');}
 assert.ok(index.includes('turni-features.js')&&index.indexOf('turni-features.js')<index.indexOf('beta-upgrades'),'turni-features deve caricarsi prima degli upgrade');
+assert.ok(index.includes('turni-main.js')&&index.indexOf('turni-main.js')<index.indexOf('turni-features.js'),'turni-main deve caricarsi prima delle funzioni');
 console.log('app-structure: test superati');
