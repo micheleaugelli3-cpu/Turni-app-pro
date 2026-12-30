@@ -2,55 +2,7 @@
    Livello additivo: non modifica calendario né comandi vocali di Tino. */
 (function(){
 'use strict';
-const Pure={
-  dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');},
-  parseDate(s){return new Date(String(s)+'T12:00:00');},
-  easter(year){const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;return new Date(year,month-1,day);},
-  isHoliday(key){const d=Pure.parseDate(key),md=key.slice(5);const fixed=['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'];if(fixed.includes(md))return true;const e=Pure.easter(d.getFullYear());e.setDate(e.getDate()+1);return Pure.dateKey(e)===key;},
-  premium(shift,rate,cfg){
-    const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||0));const hours=clamp(shift.hours,0,24),safeRate=Math.max(0,Number(rate)||0),base=hours*safeRate,d=Pure.parseDate(shift.date);cfg={threshold:clamp(cfg.threshold,0,24),overtime:clamp(cfg.overtime,0,200),sunday:clamp(cfg.sunday,0,200),holiday:clamp(cfg.holiday,0,200),night:clamp(cfg.night,0,200),rain:clamp(cfg.rain,0,200)};let extra=0;const parts=[];
-    const add=(label,amount)=>{if(amount>0.004){extra+=amount;parts.push(label+' € '+amount.toFixed(2).replace('.',','));}};
-    add('Straordinario',Math.max(0,hours-cfg.threshold)*safeRate*cfg.overtime/100);
-    if(d.getDay()===0)add('Domenica',hours*safeRate*cfg.sunday/100);
-    if(Pure.isHoliday(shift.date))add('Festivo',hours*safeRate*cfg.holiday/100);
-    if(shift.type==='Notte')add('Notte extra',hours*safeRate*cfg.night/100);
-    if(shift.type==='Pioggia')add('Pioggia extra',hours*safeRate*cfg.rain/100);
-    return {base,extra,total:base+extra,parts};
-  },
-  backupKeys:['shifts','plannedShifts','savedPayslips','savedDocuments','hourlyRate','nightHourlyRate','rainHourlyRate','ta-premium-config','ta-shift-templates','ta-theme','ta-accent','ta-character','ta-animations','ta-movement','ta-visible','ta-field-mode','ta-large-text','ta-auto-theme','ta-backup-reminder','ta-last-export'],
-  validDateKey(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&Pure.dateKey(Pure.parseDate(v))===v;},
-  normalizeBackup(obj){
-    if(!obj||typeof obj!=='object'||Array.isArray(obj))return {ok:false,error:'Il file non contiene un oggetto backup valido.'};
-    const raw=(obj.data&&typeof obj.data==='object'&&!Array.isArray(obj.data))?obj.data:obj;
-    const data={};let recognized=0;
-    for(const key of Pure.backupKeys){
-      if(!(key in raw))continue;recognized++;
-      let v=raw[key];
-      if(['shifts','plannedShifts','savedPayslips','savedDocuments','ta-shift-templates'].includes(key)){
-        if(typeof v==='string'){try{v=JSON.parse(v);}catch(e){return {ok:false,error:'Sezione '+key+' non leggibile.'};}}
-        if(!Array.isArray(v))return {ok:false,error:'Sezione '+key+' non valida.'};
-        if(key==='shifts'){
-          const ids=new Set();
-          for(const x of v){
-            if(!x||typeof x!=='object'||!Pure.validDateKey(x.date)||!['Giorno','Notte','Pioggia'].includes(x.type)||!(Number(x.hours)>0&&Number(x.hours)<=24))return {ok:false,error:'Un turno nel backup non è valido.'};
-            if(x.id!=null){if(ids.has(String(x.id)))return {ok:false,error:'ID turno duplicato nel backup.'};ids.add(String(x.id));}
-          }
-        }
-        if(key==='plannedShifts')for(const x of v)if(!x||!Pure.validDateKey(x.date)||!['Giorno','Notte','Pioggia'].includes(x.type))return {ok:false,error:'Un turno pianificato nel backup non è valido.'};
-        if(key==='savedPayslips')for(const x of v)if(!x||!/^\d{4}-\d{2}$/.test(String(x.month||'')))return {ok:false,error:'Una busta paga nel backup non è valida.'};
-        data[key]=JSON.stringify(v);
-      }else if(['hourlyRate','nightHourlyRate','rainHourlyRate'].includes(key)){
-        const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)return {ok:false,error:'Tariffa non valida nel backup.'};data[key]=String(n);
-      }else{
-        if(typeof v!=='string')return {ok:false,error:'Valore '+key+' non valido.'};data[key]=v;
-      }
-    }
-    if(!recognized||!('shifts' in data))return {ok:false,error:'Backup senza turni o sezioni riconosciute.'};
-    return {ok:true,data,keys:Object.keys(data).length,shifts:JSON.parse(data.shifts).length};
-  },
-  validateBackup(obj){const r=Pure.normalizeBackup(obj);return r.ok?{ok:true,shifts:r.shifts,keys:r.keys}:r;},
-  icsDate(key){return String(key).replaceAll('-','');}
-};
+const Pure=(typeof module!=='undefined'&&module.exports)?require('./turni-core.js'):window.TurniCore;
 if(typeof module!=='undefined'&&module.exports){module.exports=Pure;return;}
 if(typeof document==='undefined')return;
 if(window.__turniFeaturesInit)return;window.__turniFeaturesInit=true;
@@ -155,7 +107,7 @@ function addHub(){
   const view=$('view-settings');if(!view||$('pt-hub'))return;
   const c=cfg();
   const hub=card('pt-hub','🧰 Funzioni avanzate',
-  '<p>Paga, pianificazione, ricerca, backup, cantiere e mascotte. Calendario e comandi vocali restano invariati.</p>'+
+   '<p>Paga, pianificazione, ricerca, backup, cantiere e mascotte. Calendario e comandi vocali restano invariati.</p><div class="pt-row"><button class="pt-btn" id="pt-guide">📖 Guida rapida</button></div>'+
   '<h4>💶 Maggiorazioni paga configurabili</h4><div class="pt-grid">'+
   [['threshold','Soglia straordinario (h)'],['overtime','Straordinario %'],['sunday','Domenica %'],['holiday','Festivo %'],['night','Notte extra %'],['rain','Pioggia extra %']].map(([k,l])=>'<label>'+l+'<input class="pt-input" style="width:100%" type="number" min="0" max="200" step="0.5" id="pt-prem-'+k+'" value="'+esc(c[k])+'"></label>').join('')+
   '</div><div class="pt-row" style="margin-top:8px"><button class="pt-btn primary" id="pt-save-premium">Salva maggiorazioni</button></div><div id="pt-premium-detail" class="pt-result"></div>'+
@@ -172,6 +124,7 @@ function addHub(){
 
   '<h4>🎭 Reazioni mascotte</h4><div class="pt-row"><button class="pt-btn" data-react="hello">Saluto</button><button class="pt-btn" data-react="goal">Celebrazione</button><button class="pt-btn" data-react="night">Notte</button><button class="pt-btn" id="pt-rain">Pioggia</button></div>');
   view.appendChild(hub);
+  const guideBtn=$('pt-guide');if(guideBtn)guideBtn.onclick=()=>showGuide(true);
   bindHub();refreshPremium();refreshTemplates();runSearch();refreshUndo();
   $('pt-backup-reminder').checked=localStorage.getItem('ta-backup-reminder')==='on';
 }
@@ -406,6 +359,48 @@ function dynamicMascots(){
     if(/Salva|Registra|Genera|Crea backup|Esporta/.test(t))setTimeout(()=>particles(['✨','⭐'],5),250);
   });
 }
+
+function showGuide(force){
+  if(!force&&localStorage.getItem('ta-guide-1')==='seen')return;
+  if(document.querySelector('.pt-guide'))return;
+  const modal=document.createElement('div');modal.className='pt-modal pt-guide';
+  modal.innerHTML='<div class="pt-modal-box"><h2 style="font-size:20px;font-weight:800">🚂 Benvenuto in TurniApp Pro</h2>'+
+  '<ol style="font-size:13px;line-height:1.7;margin:12px 0 12px 18px"><li><b>Registra il turno</b> dalla Home: data, tipo, ore e cantiere.</li><li><b>Pianifica</b> i prossimi turni in Altro, anche ricorrenti.</li><li><b>Controlla paga e statistiche</b> con maggiorazioni configurabili.</li><li><b>Carica la busta paga</b> PDF o foto e verifica i campi letti.</li><li><b>Esporta un backup</b> fuori dal telefono almeno una volta al mese.</li></ol>'+
+  '<p style="font-size:12px;line-height:1.5">Tino può rispondere a domande sui tuoi dati. Calendario e comandi vocali restano quelli di sempre.</p>'+
+  '<button class="pt-btn primary" id="pt-guide-close" style="width:100%;margin-top:12px">Iniziamo</button></div>';
+  document.body.appendChild(modal);
+  $('pt-guide-close').onclick=()=>{localStorage.setItem('ta-guide-1','seen');modal.remove();};
+}
+async function notifyOnce(key,title,body){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const seen=loadObject('ta-notifications-seen');if(seen[key])return;seen[key]=today();save('ta-notifications-seen',seen);
+  try{
+    const reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
+    if(reg&&reg.showNotification)await reg.showNotification(title,{body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:key});
+    else new Notification(title,{body});
+  }catch(e){}
+}
+function checkReminders(){
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const tk=Pure.dateKey(tomorrow);
+  planned().filter(x=>x.date===tk).forEach(x=>notifyOnce('planned-'+tk+'-'+x.type,'TurniApp Pro · Turno domani',x.type+(x.note?' · '+x.note:'')));
+  const last=localStorage.getItem('ta-last-export'),age=last?(Date.now()-new Date(last))/86400000:999;
+  if(age>30)notifyOnce('backup-'+today().slice(0,7),'TurniApp Pro · Backup','È passato più di un mese dall’ultimo backup esterno.');
+  const now=new Date();
+  if(now.getDate()>=10){
+    const prev=new Date(now.getFullYear(),now.getMonth()-1,1),mk=Pure.dateKey(prev).slice(0,7);
+    if(!payslips().some(x=>x.month===mk))notifyOnce('payslip-'+mk,'TurniApp Pro · Busta paga','Non hai ancora salvato la busta paga di '+mk+'.');
+  }
+}
+function watchPayslipQuality(){
+  const status=$('payslipStatus');if(!status||status.dataset.ptQuality)return;status.dataset.ptQuality='yes';
+  new MutationObserver(()=>{
+    if(!/Lettura completata/.test(status.textContent)||status.dataset.ptChecked===status.textContent)return;
+    const val=id=>{const v=$(id)?.value;return v===''||v==null?null:Number(v);};
+    const check=Pure.validatePayslip({month:$('psMonth')?.value,gross:val('psGross'),deduct:val('psDeduct'),net:val('psNet')});
+    status.dataset.ptChecked=status.textContent;
+    status.textContent+=check.ok?' Controllo coerenza superato.':' ⚠️ Da verificare: '+check.warnings.join(', ')+'.';
+  }).observe(status,{childList:true,characterData:true,subtree:true});
+}
 function updateBanner(){
   if(!('serviceWorker' in navigator)||window.__turniUpdateBanner)return;window.__turniUpdateBanner=true;
   navigator.serviceWorker.getRegistration().then(reg=>{
@@ -427,7 +422,7 @@ function updateBanner(){
 }
 function refreshAll(){hideXpAndGoal();refreshStats();refreshPremium();runSearch();}
 function init(){
-  addStats();addHub();organizeUI();dynamicMascots();applyPrefs();hideXpAndGoal();showWhatsNew(false);updateBanner();
+  addStats();addHub();organizeUI();dynamicMascots();applyPrefs();hideXpAndGoal();showWhatsNew(false);updateBanner();watchPayslipQuality();checkReminders();if(!getShifts().length)setTimeout(()=>showGuide(false),700);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders();});
   const last=[...getShifts()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   if(last?.type==='Pioggia')say('Ultimo turno sotto la pioggia: spero tu ti sia asciugato! 🌧️','rain');
   if(localStorage.getItem('ta-backup-reminder')==='on'){

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');const path=require('node:path');
+const root=path.join(__dirname,'..');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+for(const id of ['view-home','view-calendar','view-stats','view-settings','filterMonthHome','ta-avatar','turni-assistant','payslipStatus'])assert.ok(index.includes('id="'+id+'"'),'manca #'+id);
+assert.ok(index.indexOf('turni-core.js')<index.indexOf('prova-tutto.js'),'core deve caricarsi prima delle funzioni avanzate');
+assert.ok(!/Prova completa|Versione di prova|6\.4 Beta/.test(index),'diciture di prova residue');
+assert.ok(/SpeechRecognition|webkitSpeechRecognition/.test(index),'comandi vocali non trovati');
+for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(file)assert.ok(fs.existsSync(path.join(root,file)),'file shell mancante: '+file);}
+console.log('app-structure: test superati');
