@@ -10,4 +10,5 @@ assert.ok(!/Prova completa|Versione di prova|6\.4 Beta/.test(index),'diciture di
 assert.ok(!index.includes('>Ferroviario Pro'),'scritta Ferroviario Pro ancora visibile');
 assert.ok(/SpeechRecognition|webkitSpeechRecognition/.test(index),'comandi vocali non trovati');
 for(const m of sw.matchAll(/'\.\/([^']+)'/g)){const file=m[1].split('?')[0];if(file)assert.ok(fs.existsSync(path.join(root,file)),'file shell mancante: '+file);}
+for(const css of ['turni.css','turni-theme.css']){assert.ok(index.includes(css),css+' non collegato');assert.ok(fs.statSync(path.join(root,css)).size>200,css+' troppo piccolo');}
 console.log('app-structure: test superati');

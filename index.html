@@ -17,101 +17,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
-    <style>
-#turni-assistant{position:fixed;right:12px;bottom:82px;z-index:9999;display:flex!important;visibility:visible!important;opacity:1!important;align-items:flex-end;gap:7px;max-width:min(270px,calc(100vw - 24px));font-family:system-ui,sans-serif}
-#turni-assistant .ta-avatar{width:108px;height:154px;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;flex:none;animation:ta-float 2.4s ease-in-out infinite;overflow:visible}
-#turni-assistant .ta-fullbody{width:108px;height:154px;overflow:visible;filter:drop-shadow(0 5px 5px #0f172a38)}
-#turni-assistant .ta-avatar{aspect-ratio:1/1.43;} #turni-assistant .ta-fullbody{display:block;width:100%;height:100%;overflow:visible;}
-#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-walk-leg .72s ease-in-out infinite alternate}
-#turni-assistant .ta-leg.ta-back{animation-delay:-.72s}
-#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-walk-arm .72s ease-in-out infinite alternate}
-#turni-assistant .ta-arm.ta-back{animation-delay:-.72s}
-#turni-assistant.ta-no-animations .ta-avatar,#turni-assistant.ta-no-animations .ta-leg,#turni-assistant.ta-no-animations .ta-arm{animation:none!important}
-@keyframes ta-walk-leg{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
-@keyframes ta-walk-arm{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
-#turni-assistant.ta-roaming .ta-avatar{animation:ta-float 1.2s ease-in-out infinite}
-@media(max-width:380px){#turni-assistant .ta-avatar{width:96px;height:138px}#turni-assistant .ta-fullbody{width:96px;height:138px}}
-
-#turni-assistant .ta-bubble{background:#fff;border:1px solid #e2e8f0;border-radius:14px 14px 4px 14px;padding:8px 10px;box-shadow:0 4px 16px #0f172a20;font-size:11px;line-height:1.35;max-width:175px}
-#turni-assistant .ta-mini{position:absolute;right:0;top:-25px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 8px;font-size:10px}
-#turni-assistant.ta-hidden{display:none}
-#turni-assistant.ta-celebrate .ta-avatar{animation:ta-pop .65s ease-in-out 3}
-#turni-assistant.ta-night .ta-avatar{filter:drop-shadow(0 0 7px #818cf8)}
-#turni-assistant.ta-rain .ta-avatar{animation:ta-shake .45s ease-in-out 2}
-#turni-assistant.ta-warning .ta-avatar{animation:ta-warn .45s ease-in-out 2}
-@keyframes ta-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes ta-pop{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(8deg)}}
-@keyframes ta-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@keyframes ta-warn{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
-#turni-assistant.ta-roaming{animation:ta-roam 28s ease-in-out infinite;will-change:transform}
-#turni-assistant.ta-roaming:hover{animation-play-state:paused}
-@keyframes ta-roam{
-  0%,100%{transform:translate(0,0)}
-  22%{transform:translate(calc(294px - 100vw),0)}
-  25%,47%{transform:translate(calc(294px - 100vw),calc(220px - 100dvh))}
-  50%,72%{transform:translate(0,calc(220px - 100dvh))}
-  75%,97%{transform:translate(0,0)}
-}
-@media(prefers-reduced-motion:reduce){#turni-assistant.ta-roaming{animation:none!important;transform:none!important}}
-
-/* TINO 3D-STYLE UPGRADE: volume, breathing, gaze, blink and speaking */
-#turni-assistant .ta-fullbody{overflow:visible;filter:drop-shadow(0 7px 5px #0f172a35) drop-shadow(0 0 2px #ffffff80)}
-#turni-assistant .ta-body{transform-box:fill-box;transform-origin:50% 85%;animation:ta-breathe 3.2s ease-in-out infinite}
-#turni-assistant .ta-head{transform-box:fill-box;transform-origin:50% 80%;animation:ta-head-idle 5.5s ease-in-out infinite}
-#turni-assistant .ta-face-motion{transform-box:fill-box;transform-origin:50% 55%;animation:ta-face-look 7s ease-in-out infinite}
-#turni-assistant .ta-arm{transform-box:fill-box;transform-origin:top center;animation:ta-arm-idle 3.4s ease-in-out infinite}
-#turni-assistant .ta-arm.ta-back{animation-delay:-1.7s}
-#turni-assistant .ta-leg{transform-box:fill-box;transform-origin:top center;animation:ta-leg-idle 3.4s ease-in-out infinite}
-#turni-assistant .ta-leg.ta-back{animation-delay:-1.7s}
-#turni-assistant .ta-blink{transform-box:fill-box;transform-origin:center;animation:ta-blink 5.2s infinite;pointer-events:none}
-#turni-assistant .ta-talking-mouth{opacity:0;transform-box:fill-box;transform-origin:center;}
-#turni-assistant.ta-speaking .ta-talking-mouth{opacity:1;animation:ta-mouth-talk .19s ease-in-out infinite alternate}
-#turni-assistant.ta-speaking .ta-face-motion{animation:ta-speaking-nod .8s ease-in-out infinite alternate}
-#turni-assistant.ta-listening .ta-head{animation:ta-listen-tilt 1.8s ease-in-out infinite alternate}
-#turni-assistant.ta-celebrate .ta-body{animation:ta-happy-bounce .42s ease-in-out 3}
-#turni-assistant.ta-no-animations .ta-body,#turni-assistant.ta-no-animations .ta-head,#turni-assistant.ta-no-animations .ta-face-motion,#turni-assistant.ta-no-animations .ta-blink,#turni-assistant.ta-no-animations .ta-arm,#turni-assistant.ta-no-animations .ta-leg{animation:none!important}
-@keyframes ta-breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1px) scale(1.018,1.025)}}
-@keyframes ta-head-idle{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(1.8deg) translateY(-1px)}70%{transform:rotate(-1.3deg)}}
-@keyframes ta-face-look{0%,35%,100%{transform:translateX(0)}42%,54%{transform:translateX(1.8px)}62%,76%{transform:translateX(-1.4px)}}
-@keyframes ta-arm-idle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
-@keyframes ta-leg-idle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}
-@keyframes ta-blink{0%,43%,47%,100%{opacity:0;transform:scaleY(0)}45%{opacity:.9;transform:scaleY(1)}}
-@keyframes ta-mouth-talk{from{transform:scaleY(.55)}to{transform:scaleY(1.45)}}
-@keyframes ta-speaking-nod{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(1px) rotate(1deg)}}
-@keyframes ta-listen-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
-@keyframes ta-happy-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(2deg)}}
-
-/* Tino resta dentro i margini della schermata app anche su desktop. */
-#turni-assistant{
-  right:calc((100vw - min(100vw, 448px))/2 + 12px)!important;
-  left:auto!important;
-  max-width:min(270px, calc(min(100vw, 448px) - 24px));
-}
-#ta-show{right:calc((100vw - min(100vw, 448px))/2 + 12px)!important}
-#turni-assistant.ta-roaming{animation:none!important;transform:none!important}
-
-/* Tino: vero avatar 3D WebGL */
-#turni-assistant .ta-avatar{width:134px;height:176px;display:grid;place-items:center;overflow:visible;flex:none;animation:none}
-#turni-assistant .ta-avatar canvas{display:block;width:100%!important;height:100%!important;max-width:none;pointer-events:none}
-#turni-assistant .ta-mascot-stage{position:relative;width:100%;height:100%;transform-origin:50% 94%;animation:ta-mascot-idle 3.4s ease-in-out infinite;--look-x:0px;--look-rot:0deg}
-#turni-assistant .ta-mascot-img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 9px 8px #0f172a33)}
-#turni-assistant .ta-mascot-mouth{position:absolute;left:var(--mouth-x,50%);top:var(--mouth-y,45%);width:var(--mouth-w,9%);aspect-ratio:1.45;pointer-events:none;opacity:0;border-radius:50% 50% 58% 58%;background:radial-gradient(ellipse at 50% 84%,#f58da0 0 27%,transparent 29%),radial-gradient(ellipse at center,#7f1d2d 0 57%,#43111d 72%,transparent 74%);filter:drop-shadow(0 1px 1px #0003);transform:translate(-50%,-50%) scale(.72,.14);transform-origin:50% 42%}
-#turni-assistant.ta-speaking .ta-mascot-stage{animation:ta-mascot-talk .42s ease-in-out infinite}
-#turni-assistant.ta-speaking .ta-mascot-mouth{animation:ta-mascot-syllables .48s ease-in-out infinite}
-#turni-assistant.ta-listening .ta-mascot-stage{animation:ta-mascot-listen 1.8s ease-in-out infinite}
-#turni-assistant.ta-listening .ta-mascot-stage::after{content:'';position:absolute;inset:7% 3% 2%;border:3px solid #818cf866;border-radius:50%;animation:ta-mascot-listen-ring 1.25s ease-out infinite;pointer-events:none}
-#turni-assistant .ta-mascot-stage.ta-blinking .ta-mascot-img{filter:drop-shadow(0 9px 8px #0f172a33) brightness(.96);transform:translateY(1px) scaleY(.992)}
-#turni-assistant .ta-mascot-stage.ta-tapped{animation:ta-mascot-tap .55s ease-in-out 1}
-#turni-assistant.ta-no-animations .ta-mascot-stage,#turni-assistant.ta-no-animations .ta-mascot-mouth{animation:none!important}
-@keyframes ta-mascot-idle{0%,100%{transform:translate(var(--look-x),0) rotate(calc(-.6deg + var(--look-rot))) scale(1)}50%{transform:translate(var(--look-x),-5px) rotate(calc(.7deg + var(--look-rot))) scale(1.012)}}
-@keyframes ta-mascot-talk{0%,100%{transform:translateY(0) rotate(-1.1deg) scale(1)}50%{transform:translateY(-4px) rotate(1.2deg) scale(1.025)}}
-@keyframes ta-mascot-listen{0%,100%{transform:rotate(-2.4deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-3px)}}
-@keyframes ta-mascot-listen-ring{0%{opacity:.75;transform:scale(.92)}100%{opacity:0;transform:scale(1.12)}}
-@keyframes ta-mascot-syllables{0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.7,.16)}16%{opacity:1;transform:translate(-50%,-50%) scale(.92,.82)}34%{opacity:.55;transform:translate(-50%,-50%) scale(.78,.38)}52%{opacity:1;transform:translate(-50%,-50%) scale(1,1.08)}70%{opacity:.45;transform:translate(-50%,-50%) scale(.8,.45)}86%{opacity:.95;transform:translate(-50%,-50%) scale(.95,.9)}}
-@keyframes ta-mascot-tap{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-9px) rotate(-2deg) scale(1.045)}65%{transform:translateY(1px) rotate(1.5deg) scale(.985)}}
-@media(max-width:380px){#turni-assistant .ta-avatar{width:118px;height:156px}}
-@media(prefers-reduced-motion:reduce){#turni-assistant .ta-mascot-stage,#turni-assistant .ta-mascot-mouth{animation:none!important}}
-</style>
+    <link rel="stylesheet" href="./turni.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
     <!-- Tailwind CSS -->
@@ -120,25 +26,7 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="./tino-ai-config.js"></script>
 <!-- Tino demo refresh: facial animation build -->
-    <style>
-    /* Tema Ferroviario Pro */
-    body{background:radial-gradient(circle at 85% -5%,#f9731633,transparent 34%),linear-gradient(180deg,#e8eef7 0%,#f6f8fc 42%,#eef2f7 100%)!important;color:#12233d!important}
-    body>.max-w-md{padding-top:18px!important}
-    #view-home header,#view-stats header,#view-more header{background:linear-gradient(135deg,#0b1f3a,#12325e 68%,#7c2d12);color:#fff;border-radius:24px;padding:20px 16px!important;box-shadow:0 16px 34px #0b1f3a33;position:relative;overflow:hidden}
-    #view-home header::after,#view-stats header::after,#view-more header::after{content:'';position:absolute;left:-10%;right:-10%;bottom:9px;height:5px;background:repeating-linear-gradient(90deg,#f97316 0 26px,transparent 26px 42px);opacity:.9;transform:rotate(-1deg)}
-    #view-home header h1,#view-stats header h1,#view-more header h1{color:#fff!important;letter-spacing:-.02em}
-    #view-home header p,#view-stats header p,#view-more header p{color:#cbd5e1!important}
-    #view-home header span{background:#f97316!important;color:#fff!important;box-shadow:0 6px 16px #f9731655}
-    #view-home .bg-white,#view-stats .bg-white,#view-more .bg-white{border:1px solid #dbe5f2!important;border-radius:20px!important;box-shadow:0 10px 26px #0f2a4a14!important}
-    #view-home .from-indigo-900{background:linear-gradient(135deg,#08182f,#12325e 62%,#9a3412)!important;border:1px solid #ffffff22;border-radius:24px!important;box-shadow:0 18px 36px #0b1f3a40!important}
-    #view-home button,#view-stats button,#view-more button{border-radius:13px!important}
-    #view-home .bg-indigo-600,#view-stats .bg-indigo-600,#view-more .bg-indigo-600{background:linear-gradient(135deg,#f97316,#ea580c)!important;box-shadow:0 8px 18px #f9731640}
-    #view-home input,#view-home select,#view-stats input,#view-stats select,#view-more input,#view-more select{border-radius:13px!important;border-color:#cbd5e1!important}
-    nav{background:rgba(8,24,47,.96)!important;border-top:3px solid #f97316!important;box-shadow:0 -12px 30px #0b1f3a38!important;backdrop-filter:blur(14px)}
-    nav button{color:#cbd5e1!important;border-radius:14px!important;padding:7px 10px!important}
-    nav button.text-indigo-600,nav button[class*="text-indigo"]{background:#f97316!important;color:#fff!important;box-shadow:0 8px 18px #f9731655}
-    #turni-assistant .ta-bubble{border:1px solid #fed7aa!important;border-radius:16px 16px 4px 16px!important;box-shadow:0 12px 28px #0b1f3a2b!important}
-    </style>
+    <link rel="stylesheet" href="./turni-theme.css?v=1">
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-24">
 
