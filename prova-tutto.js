@@ -420,19 +420,19 @@ function dynamicMascots(){
       const swing=Math.sin(t*0.0042*speed), swing2=Math.sin(t*0.0042*speed+Math.PI);
       // Head: gentle tilt around neck, follows gaze a little
       let w=smooth(.52,.34,ny);
-      [x,y]=rotate(x,y,.5,.5,(Math.sin(t*.0016)*.045+puppet.x*.035)*w,1);
+      [x,y]=rotate(x,y,.5,.5,(Math.sin(t*.0016)*.085+puppet.x*.06)*w,1);
       // Arms: original side pixels rotate around shoulders
       const waving=t<puppet.waveUntil;
       w=smooth(.40,.24,nx)*smooth(.38,.48,ny)*smooth(.88,.74,ny);
-      [x,y]=rotate(x,y,.34,.49,swing*.20*amp,w);
+      [x,y]=rotate(x,y,.34,.49,swing*.42*amp,w);
       w=smooth(.60,.76,nx)*smooth(.38,.48,ny)*smooth(.88,.74,ny);
-      const rightAng=waving?(-.95+Math.sin(t*.018)*.38):swing2*.20*amp;
+      const rightAng=waving?(-1.25+Math.sin(t*.018)*.45):swing2*.42*amp;
       [x,y]=rotate(x,y,.66,.49,rightAng,w);
       // Legs/feet: lower halves alternate around hips
       w=smooth(.52,.34,nx)*smooth(.66,.78,ny);
-      [x,y]=rotate(x,y,.42,.74,swing2*.16*amp,w);
+      [x,y]=rotate(x,y,.42,.74,swing2*.32*amp,w);
       w=smooth(.48,.66,nx)*smooth(.66,.78,ny);
-      [x,y]=rotate(x,y,.58,.74,swing*.16*amp,w);
+      [x,y]=rotate(x,y,.58,.74,swing*.32*amp,w);
       // Eyes: move original eye pixels toward pointer + blink squash
       const blinkPhase=(t%4600)/4600;
       const blink=(blinkPhase>.925&&blinkPhase<.965)?Math.sin((blinkPhase-.925)/.04*Math.PI):0;
@@ -440,7 +440,7 @@ function dynamicMascots(){
         const ey=(2.4+eyes[2]*.952)/100;
         const dx=x-ex,dy=y-ey,d=Math.sqrt(dx*dx+dy*dy);
         const ew=Math.exp(-(d*d)/(.055*.055));
-        x+=puppet.x*.012*ew;y+=puppet.y*.010*ew;
+        x+=puppet.x*.022*ew;y+=puppet.y*.018*ew;
         y=ey+(y-ey)*(1-.82*blink*ew);
       });
       return [x*W,y*H];
