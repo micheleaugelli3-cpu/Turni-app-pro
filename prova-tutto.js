@@ -75,18 +75,18 @@ body.pt-large-text{font-size:18px}body.pt-large-text p,body.pt-large-text label,
 .pt-arm-r{clip-path:polygon(61% 40%,100% 40%,100% 84%,66% 80%);transform-origin:66% 46%;animation:ptArmR 1.7s ease-in-out infinite alternate}
 .pt-leg-l{clip-path:polygon(16% 70%,50% 70%,50% 100%,10% 100%);transform-origin:42% 74%;animation:ptLegL 1.15s ease-in-out infinite alternate}
 .pt-leg-r{clip-path:polygon(50% 70%,84% 70%,90% 100%,50% 100%);transform-origin:58% 74%;animation:ptLegR 1.15s ease-in-out infinite alternate}
-@keyframes ptHead{from{transform:translate(calc(var(--pt-eye-x,0px)*.35),0) rotate(-1.6deg)}to{transform:translate(calc(var(--pt-eye-x,0px)*.35),-2px) rotate(1.6deg)}}
-@keyframes ptArmL{from{transform:rotate(7deg)}to{transform:rotate(-11deg)}}
-@keyframes ptArmR{from{transform:rotate(-7deg)}to{transform:rotate(11deg)}}
-@keyframes ptLegL{from{transform:rotate(5deg) translateY(0)}to{transform:rotate(-6deg) translateY(-2px)}}
-@keyframes ptLegR{from{transform:rotate(-6deg) translateY(-2px)}to{transform:rotate(5deg) translateY(0)}}
+@keyframes ptHead{from{transform:translate(calc(var(--pt-eye-x,0px)*.5),0) rotate(-3deg)}to{transform:translate(calc(var(--pt-eye-x,0px)*.5),-3px) rotate(3deg)}}
+@keyframes ptArmL{from{transform:rotate(15deg) translateY(1px)}to{transform:rotate(-20deg) translateY(-4px)}}
+@keyframes ptArmR{from{transform:rotate(-15deg) translateY(1px)}to{transform:rotate(20deg) translateY(-4px)}}
+@keyframes ptLegL{from{transform:rotate(11deg) translateY(0)}to{transform:rotate(-13deg) translateY(-6px)}}
+@keyframes ptLegR{from{transform:rotate(-13deg) translateY(-6px)}to{transform:rotate(11deg) translateY(0)}}
 #turni-assistant.ta-speaking .pt-arm-l{animation-duration:.48s}#turni-assistant.ta-speaking .pt-arm-r{animation-duration:.48s}
 #turni-assistant.ta-speaking .pt-leg-l,#turni-assistant.ta-speaking .pt-leg-r{animation-duration:.55s}
 #turni-assistant.pt-waving .pt-arm-r{animation:ptWave .32s ease-in-out 5 alternate}
-@keyframes ptWave{from{transform:rotate(-38deg)}to{transform:rotate(24deg)}}
-.pt-eye{position:absolute;width:7.5%;aspect-ratio:.82;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
-.pt-eye:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 38% 30%,#fff 0 18%,transparent 20%),radial-gradient(ellipse at center,#fff 0 58%,#dbeafe 72%,transparent 74%);border-radius:50%;box-shadow:0 1px 2px #0002;animation:ptBlink 4.6s infinite}
-.pt-eye:after{content:'';position:absolute;left:50%;top:52%;width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 16%,transparent 18%),#172554;transform:translate(calc(-50% + var(--pt-eye-x,0px)),calc(-50% + var(--pt-eye-y,0px)));transition:transform .18s ease-out}
+@keyframes ptWave{from{transform:rotate(-58deg) translateY(-8px)}to{transform:rotate(34deg) translateY(-2px)}}
+.pt-eye{position:absolute;width:5.4%;aspect-ratio:.9;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+.pt-eye:before{content:'';position:absolute;inset:8% 0;background:transparent;border-top:2px solid transparent;border-radius:50%;animation:ptBlink 4.6s infinite}
+.pt-eye:after{content:'';position:absolute;left:50%;top:52%;width:66%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 16%,transparent 18%),#172554;transform:translate(calc(-50% + var(--pt-eye-x,0px)),calc(-50% + var(--pt-eye-y,0px)));transition:transform .18s ease-out}
 @keyframes ptBlink{0%,91%,100%{transform:scaleY(1)}94%,96%{transform:scaleY(.08)}}
 #turni-assistant.ta-no-animations .pt-layer,#turni-assistant.ta-no-animations .pt-eye:before{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pt-layer,.pt-eye:before{animation:none!important}}
@@ -374,7 +374,7 @@ function dynamicMascots(){
     el.animate(frames,{duration:duration||800,easing:'ease-in-out'});
   }
 
-  const eyeMap={tino:[43,57,34],capocantiere:[43,57,30],tecnico:[43,57,29],tecnica:[43,57,29],cagnolino:[44,58,38],gattino:[44,58,37],volpe:[43,57,39],leone:[43,57,40],panda:[43,57,36],dinosauro:[48,62,33],astronauta:[43,57,28],supereroe:[43,57,26],mago:[44,58,33],pompiere:[43,57,28],esploratore:[43,57,29],ranocchio:[40,60,46],pinguino:[43,57,34],orsetto:[43,57,39],gufo:[42,58,34],alieno:[41,59,40],riccio:[45,59,48]};
+  const eyeMap={tino:[43,57,34],capocantiere:[43,57,30],tecnico:[43,57,29],tecnica:[43,57,29],cagnolino:[44,58,38],gattino:[44,58,37],volpe:[43,57,39],leone:[43,57,40],panda:[43,57,36],dinosauro:[48,62,33],astronauta:[43,57,28],supereroe:[43,57,26],mago:[44,58,33],pompiere:[43,57,28],esploratore:[43,57,29],ranocchio:[40,60,46],pinguino:[43,57,34],orsetto:[43,57,39],gufo:[42,58,34],alieno:[41,59,40],riccio:[38,63,52]};
   const slugList=['tino','capocantiere','tecnico','tecnica','cagnolino','gattino','volpe','leone','panda','dinosauro','astronauta','supereroe','mago','pompiere','esploratore','ranocchio','pinguino','orsetto','gufo','alieno','riccio'];
   function articulate(){
     const st=stage(),base=img();if(!st||!base||st.dataset.ptArticulated)return;
