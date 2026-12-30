@@ -482,8 +482,7 @@ function dynamicMascots(){
     }
     requestAnimationFrame(frame);
   }
-  articulate();
-  new MutationObserver(()=>setTimeout(articulate,30)).observe(avatar,{childList:true});
+  // Movimenti articolati rimossi su richiesta di Michele: restano le reazioni dinamiche precedenti.
   const actions={
     wave(){puppet.waveUntil=performance.now()+1800;host.classList.add('pt-waving');setTimeout(()=>host.classList.remove('pt-waving'),1700);animate([{transform:'rotate(0)'},{transform:'rotate(-7deg) translateY(-5px)'},{transform:'rotate(7deg) translateY(-8px)'},{transform:'rotate(-5deg)'},{transform:'rotate(0)'}],950);particles(['👋','✨'],5);},
     hop(){animate([{transform:'translateY(0) scale(1,1)'},{transform:'translateY(5px) scale(1.06,.9)'},{transform:'translateY(-24px) scale(.96,1.06)'},{transform:'translateY(0) scale(1.04,.94)'},{transform:'translateY(0) scale(1,1)'}],820);},
