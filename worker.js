@@ -24,7 +24,7 @@ function loginPage(msg='',cls='err'){
   return page('TurniApp Pro · Accesso',`<h1>🔐 TurniApp Pro</h1>
 <p>Accesso riservato ai colleghi di Michele.</p>${msg?`<p class="${cls}">${esc(msg)}</p>`:''}
 <h3>Hai già il codice?</h3>
-<form method="POST" action="/__accesso"><input name="email" type="email" required placeholder="La tua email"><input name="code" required placeholder="Codice invito"><button>Entra</button></form>
+<form method="POST" action="/__accesso"><input name="email" type="email" required placeholder="La tua email"><input name="code" type="password" required placeholder="Codice invito" autocomplete="current-password"><button>Entra</button></form>
 <h3>Non hai ancora accesso?</h3>
 <form method="POST" action="/__richiedi"><input name="name" required placeholder="Il tuo nome"><input name="email" type="email" required placeholder="La tua email"><button class="ghost">Richiedi accesso a Michele</button></form>`,msg&&cls==='err'?401:200);
 }
