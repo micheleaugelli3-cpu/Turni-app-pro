@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurniApp Pro · Accesso colleghi (prova)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:linear-gradient(180deg,#e8eef7,#f6f8fc);color:#12233d;margin:0;padding:18px}
+main{max-width:560px;margin:auto}header{background:linear-gradient(135deg,#0b1f3a,#12325e 68%,#7c2d12);color:#fff;border-radius:24px;padding:22px}
+.card{background:#fff;border:1px solid #dbe5f2;border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 10px 26px #0f2a4a14}
+input,button{width:100%;box-sizing:border-box;padding:13px;border-radius:13px;border:1px solid #cbd5e1;font-size:16px;margin-top:8px}
+button{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:0;font-weight:700;cursor:pointer}
+button.secondary{background:#eef2f7;color:#12233d}button.danger{background:#dc2626}
+.row{display:flex;gap:8px}.row button{flex:1}.muted{color:#64748b;font-size:14px}.ok{color:#15803d;font-weight:700}.no{color:#dc2626;font-weight:700}
+li{margin:12px 0;word-break:break-all}code{background:#eef2f7;padding:2px 5px;border-radius:6px}
+</style></head><body><main>
+<header><h1>TurniApp Pro</h1><p>Accesso colleghi fidati · versione di prova</p></header>
+
+<section class="card"><h2>👋 Sei un collega?</h2>
+<p class="muted">Inserisci la tua email e chiedi l’accesso. Michele dovrà approvarla. Se hai un link di invito personale, aprilo: l’email verrà compilata automaticamente.</p>
+<label>La tua email<input id="email" type="email" placeholder="nome@esempio.it" autocomplete="email"></label>
+<button id="request">Richiedi accesso</button>
+<button id="check" class="secondary">Controlla se sono approvato</button>
+<p id="status" aria-live="polite"></p></section>
+
+<section class="card"><h2>🛡️ Pannello Michele (simulazione)</h2>
+<p class="muted">Nella versione vera questo pannello sarà protetto dal tuo account. Qui serve solo per provare il flusso.</p>
+<h3>Richieste in attesa</h3><ul id="pending"></ul>
+<h3>Colleghi approvati</h3><ul id="approved"></ul>
+<h3>Crea invito personale</h3>
+<label>Email del collega<input id="inviteEmail" type="email" placeholder="collega@esempio.it"></label>
+<button id="invite">Genera link di invito</button>
+<p id="inviteOut"></p>
+<button id="reset" class="secondary">Azzera dati di prova</button></section>
+
+<section class="card"><h2>ℹ️ Come funzionerà davvero</h2>
+<p>Link unico da condividere, richiesta con email, approvazione di Michele e inviti personali revocabili uno per uno. I dati dei turni restano sul telefono di ciascuno: l’accesso serve solo per aprire l’app aggiornata.</p></section>
+</main>
+<script>
+const KEY='ta-access-demo-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{pending:[],approved:[],invites:{}}}catch(e){return{pending:[],approved:[],invites:{}}}};
+const save=s=>localStorage.setItem(KEY,JSON.stringify(s));
+const $=id=>document.getElementById(id);
+const norm=v=>String(v||'').trim().toLowerCase();
+const valid=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+function status(msg,ok){$('status').textContent=msg;$('status').className=ok?'ok':'no';}
+function render(){
+ const s=load();
+ $('pending').innerHTML=s.pending.length?s.pending.map(e=>`<li>${e}<div class="row"><button onclick="approve('${e}')">Approva</button><button class="danger" onclick="rejectReq('${e}')">Rifiuta</button></div></li>`).join(''):'<li class="muted">Nessuna richiesta.</li>';
+ $('approved').innerHTML=s.approved.length?s.approved.map(e=>`<li>${e}<button class="danger" onclick="revoke('${e}')">Revoca accesso</button></li>`).join(''):'<li class="muted">Nessun collega approvato.</li>';
+}
+window.approve=e=>{const s=load();s.pending=s.pending.filter(x=>x!==e);if(!s.approved.includes(e))s.approved.push(e);save(s);render();status('Accesso approvato per '+e,true);};
+window.rejectReq=e=>{const s=load();s.pending=s.pending.filter(x=>x!==e);save(s);render();status('Richiesta rifiutata: '+e,false);};
+window.revoke=e=>{const s=load();s.approved=s.approved.filter(x=>x!==e);Object.keys(s.invites).forEach(t=>{if(s.invites[t]===e)delete s.invites[t]});save(s);render();status('Accesso revocato: '+e,false);};
+$('request').onclick=()=>{const e=norm($('email').value);if(!valid(e))return status('Inserisci un’email valida.',false);const s=load();if(s.approved.includes(e))return status('Sei già approvato: puoi aprire TurniApp Pro.',true);if(!s.pending.includes(e))s.pending.push(e);save(s);render();status('Richiesta inviata. Attendi l’approvazione di Michele.',true);};
+$('check').onclick=()=>{const e=norm($('email').value);const s=load();if(s.approved.includes(e))status('✅ Accesso approvato: benvenuto in TurniApp Pro.',true);else if(s.pending.includes(e))status('⏳ Richiesta in attesa di approvazione.',false);else status('⛔ Accesso non approvato.',false);};
+$('invite').onclick=()=>{const e=norm($('inviteEmail').value);if(!valid(e))return status('Inserisci l’email del collega.',false);const s=load();const token=Math.random().toString(36).slice(2,10);s.invites[token]=e;save(s);const link=location.origin+location.pathname+'?invito='+token;$('inviteOut').innerHTML='Link personale per '+e+':<br><code>'+link+'</code>';};
+$('reset').onclick=()=>{localStorage.removeItem(KEY);render();status('Dati di prova azzerati.',true);};
+(function init(){
+ const token=new URLSearchParams(location.search).get('invito');const s=load();
+ if(token&&s.invites[token]){const e=s.invites[token];$('email').value=e;if(!s.approved.includes(e)&&!s.pending.includes(e)){s.pending.push(e);save(s);}status('Invito personale riconosciuto per '+e+'. Richiesta pronta: Michele deve approvarla.',true);}
+ else if(token)status('⛔ Link di invito non valido o revocato.',false);
+ render();
+})();
+</script></body></html>
